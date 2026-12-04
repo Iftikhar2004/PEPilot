@@ -25,7 +25,7 @@
       <button class="chip" id="safetyChip" title="Live guardrail self-test">🛡️ Safety …</button>
       <span class="chip" id="llmChip">🧠 …</span>
       <span class="chip" id="waChip">💬 …</span>
-      <span class="chip" id="tgChip">✈️ …</span>
+      <button class="chip good" id="tryChip" title="QR code to the public web chat">📲 Try on your phone</button>
     </div>
   </header>
 
@@ -70,7 +70,7 @@
       <div class="case-panel" id="casePanel">
         <div class="empty">
           <h3>Select a case, or start one</h3>
-          <p>Send a bite report from a Telegram phone, or press <b>+ New report</b> and type as the family in the phone simulator →</p>
+          <p>Send a bite report on WhatsApp or the web chat (📲 Try on your phone), or press <b>+ New report</b> and type as the family in the simulator →</p>
         </div>
       </div>
     </section>
@@ -98,6 +98,15 @@
       </section>
     </aside>
   </main>
+
+  <dialog id="tryDialog" class="try">
+    <h3>📲 Try PEPilot on your phone</h3>
+    <p class="muted small">Scan to open the web chat. No app, no sign-up. Report a bite, send an Urdu voice note or your location.
+      Menu ⋮ → "make this phone a hospital" to answer stock checks.</p>
+    <div id="qr" class="qr"></div>
+    <p><a id="tryLink" target="_blank" rel="noopener"></a></p>
+    <form method="dialog"><button class="primary">Close</button></form>
+  </dialog>
 
   <dialog id="safetyDialog">
     <h3>🛡️ Guardrail self-test</h3>

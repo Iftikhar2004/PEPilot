@@ -19,7 +19,7 @@ export function renderChat(detail) {
     mode.textContent = "simulated · new case";
     return;
   }
-  mode.textContent = detail.channel === "sim" ? `simulated · ${detail.code}` : `real ${detail.channel === "whatsapp" ? "WhatsApp" : "Telegram"} chat (mirrored) · ${detail.code}`;
+  mode.textContent = detail.channel === "sim" ? `simulated · ${detail.code}` : `real ${detail.channel === "whatsapp" ? "WhatsApp" : "web"} chat (mirrored) · ${detail.code}`;
   const msgs = detail.messages.filter((m) => m.party === "family");
   chat.replaceChildren(...msgs.map((m) => h("div", { class: `bubble ${m.direction}` },
     bilingual(m.text),

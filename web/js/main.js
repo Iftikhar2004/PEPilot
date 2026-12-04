@@ -5,8 +5,9 @@ import { renderCase, tickCountdowns } from "./casepanel.js";
 import { focusCase, initMap, renderMap, setPickMode } from "./map.js";
 import { renderChat, renderQuick } from "./phone.js";
 import { $, h, pretty, statusChip, time, toast } from "./ui.js";
+import qrcode from "../vendor/qrcode.mjs";
 
-const CHANNEL_ICON = { whatsapp: "💬", telegram: "✈️", sim: "🖥" };
+const CHANNEL_ICON = { whatsapp: "💬", web: "🌐", sim: "🖥" };
 const state = { selectedId: null, status: null, facilities: [], detail: null, offsetMs: 0, lastFocused: null };
 const serverNow = () => new Date(Date.now() + state.offsetMs);
 const syncClock = (iso) => { state.offsetMs = new Date(iso) - Date.now(); renderClock(); };
@@ -27,9 +28,6 @@ function renderChips(st) {
   const wa = $("#waChip");
   wa.className = `chip ${st.whatsapp.enabled ? "good" : "warn"}`;
   wa.textContent = st.whatsapp.enabled ? "💬 WhatsApp live" : "💬 WhatsApp not configured";
-  const tg = $("#tgChip");
-  tg.className = `chip ${st.telegram.enabled ? "good" : "warn"}`;
-  tg.textContent = st.telegram.enabled ? `✈️ Telegram · ${st.telegram.mode}` : "✈️ Telegram off";
   $("#timebar").classList.toggle("hidden", !st.demo_mode);
   $("#demoBanner").classList.toggle("hidden", !st.demo_mode);
 }
@@ -198,6 +196,16 @@ function wire() {
     if (confirm("Delete all demo cases and start fresh?")) act(api.reset, "Demo reset");
   });
   $("#safetyChip").addEventListener("click", () => $("#safetyDialog").showModal());
+  $("#tryChip").addEventListener("click", () => {
+    const url = `${location.origin}/chat`;
+    const qr = qrcode(0, "M");
+    qr.addData(url);
+    qr.make();
+    $("#qr").innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+    $("#tryLink").href = url;
+    $("#tryLink").textContent = url;
+    $("#tryDialog").showModal();
+  });
 }
 
 // ---------------------------------------------------------------- boot

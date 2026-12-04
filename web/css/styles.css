@@ -204,3 +204,8 @@ dialog { border: 0; border-radius: 12px; padding: 18px 20px; max-width: 560px; b
   .map-wrap { height: 320px; }
   .right .brain, .right .phone { min-height: 380px; }
 }
+
+dialog.try { text-align: center; max-width: 420px; }
+.qr { width: 260px; height: 260px; margin: 10px auto; }
+.qr svg { width: 100%; height: 100%; }
+.status-chips button.chip { cursor: pointer; }

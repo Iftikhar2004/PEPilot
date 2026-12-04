@@ -23,7 +23,7 @@ function facts(d) {
   const yesNo = (v) => (v === true ? "yes" : v === false ? "no" : null);
   const row = (k, v, field) => [h("dt", {}, k), h("dd", { class: v == null ? "missing" : "" }, v ?? "—")];
   return h("div", { class: "card" },
-    h("h4", {}, "Bite report", h("span", { class: "muted small" }, `${{ whatsapp: "💬 WhatsApp", telegram: "✈️ Telegram" }[d.channel] || "🖥 simulator"} · opened ${time(d.created_at)}`)),
+    h("h4", {}, "Bite report", h("span", { class: "muted small" }, `${{ whatsapp: "💬 WhatsApp", web: "🌐 web chat" }[d.channel] || "🖥 simulator"} · opened ${time(d.created_at)}`)),
     h("dl", { class: "facts" },
       row("Patient age", d.patient_age, "patient_age"), row("Bite site", d.bite_site, "bite_site"),
       row("Bleeding", yesNo(d.bleeding), "bleeding"), row("When", d.bite_time, "bite_time"),
@@ -114,7 +114,7 @@ export function renderCase(d, ctx) {
   const panel = document.getElementById("casePanel");
   if (!d) {
     panel.replaceChildren(h("div", { class: "empty" }, h("h3", {}, "Select a case, or start one"),
-      h("p", {}, "Send a bite report from a Telegram phone, or press + New report and type as the family in the phone simulator →")));
+      h("p", {}, "Send a bite report on WhatsApp or the web chat (📲 Try on your phone), or press + New report and type as the family in the simulator →")));
     return;
   }
   const facilitiesById = Object.fromEntries(ctx.facilities.map((f) => [f.id, f]));
