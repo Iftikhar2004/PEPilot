@@ -1,5 +1,5 @@
 """Dashboard simulator: play the family's phone and the facilities' phones in the browser.
-Lets the full loop run (and be judged) even with no Telegram phones, and is clearly labelled as simulated."""
+Lets the operator run the full loop from the dashboard, clearly labelled as simulated."""
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException

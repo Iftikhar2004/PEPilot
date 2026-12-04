@@ -45,7 +45,7 @@ async def _post_message(payload: dict) -> dict:
 
 
 async def send_message(to: str, text: str, buttons: Optional[list] = None, request_location: bool = False) -> None:
-    """buttons: rows of {"text", "data"} (same shape as Telegram); WhatsApp allows max 3 reply buttons, 20-char titles."""
+    """buttons: rows of {"text", "data"} (the same shape the web chat renders); WhatsApp allows max 3 reply buttons, 20-char titles."""
     if buttons:
         flat = [b for row in buttons for b in row][:3]
         if len(text) > BODY_LIMIT:

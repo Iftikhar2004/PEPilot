@@ -1,4 +1,4 @@
-"""Channel-neutral inbound handling. WhatsApp and Telegram adapters only parse their own payloads and call
+"""Channel-neutral inbound handling. The WhatsApp webhook and the web chat only parse their own input and call
 these functions, so commands, family messages, voice notes, locations and stock-check buttons behave the same
 on both channels."""
 import logging
@@ -14,7 +14,7 @@ from ..core.database import get_session
 from ..models import ACTIVE_STATES, COMPLETED, Case, Facility
 from ..services.intake import family_message, find_or_create_case
 from ..services.stock_race import stock_reply
-from . import messaging, speech, telegram, whatsapp
+from . import messaging, speech, whatsapp
 
 log = logging.getLogger("pepilot.inbound")
 
@@ -24,8 +24,8 @@ async def reply(channel: str, chat_id: str, text: str) -> None:
     try:
         if channel == "whatsapp":
             await whatsapp.send_message(chat_id, text)
-        elif channel == "telegram":
-            await telegram.send_message(chat_id, text)
+        elif channel == "web":
+            messaging.reply_text(channel, chat_id, text)
     except Exception as e:
         log.warning("reply failed on %s: %s", channel, e)
 
@@ -35,9 +35,18 @@ def facility_for(channel: str, chat_id: str) -> Optional[Facility]:
         return s.exec(select(Facility).where(Facility.focal_channel == channel, Facility.focal_chat_id == chat_id)).first()
 
 
+def _echo(channel: str, chat_id: str, text: str) -> None:
+    """Web chat shows the user's own non-case messages (commands); WhatsApp shows them natively."""
+    if channel == "web":
+        messaging.record_inbound("system", text, channel=channel, chat_id=chat_id)
+
+
 async def on_text(channel: str, chat_id: str, text: str) -> None:
     text = (text or "").strip()
     cmd = text.lower().lstrip("/")
+    is_command = cmd.startswith("facility") or cmd in ("whoami", "start", "help", "new")
+    if is_command or facility_for(channel, chat_id):
+        _echo(channel, chat_id, text)
     if cmd.startswith("facility"):
         await bind_facility(channel, chat_id, text)
         return

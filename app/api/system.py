@@ -28,7 +28,6 @@ def status():
         "demo_mode": settings.DEMO_MODE, "now": clock.now(), "clock_offset_hours": clock.offset_hours(),
         "llm": {"enabled": settings.LLM_ENABLED, "last_model_used": llm.last_good,
                 "chain": [f"{a['provider']}/{a['model']}" for a in settings.llm_chain]},
-        "telegram": {"enabled": settings.telegram_enabled, "mode": settings.TELEGRAM_MODE},
         "whatsapp": {"enabled": settings.whatsapp_enabled},
         "voice_notes": bool(settings.GROQ_API_KEY), "stock_timeout_sec": settings.STOCK_REPLY_TIMEOUT_SEC,
         "demo_bite_location": DEMO_BITE_LOCATION, "regimens": list(REGIMENS.values()),
@@ -130,7 +129,7 @@ async def time_machine(body: TimeJump):
 def demo_reset():
     if not settings.DEMO_MODE:
         raise HTTPException(403, "only in demo mode")
-    with get_session() as s:  # keep phone links (WhatsApp / Telegram) across resets
+    with get_session() as s:  # keep phone links (WhatsApp / web chat) across resets
         links = {f.code: (f.focal_channel, f.focal_chat_id) for f in s.exec(select(Facility)).all() if f.focal_chat_id}
     SQLModel.metadata.drop_all(engine)
     init_db()

@@ -54,12 +54,7 @@ class Settings:
         self.WHATSAPP_API_VERSION = _str("WHATSAPP_API_VERSION", "v25.0")
         self.COORDINATOR_WHATSAPP = _str("COORDINATOR_WHATSAPP")  # e.g. 923001234567 (must be allow-listed in test mode)
 
-        self.TELEGRAM_BOT_TOKEN = _str("TELEGRAM_BOT_TOKEN", "")
-        # polling = no public URL needed (local dev); webhook = deployed; off = dashboard simulator only
-        self.TELEGRAM_MODE = _str("TELEGRAM_MODE", "polling").lower()
-        self.TELEGRAM_WEBHOOK_SECRET = _str("TELEGRAM_WEBHOOK_SECRET", "")
         self.PUBLIC_BASE_URL = _str("PUBLIC_BASE_URL", "").rstrip("/")
-        self.COORDINATOR_CHAT_ID = _str("COORDINATOR_CHAT_ID", "")
 
         self.DATABASE_URL = _str("DATABASE_URL", f"sqlite:///{ROOT / 'pepilot.db'}")
         self.STOCK_REPLY_TIMEOUT_SEC = _int("STOCK_REPLY_TIMEOUT_SEC", 120)
@@ -82,12 +77,6 @@ class Settings:
     def whatsapp_enabled(self) -> bool:
         return bool(self.WHATSAPP_TOKEN and self.WHATSAPP_PHONE_NUMBER_ID)
 
-    def channel_enabled(self, channel: str) -> bool:
-        return {"whatsapp": self.whatsapp_enabled, "telegram": self.telegram_enabled}.get(channel, False)
-
-    @property
-    def telegram_enabled(self) -> bool:
-        return bool(self.TELEGRAM_BOT_TOKEN) and self.TELEGRAM_MODE in {"polling", "webhook"}
 
 
 settings = Settings()

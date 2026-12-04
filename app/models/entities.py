@@ -13,7 +13,7 @@ class Case(SQLModel, table=True):
     status: str = REPORTED
     prev_status: Optional[str] = None
     created_at: NaiveDatetime = Field(default_factory=clock.now)
-    channel: str = "sim"  # "telegram" | "sim"
+    channel: str = "sim"  # "whatsapp" | "web" (web chat page) | "sim" (dashboard simulator)
     chat_id: str = ""
     language: str = "ur"
     patient_age: Optional[int] = None
@@ -48,8 +48,8 @@ class Facility(SQLModel, table=True):
     open_hour: int = 0
     close_hour: int = 24
     offers_rig: bool = False
-    focal_channel: Optional[str] = None  # "whatsapp" | "telegram": the phone that answers stock checks
-    focal_chat_id: Optional[str] = None  # WhatsApp number or Telegram chat id, linked with "facility <code>"
+    focal_channel: Optional[str] = None  # "whatsapp" | "web": the phone that answers stock checks
+    focal_chat_id: Optional[str] = None  # WhatsApp number or web-chat id, linked with "facility <code>"
     is_referral: bool = False
 
 
@@ -107,7 +107,7 @@ class Message(SQLModel, table=True):
     facility_id: Optional[int] = None
     party: str  # family | facility | coordinator | clinician
     direction: str  # out | in
-    channel: str  # telegram | sim
+    channel: str  # whatsapp | web | sim
     chat_id: Optional[str] = None
     template_id: Optional[str] = None
     text: str = ""
