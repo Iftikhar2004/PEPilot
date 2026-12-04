@@ -9,11 +9,11 @@ every family-facing message is a fixed, pre-written template.
 ```mermaid
 flowchart LR
     subgraph Phones
-      F[Family<br/>Telegram: text, Urdu voice, location]
-      H[Facility focal person<br/>Telegram: YES / NO buttons]
+      F[Family<br/>WhatsApp: text, Urdu voice, location]
+      H[Facility focal person<br/>WhatsApp: YES / NO buttons]
     end
     subgraph SRV["PEPilot server · FastAPI"]
-      R[channels/telegram_router] --> I[services/intake]
+      R[channels/whatsapp_router · telegram_router<br/>→ channels/inbound] --> I[services/intake]
       R --> SR[services/stock_race]
       I --> O
       SR --> O
@@ -95,9 +95,9 @@ Which tool may run in which state is declared next to each tool in `app/agent/to
 | `app/agent/` | `orchestrator` (LLM loop), `tools` (state machine), `prompts`, `llm` (Groq → Gemini model chain), `trace` (Agent Brain log) |
 | `app/safety/` | deterministic danger-sign / medical-question detection (English, Roman Urdu, Urdu) + live self-test |
 | `app/services/` | business flows: intake, stock race, care (clinician, doses, escalations), scheduler, geo |
-| `app/channels/` | the single `messaging.send` path, Telegram client + update router, Whisper speech-to-text |
+| `app/channels/` | the single `messaging.send` path; `whatsapp` (Cloud API) and `telegram` clients; per-channel routers that feed channel-neutral `inbound` handlers; Whisper speech-to-text |
 | `app/content/` | bilingual templates, PEP regimens, synthetic facilities |
-| `app/api/` | REST routes, SSE stream, phone simulator, Telegram webhook, auth |
+| `app/api/` | REST routes, SSE stream, phone simulator, WhatsApp + Telegram webhooks, auth |
 | `web/` | dashboard (vanilla JS modules + Leaflet), served by the same app |
 | `tests/` | offline end-to-end case run + guardrail suite |
 | `scripts/` | `check_setup.py` verifies keys before the demo |
@@ -114,14 +114,15 @@ Which tool may run in which state is declared next to each tool in `app/agent/to
 | Stock race in parallel, first YES wins | there is no public vaccine-stock database; asking 3 facilities at once is fast |
 | Stock memory (24 h) | facilities that said NO recently are skipped; recent YES are asked first |
 | Simulated clock | reminders and missed doses happen over days; the Time Machine shows them in a 5-minute video |
-| Telegram over WhatsApp | free, no business verification, inline buttons + location + voice; channel code is isolated so WhatsApp can be added later |
+| WhatsApp first, Telegram as backup | families in Pakistan use WhatsApp; the official Cloud API is free for a 5-number test. Telegram has no number limit, so judges can try it. Both feed the same `inbound` handlers |
 | SSE over WebSockets | one-way live updates are all the dashboard needs |
 | No build step for the dashboard | loads instantly, deploys with the API, nothing to break on demo day |
 
 ## Data & privacy
 - Only what the workflow needs: age, bite site, bleeding, bite time, animal status, location. **No names.**
 - Facilities receive case code + age + bite site + ETA, never the family's phone or chat id.
-- Only the facility's own linked Telegram chat can answer its stock check (verified on every button press).
-- Telegram webhook calls are verified with a secret token; the dashboard can be password-protected.
+- Only the facility's own linked phone (same channel + same number/chat) can answer its stock check (checked on every button press).
+- WhatsApp webhooks are verified with Meta's `X-Hub-Signature-256` (HMAC of the body with the app secret); Telegram
+  webhooks with a secret token; duplicate WhatsApp deliveries are ignored; the dashboard can be password-protected.
 - No keys in code: everything comes from environment variables.
 - Demo data is synthetic and labelled on every screen.

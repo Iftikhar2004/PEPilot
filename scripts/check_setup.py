@@ -2,7 +2,7 @@
 
 - lists the models each AI key can use
 - makes one real tool call with every model in the chain (primary -> backup -> other provider)
-- checks the Telegram bot token
+- checks the WhatsApp Cloud API token + phone number id, and the Telegram bot token
 Never prints your keys."""
 import asyncio
 import json
@@ -59,11 +59,31 @@ async def check_llm() -> None:
             print(f" {BAD} {name}: {str(e)[:200]}")
 
 
+async def check_whatsapp() -> None:
+    from app.channels import whatsapp
+    print("\nWhatsApp (main channel)")
+    if not settings.WHATSAPP_TOKEN or not settings.WHATSAPP_PHONE_NUMBER_ID:
+        print(f" {WARN} WHATSAPP_TOKEN / WHATSAPP_PHONE_NUMBER_ID missing: WhatsApp is off")
+        return
+    try:
+        info = await whatsapp.check()
+        print(f" {OK} token works: sending from {info.get('display_phone_number')} ({info.get('verified_name')})")
+    except Exception as e:
+        print(f" {BAD} {str(e)[:200]}  (expired token? temporary tokens last 24 h)")
+    print(f" {OK if settings.WHATSAPP_APP_SECRET else WARN} app secret "
+          f"{'set: webhook signatures are verified' if settings.WHATSAPP_APP_SECRET else 'missing: set WHATSAPP_APP_SECRET'}")
+    if settings.PUBLIC_BASE_URL:
+        print(f"    Callback URL for Meta: {settings.PUBLIC_BASE_URL}/webhooks/whatsapp")
+    else:
+        print(f" {WARN} PUBLIC_BASE_URL empty: Meta needs a public https URL (deploy on Render or run a tunnel)")
+    print("    Verify token for Meta: the WHATSAPP_VERIFY_TOKEN value in your .env")
+
+
 async def check_telegram() -> None:
     from app.channels import telegram
-    print(f"\nTelegram (mode: {settings.TELEGRAM_MODE})")
+    print(f"\nTelegram (backup channel, mode: {settings.TELEGRAM_MODE})")
     if not settings.TELEGRAM_BOT_TOKEN:
-        print(f" {WARN} no TELEGRAM_BOT_TOKEN: only the dashboard phone simulator will work")
+        print(f" {WARN} no TELEGRAM_BOT_TOKEN: Telegram backup channel is off")
         return
     try:
         me = await telegram.call("getMe")
@@ -78,6 +98,7 @@ async def main() -> None:
     await check_llm()
     print("\nUrdu voice notes (Groq Whisper):", f"{OK} enabled ({settings.STT_MODEL})" if settings.GROQ_API_KEY
           else f"{WARN} disabled (needs GROQ_API_KEY)")
+    await check_whatsapp()
     await check_telegram()
     print()
 
