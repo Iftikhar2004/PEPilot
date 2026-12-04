@@ -7,7 +7,7 @@ import httpx
 
 from ..core.config import settings
 
-log = logging.getLogger("biteback.telegram")
+log = logging.getLogger("pepilot.telegram")
 API = "https://api.telegram.org"
 
 

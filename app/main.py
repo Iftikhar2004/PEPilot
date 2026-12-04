@@ -1,4 +1,4 @@
-"""BiteBack: from bite to last dose.
+"""PEPilot: agentic AI co-pilot for rabies post-exposure care (PEP). The clinician decides; PEPilot does the rest.
 FastAPI app: API + dashboard + Telegram (polling locally, webhook when deployed) + clock ticker."""
 import asyncio
 import logging
@@ -19,7 +19,7 @@ from .core.database import init_db
 from .services.scheduler import ticker_forever
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-log = logging.getLogger("biteback")
+log = logging.getLogger("pepilot")
 WEB = Path(__file__).resolve().parents[1] / "web"
 
 
@@ -36,14 +36,14 @@ async def lifespan(app: FastAPI):
                 log.error("could not set Telegram webhook: %s", e)
         else:
             tasks.append(asyncio.create_task(telegram.poll_forever(handle_telegram_update)))
-    log.info("BiteBack ready | LLM: %s (%s) | Telegram: %s", settings.LLM_PROVIDER if settings.LLM_ENABLED else "OFF "
+    log.info("PEPilot ready | LLM: %s (%s) | Telegram: %s", settings.LLM_PROVIDER if settings.LLM_ENABLED else "OFF "
              "(rule-based planner)", settings.LLM_MODEL, settings.TELEGRAM_MODE if settings.telegram_enabled else "OFF")
     yield
     for t in tasks:
         t.cancel()
 
 
-app = FastAPI(title="BiteBack", description="Human-in-the-loop AI agent for rabies post-exposure care", lifespan=lifespan)
+app = FastAPI(title="PEPilot", description="Human-in-the-loop AI co-pilot for rabies post-exposure prophylaxis (PEP)", lifespan=lifespan)
 app.include_router(cases.router)
 app.include_router(system.router)
 app.include_router(simulator.router)

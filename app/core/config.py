@@ -47,7 +47,7 @@ class Settings:
         self.PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
         self.COORDINATOR_CHAT_ID = os.getenv("COORDINATOR_CHAT_ID", "").strip()
 
-        self.DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{ROOT / 'biteback.db'}")
+        self.DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{ROOT / 'pepilot.db'}")
         self.STOCK_REPLY_TIMEOUT_SEC = _int("STOCK_REPLY_TIMEOUT_SEC", 120)
         self.MAX_TOOL_CALLS_PER_TURN = _int("MAX_TOOL_CALLS_PER_TURN", 12)
         self.DEMO_MODE = _bool("DEMO_MODE", True)

@@ -15,19 +15,19 @@ All keys go in the **`.env`** file in the project root. `.env` is git-ignored, s
 
 ## 1. Groq API key (LLM + voice), about 2 minutes
 1. Open **https://console.groq.com** and sign in with Google or GitHub.
-2. In the left menu click **API Keys**, then **Create API Key**, and name it `biteback`.
+2. In the left menu click **API Keys**, then **Create API Key**, and name it `pepilot`.
 3. Copy the key (it starts with `gsk_`). It is shown **only once**.
 4. Paste it into `.env`:
    ```
    GROQ_API_KEY=gsk_xxxxxxxxxxxxxxxxx
    ```
 5. Free-tier limits are per model (roughly 30 requests/minute; daily caps vary). See **Settings → Limits** in the console.
-   BiteBack automatically switches to `LLM_FALLBACK_MODEL` if the main model hits a limit, and then to the rule-based planner.
+   PEPilot automatically switches to `LLM_FALLBACK_MODEL` if the main model hits a limit, and then to the rule-based planner.
 
 ## 2. Telegram bot token, about 2 minutes
 1. In Telegram, search for **@BotFather** (blue verified tick) and press **Start**.
 2. Send `/newbot`.
-3. Name: `BiteBack Demo`. Username: must end in `bot`, e.g. `biteback_giki_bot`.
+3. Name: `PEPilot Demo`. Username: must end in `bot`, e.g. `pepilot_giki_bot`.
 4. BotFather replies with a token like `7123456789:AAH...`. Paste it into `.env`:
    ```
    TELEGRAM_BOT_TOKEN=7123456789:AAH...

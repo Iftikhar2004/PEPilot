@@ -1,6 +1,6 @@
-# BiteBack architecture
+# PEPilot architecture
 
-BiteBack is **one agent** (an LLM with tool calling) sitting on top of a **deterministic case state machine**.
+PEPilot is **one agent** (an LLM with tool calling) sitting on top of a **deterministic case state machine**.
 The LLM decides *what to do next*; code decides *what is allowed*. Medical decisions belong to a clinician, and
 every family-facing message is a fixed, pre-written template.
 
@@ -12,7 +12,7 @@ flowchart LR
       F[Family<br/>Telegram: text, Urdu voice, location]
       H[Facility focal person<br/>Telegram: YES / NO buttons]
     end
-    subgraph SRV["BiteBack server · FastAPI"]
+    subgraph SRV["PEPilot server · FastAPI"]
       R[channels/telegram_router] --> I[services/intake]
       R --> SR[services/stock_race]
       I --> O

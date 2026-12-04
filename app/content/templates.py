@@ -5,8 +5,8 @@ NOTE: have a native Urdu speaker proofread these before the demo."""
 TEMPLATES: dict[str, dict[str, str]] = {
     # ---------------- family-facing ----------------
     "welcome": {
-        "ur": "السلام علیکم۔ میں بائٹ بیک ہوں، کتے کے کاٹنے پر مدد کرنے والا۔ اپنے الفاظ میں یا وائس نوٹ میں بتائیں کیا ہوا۔",
-        "en": "Assalam-o-Alaikum. I am BiteBack, a helper for dog bites. Tell me what happened, in your own words or as a voice note.",
+        "ur": "السلام علیکم۔ میں PEPilot ہوں، کتے کے کاٹنے کے بعد آپ کا ساتھی۔ کاٹ سے آخری ٹیکے تک۔ اپنے الفاظ میں یا وائس نوٹ میں بتائیں کیا ہوا۔",
+        "en": "Assalam-o-Alaikum. I am PEPilot, your co-pilot after a dog bite, from the bite to the last vaccine. Tell me what happened, in your own words or as a voice note.",
     },
     "first_aid": {
         "ur": "ابھی یہ کریں: زخم کو صابن اور بہتے پانی سے 15 منٹ تک دھوئیں۔ زخم پر مرچ، نمک، تیل یا کوئی گھریلو ٹوٹکا نہ لگائیں۔ آج ہی ہسپتال جائیں — میں ایسا ہسپتال ڈھونڈ رہا ہوں جہاں ویکسین موجود ہو۔",
@@ -36,8 +36,8 @@ TEMPLATES: dict[str, dict[str, str]] = {
         "en": "✅ {place} has CONFIRMED anti-rabies vaccine is available.\nDistance: {km} km (about {eta} min).\nDirections: {link}\nShow case number {code} at the counter. They know you are coming.",
     },
     "referral": {
-        "ur": "ابھی کسی قریبی ہسپتال نے ویکسین کی تصدیق نہیں کی۔ براہِ کرم {place} جائیں ({km} کلومیٹر)۔\nراستہ: {link}\nبائٹ بیک ٹیم کو اطلاع دے دی گئی ہے، وہ آپ کو کال کریں گے۔",
-        "en": "No nearby facility has confirmed vaccine stock yet. Please go to {place} ({km} km).\nDirections: {link}\nA BiteBack team member has been alerted and will call you.",
+        "ur": "ابھی کسی قریبی ہسپتال نے ویکسین کی تصدیق نہیں کی۔ براہِ کرم {place} جائیں ({km} کلومیٹر)۔\nراستہ: {link}\nPEPilot ٹیم کو اطلاع دے دی گئی ہے، وہ آپ کو کال کریں گے۔",
+        "en": "No nearby facility has confirmed vaccine stock yet. Please go to {place} ({km} km).\nDirections: {link}\nA PEPilot team member has been alerted and will call you.",
     },
     "schedule": {
         "ur": "ڈاکٹر نے آپ کا ویکسین کورس طے کر دیا ہے۔ اگلی خوراکیں:\n{dates}\nمیں ہر خوراک سے ایک شام پہلے اور اسی دن صبح یاد دلاؤں گا۔",
@@ -60,8 +60,8 @@ TEMPLATES: dict[str, dict[str, str]] = {
         "en": "Your Day {day} dose is now booked for {date} at {place}.",
     },
     "help_coming": {
-        "ur": "بتانے کا شکریہ۔ بائٹ بیک ٹیم کا ایک رکن مدد کے لیے آپ سے رابطہ کرے گا۔",
-        "en": "Thank you for telling us. A BiteBack team member will contact you to help.",
+        "ur": "بتانے کا شکریہ۔ PEPilot ٹیم کا ایک رکن مدد کے لیے آپ سے رابطہ کرے گا۔",
+        "en": "Thank you for telling us. A PEPilot team member will contact you to help.",
     },
     "medical_forward": {
         "ur": "میں طبی سوالات کا جواب نہیں دے سکتا۔ آپ کا سوال ڈاکٹر کو بھیج دیا گیا ہے، وہ جواب دیں گے۔ اگر مریض کی حالت زیادہ خراب لگے تو ابھی قریبی ایمرجنسی جائیں۔",
@@ -83,16 +83,16 @@ TEMPLATES: dict[str, dict[str, str]] = {
     },
     # ---------------- facility-facing (English only) ----------------
     "facility_stock_check": {
-        "en": "🩺 BiteBack stock check (DEMO)\nCase {code}: {who} with a dog bite, about {km} km from you.\nDo you have anti-rabies vaccine (ARV) available RIGHT NOW?",
+        "en": "🩺 PEPilot stock check (DEMO)\nCase {code}: {who} with a dog bite, about {km} km from you.\nDo you have anti-rabies vaccine (ARV) available RIGHT NOW?",
     },
     "facility_not_needed": {"en": "Thank you. Case {code} has been placed at another facility. No action needed."},
     "facility_thanks": {"en": "Thank you, your answer for case {code} is recorded."},
     "facility_heads_up": {
-        "en": "📋 Patient coming: case {code}\nAge: {age} · Bite: {site} · Bleeding: {bleeding}\nETA: about {eta} min.\nA clinician will record the treatment decision in BiteBack.",
+        "en": "📋 Patient coming: case {code}\nAge: {age} · Bite: {site} · Bleeding: {bleeding}\nETA: about {eta} min.\nA clinician will record the treatment decision in PEPilot.",
     },
     "facility_bound": {"en": "This chat is now the stock contact for {place}. You will receive stock checks here."},
     # ---------------- internal ----------------
-    "coordinator_alert": {"en": "🚨 BiteBack escalation, case {code}\nReason: {reason}\nSuggested action: {action}"},
+    "coordinator_alert": {"en": "🚨 PEPilot escalation, case {code}\nReason: {reason}\nSuggested action: {action}"},
 }
 
 FAMILY_TEMPLATES = {k for k, v in TEMPLATES.items() if "ur" in v}

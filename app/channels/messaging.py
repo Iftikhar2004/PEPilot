@@ -12,7 +12,7 @@ from ..core.database import get_session
 from ..models import Case, Facility, Message
 from . import telegram
 
-log = logging.getLogger("biteback.messaging")
+log = logging.getLogger("pepilot.messaging")
 
 
 def message_dict(m: Message) -> dict:

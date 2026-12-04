@@ -1,4 +1,4 @@
-"""BiteBack's single agent: an LLM with tool calling on top of the deterministic case state machine (tools.py).
+"""PEPilot's single agent: an LLM with tool calling on top of the deterministic case state machine (tools.py).
 
 Each trigger (family message, stock reply, timeout, clinician decision) starts one agent turn:
   1. safety guards run in code (danger signs / medical questions) before any LLM call
@@ -22,7 +22,7 @@ from .prompts import SYSTEM_PROMPT
 from .tools import do_escalate, execute, load_case, missing_fields, race_summary, schemas_for_state
 from .trace import log_event
 
-log = logging.getLogger("biteback.agent")
+log = logging.getLogger("pepilot.agent")
 _locks: dict[int, asyncio.Lock] = defaultdict(asyncio.Lock)
 
 def _snapshot(case_id: int) -> dict:

@@ -7,7 +7,7 @@ from openai import AsyncOpenAI
 
 from ..core.config import settings
 
-log = logging.getLogger("biteback.llm")
+log = logging.getLogger("pepilot.llm")
 
 
 class LLMUnavailable(Exception):

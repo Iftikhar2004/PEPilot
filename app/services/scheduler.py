@@ -16,7 +16,7 @@ from ..core.database import get_session
 from ..models import COURSE_ACTIVE, Case, Dose, Facility, Message, StockRace
 from .intake import spawn
 
-log = logging.getLogger("biteback.scheduler")
+log = logging.getLogger("pepilot.scheduler")
 
 
 async def tick() -> None:

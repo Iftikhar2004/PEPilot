@@ -59,7 +59,7 @@ def events_for(case_id: int) -> list[dict]:
 def run_log_markdown(case_id: int) -> str:
     d = case_detail(case_id)
     evs = events_for(case_id)
-    lines = [f"# BiteBack run log: case {d['code']}", "", "> Demo data: facilities, patients and stock are synthetic.", "",
+    lines = [f"# PEPilot run log: case {d['code']}", "", "> Demo data: facilities, patients and stock are synthetic.", "",
              f"- Final status: **{d['status']}**",
              f"- Patient: age {d['patient_age']}, bite site {d['bite_site']}, bleeding {d['bleeding']}",
              f"- Facility: {d['facility']['name'] if d['facility'] else '-'}",

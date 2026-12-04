@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: biteback
+    name: pepilot
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt

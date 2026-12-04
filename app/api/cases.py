@@ -37,7 +37,7 @@ def get_events(case_id: int):
 @router.get("/cases/{case_id}/runlog.md", response_class=PlainTextResponse)
 def runlog_md(case_id: int):
     md = run_log_markdown(case_id)
-    return PlainTextResponse(md, headers={"Content-Disposition": f'attachment; filename="biteback-run-{case_id}.md"'})
+    return PlainTextResponse(md, headers={"Content-Disposition": f'attachment; filename="pepilot-run-{case_id}.md"'})
 
 
 @router.get("/cases/{case_id}/runlog.json")
@@ -46,7 +46,7 @@ def runlog_json(case_id: int):
                        "note": "Demo data: facilities, patients and stock are synthetic."},
                       ensure_ascii=False, indent=2, default=str)
     return Response(body, media_type="application/json",
-                    headers={"Content-Disposition": f'attachment; filename="biteback-run-{case_id}.json"'})
+                    headers={"Content-Disposition": f'attachment; filename="pepilot-run-{case_id}.json"'})
 
 
 class Decision(BaseModel):

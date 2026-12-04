@@ -13,7 +13,7 @@ from ..services.intake import family_message, find_or_create_case
 from ..services.stock_race import stock_reply
 from . import messaging, speech, telegram
 
-log = logging.getLogger("biteback.telegram")
+log = logging.getLogger("pepilot.telegram")
 
 
 async def handle_telegram_update(u: dict) -> None:
