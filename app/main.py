@@ -9,7 +9,7 @@ from fastapi import Depends, FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .api import approve, cases, chat, simulator, system, webhooks
+from .api import approve, cases, chat, evaluation, simulator, system, webhooks
 from .api.deps import require_staff
 from .content.seed import seed_facilities
 from .core.config import settings
@@ -41,6 +41,7 @@ app.include_router(simulator.router)
 app.include_router(webhooks.router)
 app.include_router(chat.router)
 app.include_router(approve.router)
+app.include_router(evaluation.router)
 app.mount("/static", StaticFiles(directory=WEB), name="static")
 
 

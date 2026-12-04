@@ -30,4 +30,6 @@ export const api = {
   facilityReply: (body) => request("POST", "/api/sim/facility", body),
   time: (body) => request("POST", "/api/demo/time", body),
   reset: () => request("POST", "/api/demo/reset"),
+  evaluation: () => request("GET", "/api/eval"),
+  runEvaluation: () => request("POST", "/api/eval/run"),
 };

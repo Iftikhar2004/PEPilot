@@ -27,6 +27,7 @@
         <a href="#overview" data-view="overview" class="active"><i data-icon="layout-dashboard"></i>Overview</a>
         <a href="#inbox" data-view="inbox"><i data-icon="inbox"></i>Human inbox<span class="count hidden" id="navInbox"></span></a>
         <a href="#hospitals" data-view="hospitals"><i data-icon="hospital"></i>Hospitals</a>
+        <a href="#eval" data-view="eval"><i data-icon="list-checks"></i>Evaluation</a>
         <div class="nav-label">Tools</div>
         <button type="button" id="navTry"><i data-icon="qr-code"></i>Try on your phone</button>
         <button type="button" id="navDemo"><i data-icon="clock"></i>Demo controls</button>
@@ -135,6 +136,21 @@
             <tbody></tbody>
           </table>
           <div class="empty hidden" id="inboxEmpty"><i data-icon="circle-check" data-size="26"></i><p>Nothing needs a person right now.</p></div>
+        </div>
+      </section>
+
+      <!-- ============ Evaluation ============ -->
+      <section class="view hidden" id="view-eval">
+        <header class="page-head">
+          <div><h1>Agent evaluation</h1><p class="sub">Real scenarios against the live AI agent. Families and hospitals are simulated; every decision is the agent's.</p></div>
+          <div class="head-actions"><button class="btn primary" id="runEval"><i data-icon="play-circle" data-size="16"></i>Run evaluation</button></div>
+        </header>
+        <div class="kpis" id="evalKpis"></div>
+        <div class="card table-card">
+          <table class="table" id="evalTable">
+            <thead><tr><th>Scenario</th><th>What PEPilot must do</th><th>Result</th><th>Time</th></tr></thead>
+            <tbody></tbody>
+          </table>
         </div>
       </section>
 

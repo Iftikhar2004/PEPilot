@@ -55,9 +55,10 @@ def facilities():
 @router.get("/metrics")
 def metrics():
     with get_session() as s:
-        cases = s.exec(select(Case)).all()
-        doses = s.exec(select(Dose)).all()
-        escs = s.exec(select(Escalation)).all()
+        cases = s.exec(select(Case).where(Case.chat_id.notlike("eval-%"))).all()  # evaluation runs excluded
+        ids = {c.id for c in cases}
+        doses = [d for d in s.exec(select(Dose)).all() if d.case_id in ids]
+        escs = [e for e in s.exec(select(Escalation)).all() if e.case_id in ids]
     mins = [(c.stock_confirmed_at - c.created_at).total_seconds() / 60 for c in cases if c.stock_confirmed_at]
     courses = [c for c in cases if c.status in (COURSE_ACTIVE, COMPLETED)]
     reasons: dict[str, int] = {}

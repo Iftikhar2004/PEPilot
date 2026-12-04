@@ -15,7 +15,7 @@ const shortName = (n) => clean(n || "").replace(" (synthetic)", "").replace("Dem
 // ---------------------------------------------------------------- routing
 function route() {
   const [view, id] = (location.hash.replace("#", "") || "overview").split("/");
-  state.view = ["overview", "inbox", "hospitals", "case"].includes(view) ? view : "overview";
+  state.view = ["overview", "inbox", "hospitals", "case", "eval"].includes(view) ? view : "overview";
   state.caseId = state.view === "case" ? Number(id) : null;
   for (const sec of document.querySelectorAll(".view")) sec.classList.toggle("hidden", sec.id !== `view-${state.view}`);
   for (const a of document.querySelectorAll(".nav a[data-view]")) {
@@ -167,6 +167,37 @@ async function renderAll() {
   if (state.view === "overview") renderOverview(metrics);
   if (state.view === "inbox") renderInbox();
   if (state.view === "hospitals") renderHospitals();
+  if (state.view === "eval") renderEval();
+}
+
+async function renderEval() {
+  const ev = await api.evaluation();
+  const s = ev.summary;
+  const running = ev.status === "running";
+  const btn = $("#runEval");
+  btn.disabled = running || !ev.ai_enabled;
+  btn.replaceChildren(icon(running ? "loader-circle" : "play-circle", { size: 16, cls: running ? "spin" : "" }),
+    running ? "Running…" : ev.status === "done" ? "Run again" : "Run evaluation");
+  $("#evalKpis").replaceChildren(
+    kpi("Scenarios passed", s ? `${s.passed}/${s.total}` : "—", s ? (s.passed === s.total ? "All scenarios passed" : "Some checks failed") : "Not run yet",
+      s ? (s.passed === s.total ? "good" : "bad") : "", s ? ring((s.passed / s.total) * 100, s.passed === s.total ? "var(--green)" : "var(--amber)") : avatar("brand", "list-checks", { size: "lg" })),
+    kpi("Checks passed", s ? `${s.checks_passed}/${s.checks_total}` : "—", "Individual expectations", "", avatar("hospital", "circle-check", { size: "lg" })),
+    kpi("Time to start search", s?.seconds_to_search != null ? `${s.seconds_to_search}s` : "—", "Report to hospitals asked", "", avatar("brand", "timer", { size: "lg" })),
+    kpi("AI tool calls", s ? s.tool_calls : "—", "Real actions taken by the agent", "", avatar("ai", "bot", { size: "lg" })));
+  const rows = ev.results.length ? ev.results : ev.scenarios.map((x) => ({ ...x, status: "idle" }));
+  $("#evalTable tbody").replaceChildren(...rows.map((r) => {
+    let result;
+    if (r.status === "done") result = h("span", { class: `chip ${r.passed ? "green" : "red"}` }, r.passed ? "Passed" : "Failed");
+    else if (r.status === "running") result = h("span", { class: "chip blue" }, "Running");
+    else if (r.status === "pending") result = h("span", { class: "chip" }, "Queued");
+    else result = h("span", { class: "muted" }, "—");
+    const checks = (r.checks || []).map((c) => h("li", {}, icon(c.ok ? "circle-check" : "circle-x", { size: 14, cls: c.ok ? "pass" : "fail" }), c.name));
+    return h("tr", {},
+      h("td", {}, h("div", { style: "font-weight:600" }, r.name), r.case ? h("span", { class: "cell-sub mono" }, r.case) : null),
+      h("td", {}, h("div", {}, r.expect), checks.length ? h("ul", { class: "checks" }, checks) : null),
+      h("td", {}, result),
+      h("td", { class: "muted" }, r.seconds != null ? `${r.seconds}s` : ""));
+  }));
 }
 
 const ctx = {
@@ -222,6 +253,7 @@ function connectStream() {
     if (ev.type === "agent_event" && state.view === "case" && ev.event.case_id === state.caseId) appendEvent(ev.event);
     if (ev.type === "clock") state.offsetMs = new Date(ev.now) - Date.now();
     if (ev.type === "reset") location.hash = "#overview";
+    if (ev.type === "eval" && state.view === "eval") { renderEval(); return; }
     refreshSoon();
   };
 }
@@ -300,6 +332,7 @@ function wire() {
   });
 
   $("#navSafety").addEventListener("click", () => $("#safetyDialog").showModal());
+  $("#runEval").addEventListener("click", () => act(api.runEvaluation, "Evaluation started. This takes a few minutes."));
   $("#navTry").addEventListener("click", () => showQR("Try PEPilot on your phone",
     "Scan to open the web chat. No app or sign-up needed.", `${location.origin}/chat`));
 }

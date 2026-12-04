@@ -18,7 +18,7 @@ router = APIRouter(prefix="/api", dependencies=[Depends(require_staff)])
 @router.get("/cases")
 def list_cases():
     with get_session() as s:
-        rows = s.exec(select(Case).order_by(Case.id.desc())).all()
+        rows = s.exec(select(Case).where(Case.chat_id.notlike("eval-%")).order_by(Case.id.desc())).all()
     return [case_row(c) for c in rows]
 
 
@@ -78,7 +78,7 @@ async def post_dose_given(dose_id: int):
 @router.get("/escalations")
 def list_escalations():
     with get_session() as s:
-        rows = s.exec(select(Escalation, Case).where(Escalation.case_id == Case.id)
+        rows = s.exec(select(Escalation, Case).where(Escalation.case_id == Case.id, Case.chat_id.notlike("eval-%"))
                       .order_by(Escalation.id.desc())).all()
     return [{"id": e.id, "case_id": c.id, "case_code": c.code, "reason_code": e.reason_code,
              "suggested_action": e.suggested_action, "status": e.status, "created_at": e.created_at} for e, c in rows]
