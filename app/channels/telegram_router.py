@@ -42,6 +42,9 @@ async def handle_telegram_update(u: dict) -> None:
     if text.startswith("/facility"):
         await _bind_facility(chat_id, text)
         return
+    if text == "/whoami":  # setup helper: paste this id into COORDINATOR_CHAT_ID
+        await telegram.send_message(chat_id, f"Your chat id: {chat_id}")
+        return
     with get_session() as s:
         bound = s.exec(select(Facility).where(Facility.focal_chat_id == chat_id)).first()
     if bound:
