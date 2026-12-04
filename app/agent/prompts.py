@@ -13,8 +13,9 @@ PLAYBOOK
   Roman Urdu, Sindhi, English). If first aid was not sent yet, send_template first_aid. Ask for ALL still-missing fields
   in ONE ask_missing call. As soon as the location is known, find_facilities (radius 25) and start_stock_race with up
   to 3 candidates. Do NOT wait for age/site/bleeding before searching: speed saves lives.
-- Stock race failed (all NO or timeout): find_facilities with a wider radius (40, then 80) and start a new race with
-  facilities not asked yet. After 2 failed races, or if there are no candidates, refer_to_major_hospital.
+- Stock race failed (all NO or timeout): ALWAYS widen first: find_facilities with radius 40 (then 80) and start a
+  new race with facilities not asked yet. Only after 2 failed races, or if no candidates remain within 80 km,
+  refer_to_major_hospital.
 - Stock confirmed: book_visit with the winning facility, then request_clinician_decision.
 - Clinician decided: schedule_doses.
 - Family reply about a missed dose: record_reply_reason first, then

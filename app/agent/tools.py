@@ -488,6 +488,12 @@ async def do_escalate(case: Case, reason_code: str, suggested_action: str, block
 @tool("refer_to_major_hospital", "Fallback when no nearby facility confirms stock: send the family to the referral hospital "
       "and alert the coordinator.", {}, allowed={TRIAGING, SEARCHING})
 async def refer_to_major_hospital(case: Case) -> dict:
+    if case.lat is not None and case.races_count < 2:
+        wider = await find_facilities(case, radius_km=80)
+        if wider["candidates"]:
+            raise ToolError(f"BLOCKED: {len(wider['candidates'])} open hospitals within 80 km have not been asked yet "
+                            f"({', '.join(c['code'] for c in wider['candidates'][:3])}). Widen the search with "
+                            "start_stock_race before referring the family far away.")
     with get_session() as s:
         ref = s.exec(select(Facility).where(Facility.is_referral == True)).first()  # noqa: E712
     lat, lng = (case.lat, case.lng) if case.lat is not None else (ref.lat, ref.lng)
