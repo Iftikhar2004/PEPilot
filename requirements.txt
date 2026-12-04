@@ -1,4 +1,6 @@
 fastapi==0.165.1
+# fastapi 0.165 calls opentelemetry _logs.get_logger positionally; 1.46 made those args keyword-only
+opentelemetry-api==1.45.3
 uvicorn[standard]==0.55.0
 sqlmodel==0.0.50
 httpx==0.29.0
