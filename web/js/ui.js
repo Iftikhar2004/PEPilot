@@ -51,12 +51,20 @@ export function toast(msg, kind = "info") {
   setTimeout(() => t.remove(), 3200);
 }
 
+export const STATUS = {
+  REPORTED: ["amber", "Reported"], TRIAGING: ["amber", "Triaging"], SEARCHING: ["blue", "Finding vaccine"],
+  STOCK_CONFIRMED: ["green", "Stock confirmed"], BOOKED: ["green", "Booked"], AWAITING_CLINICIAN: ["violet", "Needs clinician"],
+  COURSE_ACTIVE: ["teal", "Course active"], COMPLETED: ["green", "Completed"], ESCALATED: ["red", "Escalated"],
+  REFERRED: ["red", "Referred"], LOST_TO_FOLLOW_UP: ["red", "Lost to follow-up"],
+};
+
 export function statusTag(status) {
-  return h("span", { class: `tag ${status}` }, pretty(status));
+  const [cls, label] = STATUS[status] || ["", pretty(status)];
+  return h("span", { class: `chip ${cls}` }, label);
 }
 
 export function avatar(kind, iconName, { size = "", badge = null } = {}) {
-  const sz = { sm: 14, lg: 22 }[size] || 17;
+  const sz = { sm: 14, lg: 20 }[size] || 16;
   return h("span", { class: `avatar ${kind} ${size}`.trim() }, icon(iconName, { size: sz }),
     badge ? h("span", { class: "badge" }, icon(badge, { size: 10, stroke: 2.2 })) : null);
 }
