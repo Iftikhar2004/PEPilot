@@ -39,13 +39,17 @@ def facilities():
     now = clock.now()
     with get_session() as s:
         facs = s.exec(select(Facility)).all()
-        replies = s.exec(select(StockReply).where(StockReply.replied_at >= now - timedelta(hours=24))
+        replies = s.exec(select(StockReply).where(StockReply.replied_at >= now - timedelta(days=7))
                          .order_by(StockReply.replied_at)).all()
-    latest = {r.facility_id: r for r in replies}
+    latest = {r.facility_id: r for r in replies if r.replied_at >= now - timedelta(hours=24)}
+    week: dict[int, list] = {}
+    for r in replies:
+        week.setdefault(r.facility_id, []).append(r.answer)
     return [{"id": f.id, "code": f.code, "name": f.name, "type": f.type, "lat": f.lat, "lng": f.lng,
              "open_now": f.open_hour <= now.hour < f.close_hour, "hours": f"{f.open_hour}:00–{f.close_hour}:00",
              "offers_rig": f.offers_rig, "is_referral": f.is_referral, "phone_linked": bool(f.focal_chat_id), "linked_channel": f.focal_channel,
-             "last_answer": latest[f.id].answer if f.id in latest else None} for f in facs]
+             "last_answer": latest[f.id].answer if f.id in latest else None,
+             "yes_7d": week.get(f.id, []).count("yes"), "no_7d": week.get(f.id, []).count("no")} for f in facs]
 
 
 @router.get("/metrics")

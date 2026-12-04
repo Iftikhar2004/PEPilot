@@ -138,6 +138,15 @@ function renderInbox() {
   $("#inboxEmpty").classList.toggle("hidden", !!open.length);
 }
 
+function stockCell(f) {
+  const total = f.yes_7d + f.no_7d;
+  if (!total) return h("span", { class: "muted" }, "Not asked yet");
+  const out = Math.round((f.no_7d / total) * 100);
+  const bar = h("div", { class: "track" }, (() => { const x = h("div", { class: "fill stockout" }); x.style.width = `${out}%`; return x; })());
+  return h("div", {}, h("div", { class: "progress" }, bar, h("span", { class: "pct" }, `${out}%`)),
+    h("span", { class: "cell-sub" }, `${f.yes_7d} yes · ${f.no_7d} no · stock-out rate`));
+}
+
 function renderHospitals() {
   const list = state.facilities.filter((f) => !f.is_referral);
   $("#hospitalsSub").textContent = `${list.length} synthetic demo hospitals · ${list.filter((f) => f.open_now).length} open now`;
@@ -145,7 +154,7 @@ function renderHospitals() {
     h("td", {}, h("div", { class: "cell-case" }, avatar(f.is_referral ? "clinician" : "hospital", f.is_referral ? "ambulance" : "hospital", { size: "sm" }),
       h("div", {}, h("div", { style: "font-weight:600" }, shortName(f.name)), h("div", { class: "meta" }, f.type)))),
     h("td", {}, h("span", { class: `chip ${f.open_now ? "green" : ""}` }, f.open_now ? "Open" : "Closed"), h("span", { class: "cell-sub" }, f.hours)),
-    h("td", {}, f.last_answer ? h("span", { class: `chip ${f.last_answer === "yes" ? "green" : "red"}` }, f.last_answer === "yes" ? "Had vaccine" : "No stock") : h("span", { class: "muted" }, "—")))));
+    h("td", {}, stockCell(f)))));
   state.maps.hospitalsMap?.render(state.facilities);
 }
 
