@@ -2,7 +2,7 @@
 import { h, time } from "./ui.js";
 
 const ICONS = { trigger: "⚡", plan: "🧭", tool: "🔧", guard: "🛡️", error: "⚠️", system: "⚙️", human: "👤" };
-const ACTOR_LABEL = { llm: "AI agent", human: "human", system: "safety" };
+const ACTOR_LABEL = { llm: "AI agent", human: "human", system: "system" };
 
 function io(ev) {
   if (!ev.input && !ev.output) return null;

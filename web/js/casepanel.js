@@ -21,7 +21,7 @@ function journey(d) {
 
 function facts(d) {
   const yesNo = (v) => (v === true ? "yes" : v === false ? "no" : null);
-  const row = (k, v, field) => [h("dt", {}, k), h("dd", { class: v == null ? "missing" : "" }, v ?? (d.missing.includes(field) ? "asking…" : "—"))];
+  const row = (k, v, field) => [h("dt", {}, k), h("dd", { class: v == null ? "missing" : "" }, v ?? "—")];
   return h("div", { class: "card" },
     h("h4", {}, "Bite report", h("span", { class: "muted small" }, `${d.channel === "telegram" ? "📱 Telegram" : "🖥 simulator"} · opened ${time(d.created_at)}`)),
     h("dl", { class: "facts" },
