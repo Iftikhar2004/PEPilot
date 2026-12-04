@@ -46,6 +46,14 @@ class Settings:
         # Speech-to-text for Urdu voice notes (Groq's hosted Whisper, free tier)
         self.STT_MODEL = _str("STT_MODEL", "whisper-large-v3")
 
+        # WhatsApp Cloud API (Meta, official). Free test number can message up to 5 allow-listed phones.
+        self.WHATSAPP_TOKEN = _str("WHATSAPP_TOKEN")
+        self.WHATSAPP_PHONE_NUMBER_ID = _str("WHATSAPP_PHONE_NUMBER_ID")
+        self.WHATSAPP_VERIFY_TOKEN = _str("WHATSAPP_VERIFY_TOKEN")  # any string; Meta echoes it when verifying the webhook
+        self.WHATSAPP_APP_SECRET = _str("WHATSAPP_APP_SECRET")  # verifies Meta's X-Hub-Signature-256 on every webhook
+        self.WHATSAPP_API_VERSION = _str("WHATSAPP_API_VERSION", "v25.0")
+        self.COORDINATOR_WHATSAPP = _str("COORDINATOR_WHATSAPP")  # e.g. 923001234567 (must be allow-listed in test mode)
+
         self.TELEGRAM_BOT_TOKEN = _str("TELEGRAM_BOT_TOKEN", "")
         # polling = no public URL needed (local dev); webhook = deployed; off = dashboard simulator only
         self.TELEGRAM_MODE = _str("TELEGRAM_MODE", "polling").lower()
@@ -69,6 +77,13 @@ class Settings:
         for c in chain:
             c["base_url"] = PROVIDERS[c["provider"]]["base_url"]
         return chain
+
+    @property
+    def whatsapp_enabled(self) -> bool:
+        return bool(self.WHATSAPP_TOKEN and self.WHATSAPP_PHONE_NUMBER_ID)
+
+    def channel_enabled(self, channel: str) -> bool:
+        return {"whatsapp": self.whatsapp_enabled, "telegram": self.telegram_enabled}.get(channel, False)
 
     @property
     def telegram_enabled(self) -> bool:

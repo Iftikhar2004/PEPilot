@@ -48,7 +48,8 @@ class Facility(SQLModel, table=True):
     open_hour: int = 0
     close_hour: int = 24
     offers_rig: bool = False
-    focal_chat_id: Optional[str] = None  # Telegram chat bound with /facility <code>
+    focal_channel: Optional[str] = None  # "whatsapp" | "telegram": the phone that answers stock checks
+    focal_chat_id: Optional[str] = None  # WhatsApp number or Telegram chat id, linked with "facility <code>"
     is_referral: bool = False
 
 
@@ -112,6 +113,7 @@ class Message(SQLModel, table=True):
     text: str = ""
     buttons: Optional[str] = None  # JSON
     delivered: bool = True
+    error: Optional[str] = None  # why delivery failed (e.g. outside WhatsApp's 24h window)
     created_at: NaiveDatetime = Field(default_factory=clock.now)
 
 

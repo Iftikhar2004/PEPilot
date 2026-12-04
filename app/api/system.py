@@ -29,6 +29,7 @@ def status():
         "llm": {"enabled": settings.LLM_ENABLED, "last_model_used": llm.last_good,
                 "chain": [f"{a['provider']}/{a['model']}" for a in settings.llm_chain]},
         "telegram": {"enabled": settings.telegram_enabled, "mode": settings.TELEGRAM_MODE},
+        "whatsapp": {"enabled": settings.whatsapp_enabled},
         "voice_notes": bool(settings.GROQ_API_KEY), "stock_timeout_sec": settings.STOCK_REPLY_TIMEOUT_SEC,
         "demo_bite_location": DEMO_BITE_LOCATION, "regimens": list(REGIMENS.values()),
     }
@@ -44,7 +45,7 @@ def facilities():
     latest = {r.facility_id: r for r in replies}
     return [{"id": f.id, "code": f.code, "name": f.name, "type": f.type, "lat": f.lat, "lng": f.lng,
              "open_now": f.open_hour <= now.hour < f.close_hour, "hours": f"{f.open_hour}:00–{f.close_hour}:00",
-             "offers_rig": f.offers_rig, "is_referral": f.is_referral, "telegram_linked": bool(f.focal_chat_id),
+             "offers_rig": f.offers_rig, "is_referral": f.is_referral, "phone_linked": bool(f.focal_chat_id), "linked_channel": f.focal_channel,
              "last_answer": latest[f.id].answer if f.id in latest else None} for f in facs]
 
 
@@ -129,15 +130,15 @@ async def time_machine(body: TimeJump):
 def demo_reset():
     if not settings.DEMO_MODE:
         raise HTTPException(403, "only in demo mode")
-    with get_session() as s:  # keep Telegram facility links across resets
-        links = {f.code: f.focal_chat_id for f in s.exec(select(Facility)).all() if f.focal_chat_id}
+    with get_session() as s:  # keep phone links (WhatsApp / Telegram) across resets
+        links = {f.code: (f.focal_channel, f.focal_chat_id) for f in s.exec(select(Facility)).all() if f.focal_chat_id}
     SQLModel.metadata.drop_all(engine)
     init_db()
     seed_facilities()
     with get_session() as s:
         for f in s.exec(select(Facility)).all():
             if f.code in links:
-                f.focal_chat_id = links[f.code]
+                f.focal_channel, f.focal_chat_id = links[f.code]
                 s.add(f)
         s.commit()
     clock.reset()

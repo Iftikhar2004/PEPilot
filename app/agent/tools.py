@@ -313,7 +313,7 @@ async def start_stock_race(case: Case, facility_ids: list) -> dict:
         km = geo.road_km(geo.haversine_km(case.lat, case.lng, f.lat, f.lng))
         buttons = [[{"text": "✅ ARV available", "data": f"stock:{race.id}:{f.id}:yes"},
                     {"text": "❌ Not available", "data": f"stock:{race.id}:{f.id}:no"}],
-                   [{"text": "✅ ARV + RIG available", "data": f"stock:{race.id}:{f.id}:yesrig"}]]
+                   [{"text": "✅ ARV + RIG", "data": f"stock:{race.id}:{f.id}:yesrig"}]]
         await messaging.send("facility", "facility_stock_check", facility=f, buttons=buttons,
                              code=case.code, who=who, km=km)
     first = case.races_count == 0
