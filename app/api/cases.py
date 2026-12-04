@@ -10,7 +10,7 @@ from ..core.database import get_session
 from ..models import Case, Escalation
 from ..services import care
 from .deps import require_staff
-from .serializers import case_brief, case_detail, events_for, run_log_markdown
+from .serializers import case_detail, case_row, events_for, run_log_markdown
 
 router = APIRouter(prefix="/api", dependencies=[Depends(require_staff)])
 
@@ -18,7 +18,8 @@ router = APIRouter(prefix="/api", dependencies=[Depends(require_staff)])
 @router.get("/cases")
 def list_cases():
     with get_session() as s:
-        return [case_brief(c) for c in s.exec(select(Case).order_by(Case.id.desc())).all()]
+        rows = s.exec(select(Case).order_by(Case.id.desc())).all()
+    return [case_row(c) for c in rows]
 
 
 @router.get("/cases/{case_id}")

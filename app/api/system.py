@@ -65,6 +65,8 @@ def metrics():
         "courses_completed": sum(1 for c in cases if c.status == COMPLETED),
         "median_minutes_to_confirmed_stock": round(statistics.median(mins), 1) if mins else None,
         "doses_given": sum(1 for d in doses if d.status == "given"), "doses_total": len(doses),
+        "doses_missed": sum(1 for d in doses if d.status == "missed"),
+        "active_cases": sum(1 for c in cases if c.status not in (COMPLETED,)),
         "open_escalations": sum(1 for e in escs if e.status == "open"), "missed_reasons": reasons,
     }
 

@@ -15,6 +15,22 @@ def case_brief(c: Case) -> dict:
             "patient_age": c.patient_age, "bite_site": c.bite_site, "lat": c.lat, "lng": c.lng}
 
 
+def case_row(c: Case) -> dict:
+    """Case list row for the overview table: brief + hospital, next dose, progress and open escalations."""
+    with get_session() as s:
+        fac = s.get(Facility, c.assigned_facility_id) if c.assigned_facility_id else None
+        doses = s.exec(select(Dose).where(Dose.case_id == c.id).order_by(Dose.due_at)).all()
+        decided = s.exec(select(ClinicianDecision).where(ClinicianDecision.case_id == c.id)).first() is not None
+        open_esc = len(s.exec(select(Escalation).where(Escalation.case_id == c.id, Escalation.status == "open")).all())
+    steps = [True, c.first_aid_sent, c.stock_confirmed_at is not None, c.booked_at is not None, decided,
+             c.status == "COMPLETED", c.status == "COMPLETED"]
+    nxt = next((d for d in doses if d.status != "given"), None)
+    return {**case_brief(c), "facility": fac.name if fac else None, "progress": round(sum(steps) / len(steps) * 100),
+            "doses_given": sum(1 for d in doses if d.status == "given"), "doses_total": len(doses),
+            "next_dose": {"day": nxt.day_number, "due_at": nxt.due_at, "status": nxt.status} if nxt else None,
+            "open_escalations": open_esc}
+
+
 def case_detail(case_id: int) -> dict:
     with get_session() as s:
         c = s.get(Case, case_id)
