@@ -1,4 +1,4 @@
-"""Tests run fully offline: temp SQLite DB, no LLM key (rule-based planner), no Telegram."""
+"""Tests run fully offline: temp SQLite DB, no real LLM (tests/fake_llm.py scripts the model), no Telegram."""
 import os
 import tempfile
 
