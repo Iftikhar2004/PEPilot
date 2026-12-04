@@ -1,132 +1,185 @@
-// PEPilot Command Center: wires the API, the live event stream and the UI modules together.
+// PEPilot dashboard: routing between views, live updates, drawers.
 import { api } from "./api.js";
 import { appendEvent, emptyTrace, renderTrace } from "./brain.js";
 import { renderCase, tickCountdowns } from "./casepanel.js";
-import { focusCase, initMap, renderMap, setPickMode } from "./map.js";
-import { renderChat, renderQuick } from "./phone.js";
 import { hydrateIcons } from "./icons.js";
-import { $, avatar, CHANNEL, h, icon, pretty, statusTag, time, toast } from "./ui.js";
+import { makeMap } from "./map.js";
+import { renderChat, renderQuick } from "./phone.js";
+import { $, avatar, CHANNEL, clean, dayTime, h, icon, pretty, statusTag, time, toast } from "./ui.js";
 import qrcode from "../vendor/qrcode.mjs";
 
-const state = { selectedId: null, status: null, facilities: [], detail: null, offsetMs: 0, lastFocused: null };
+const state = { view: "overview", caseId: null, status: null, facilities: [], cases: [], escs: [], detail: null, offsetMs: 0, maps: {} };
 const serverNow = () => new Date(Date.now() + state.offsetMs);
-const syncClock = (iso) => { state.offsetMs = new Date(iso) - Date.now(); renderClock(); };
+const shortName = (n) => clean(n || "").replace(" (synthetic)", "").replace("Demo ", "");
 
-// ---------------------------------------------------------------- top bar
-function renderClock() {
-  const now = serverNow();
-  const off = state.status?.clock_offset_hours || 0;
-  $("#clock").replaceChildren(now.toLocaleString("en-GB", { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" }),
-    off ? h("span", { class: "tag lilac offset" }, `+${off} h`) : "");
+// ---------------------------------------------------------------- routing
+function route() {
+  const [view, id] = (location.hash.replace("#", "") || "overview").split("/");
+  state.view = ["overview", "inbox", "hospitals", "case"].includes(view) ? view : "overview";
+  state.caseId = state.view === "case" ? Number(id) : null;
+  for (const sec of document.querySelectorAll(".view")) sec.classList.toggle("hidden", sec.id !== `view-${state.view}`);
+  for (const a of document.querySelectorAll(".nav a[data-view]")) {
+    a.classList.toggle("active", a.dataset.view === (state.view === "case" ? "overview" : state.view));
+  }
+  document.querySelector(".main").scrollTop = 0;
+  ensureMaps();
+  if (state.view === "case") loadCase(true);
+  else renderAll();
 }
 
-function chip(el, iconName, text, ok, title) {
-  el.replaceChildren(icon(iconName, { size: 15, cls: ok ? "state-ok" : "state-warn" }), h("span", {}, text));
-  if (title) el.title = title;
+function ensureMaps() {
+  const center = state.status?.demo_bite_location || [27.915, 68.6];
+  const want = { overview: "overviewMap", case: "caseMap", hospitals: "hospitalsMap" }[state.view];
+  if (!want) return;
+  if (!state.maps[want]) state.maps[want] = makeMap(want, center, want === "hospitalsMap" ? 9 : 8);
+  else setTimeout(() => state.maps[want].invalidate(), 50);
 }
 
-function renderChips(st) {
-  const model = (st.llm.last_model_used || st.llm.chain[0] || "").split("/").pop();
-  chip($("#llmChip"), "bot", st.llm.enabled ? model : "AI offline", st.llm.enabled,
-    st.llm.enabled ? `AI model chain: ${st.llm.chain.join(" → ")} → human` : "No AI key configured: every step goes to a human");
-  chip($("#waChip"), "message-circle", st.whatsapp.enabled ? "WhatsApp live" : "WhatsApp off", st.whatsapp.enabled,
-    st.whatsapp.enabled ? "WhatsApp Cloud API connected" : "Add WhatsApp keys to .env (docs/SETUP_KEYS.md)");
-  $("#timebar").classList.toggle("hidden", !st.demo_mode);
+// ---------------------------------------------------------------- sidebar
+function renderSidebar() {
+  const st = state.status;
+  $("#aiDot").classList.toggle("on", st.llm.enabled);
+  $("#aiLabel").textContent = st.llm.enabled ? "AI agent online" : "AI agent offline";
+  $("#aiSub").textContent = st.llm.enabled ? (st.llm.last_model_used || st.llm.chain[0] || "").split("/").pop() : "Add an AI key in .env";
+  $("#waLabel").textContent = st.whatsapp.enabled ? "WhatsApp connected" : "WhatsApp not set up";
+  const open = state.escs.filter((e) => e.status === "open").length;
+  $("#navInbox").textContent = open;
+  $("#navInbox").classList.toggle("hidden", !open);
 }
 
-async function renderSafety() {
-  const s = await api.safety();
-  chip($("#safetyChip"), "shield-check", `Safety ${s.passed}/${s.total}`, s.passed === s.total, "Live guardrail self-test");
-  $("#safetyList").replaceChildren(...s.checks.map((c) => h("li", {},
-    icon(c.passed ? "circle-check" : "circle-x", { size: 17, cls: c.passed ? "pass" : "fail" }), c.name)));
+// ---------------------------------------------------------------- overview
+function kpi(label, value, foot, footCls, visual) {
+  return h("div", { class: "card kpi" },
+    h("div", {}, h("div", { class: "k-label" }, label), h("div", { class: "k-value" }, value ?? "—"),
+      h("div", { class: `k-foot ${footCls || ""}` }, foot)),
+    visual);
 }
 
-function renderMetrics(m) {
-  const tile = (v, label) => h("div", { class: "metric" }, h("span", { class: "v" }, v ?? "—"), h("span", { class: "label" }, label));
-  $("#metrics").replaceChildren(
-    tile(m.cases, "Cases"),
-    tile(m.median_minutes_to_confirmed_stock != null ? `${m.median_minutes_to_confirmed_stock}m` : null, "To stock"),
-    tile(`${m.doses_given}/${m.doses_total}`, "Doses"),
-    tile(m.courses_completed, "Completed"),
-    tile(m.open_escalations, "Need human"));
+function ring(pct, color) {
+  const el = h("div", { class: "ring" }, h("span", {}, `${Math.round(pct)}%`));
+  el.style.setProperty("--p", pct);
+  if (color) el.style.setProperty("--c", color);
+  return el;
 }
 
-// ---------------------------------------------------------------- left column
-function renderCaseList(cases) {
-  $("#caseList").replaceChildren(...(cases.length ? cases.map((c) => h("li", {
-    class: `case-item ${c.id === state.selectedId ? "active" : ""}`, onclick: () => select(c.id),
-  },
-  avatar("family", "user-round", { badge: (CHANNEL[c.channel] || CHANNEL.sim).icon }),
-  h("div", { class: "main" },
-    h("div", { class: "row" }, h("span", { class: "code" }, c.code), statusTag(c.status)),
-    h("div", { class: "sub" }, `${time(c.created_at)} · ${c.patient_age != null ? c.patient_age + " years" : "age unknown"} · ${c.bite_site || "site unknown"}`))))
-    : [h("li", { class: "empty-note" }, icon("inbox", { size: 26 }), "No cases yet. Start one with New report.")]));
+function renderOverview(m) {
+  const active = state.cases.filter((c) => c.status !== "COMPLETED");
+  $("#overviewSub").textContent = `${active.length} active ${active.length === 1 ? "case" : "cases"} · updated live`;
+
+  const mins = m.median_minutes_to_confirmed_stock;
+  const speed = mins == null ? null : mins < 1 ? `${Math.round(mins * 60)}s` : `${mins} min`;
+  const bars = h("div", { class: "bars" }, ...state.cases.slice(0, 8).reverse().map((c) => {
+    const b = h("i"); b.style.height = `${Math.max(12, c.progress)}%`; return b;
+  }));
+  const dosePct = m.doses_total ? (m.doses_given / m.doses_total) * 100 : 0;
+  const waitingClinician = state.cases.filter((c) => c.status === "AWAITING_CLINICIAN").length;
+  $("#kpis").replaceChildren(
+    kpi("Active cases", active.length, waitingClinician ? `${waitingClinician} waiting for clinician` : "All moving", waitingClinician ? "bad" : "good", bars),
+    kpi("Time to confirmed vaccine", speed, "Median, first YES wins", "", avatar("brand", "timer", { size: "lg" })),
+    kpi("Doses given", `${m.doses_given}/${m.doses_total}`, m.doses_missed ? `${m.doses_missed} missed` : "None missed", m.doses_missed ? "bad" : "good", ring(dosePct)),
+    kpi("Need a person", m.open_escalations, m.open_escalations ? "Review in Human inbox" : "All clear", m.open_escalations ? "bad" : "good",
+      avatar(m.open_escalations ? "clinician" : "hospital", m.open_escalations ? "hand-helping" : "circle-check", { size: "lg" })));
+
+  renderBanner();
+
+  const tbody = $("#casesTable tbody");
+  tbody.replaceChildren(...state.cases.map((c) => h("tr", { class: "clickable", onclick: () => { location.hash = `#case/${c.id}`; } },
+    h("td", {}, h("div", { class: "cell-case" }, avatar("family", "user-round", { badge: (CHANNEL[c.channel] || CHANNEL.sim).icon }),
+      h("div", {}, h("div", { class: "code" }, c.code),
+        h("div", { class: "meta" }, [c.patient_age != null ? `${c.patient_age} years` : "Age unknown", c.bite_site].filter(Boolean).join(" · "))))),
+    h("td", {}, statusTag(c.status)),
+    h("td", {}, h("div", { class: "progress" }, h("div", { class: "track" }, (() => { const f = h("div", { class: "fill" }); f.style.width = `${c.progress}%`; return f; })()),
+      h("span", { class: "pct" }, `${c.progress}%`))),
+    h("td", {}, c.facility ? shortName(c.facility) : h("span", { class: "muted" }, "Searching")),
+    h("td", {}, c.next_dose ? [h("span", {}, `Day ${c.next_dose.day}`), h("span", { class: "cell-sub" }, dayTime(c.next_dose.due_at))]
+      : h("span", { class: "muted" }, c.status === "COMPLETED" ? "Course complete" : "—")))));
+  $("#casesTable").classList.toggle("hidden", !state.cases.length);
+  $("#casesEmpty").classList.toggle("hidden", !!state.cases.length);
+
+  const missed = m.doses_missed || 0;
+  const remaining = Math.max(0, m.doses_total - m.doses_given - missed);
+  const donut = h("div", { class: "donut" }, h("div", { class: "hole" }, h("div", {}, h("b", {}, `${Math.round(dosePct)}%`), h("span", {}, "given"))));
+  donut.style.setProperty("--g", m.doses_total ? (m.doses_given / m.doses_total) * 100 : 0);
+  donut.style.setProperty("--m", m.doses_total ? (missed / m.doses_total) * 100 : 0);
+  const item = (color, label, n) => h("li", {}, h("span", { class: "sw", style: `background:${color}` }), label, h("b", {}, n));
+  $("#dosesDonut").replaceChildren(donut, h("ul", { class: "legend" },
+    item("var(--green)", "Given", m.doses_given), item("var(--red)", "Missed", missed), item("#cfdad6", "Upcoming", remaining)));
+
+  state.maps.overviewMap?.render(state.facilities);
 }
 
-function renderEscalations(list) {
-  const open = list.filter((e) => e.status === "open");
-  const count = $("#escCount");
-  count.className = `tag ${open.length ? "coral" : "mint"}`;
-  count.textContent = open.length ? `${open.length} open` : "All clear";
-  $("#escList").replaceChildren(...(open.length ? open.map((e) => h("li", { class: "esc-item" },
-    h("div", { class: "row" }, icon("siren", { size: 15 }),
-      h("a", { href: "#", onclick: (ev) => { ev.preventDefault(); select(e.case_id); } }, e.case_code),
-      h("span", { class: "grow muted" }, pretty(e.reason_code)),
-      h("button", { class: "btn sm", onclick: () => act(() => api.resolve(e.id), "Resolved") }, icon("check", { size: 13 }), "Resolve")),
-    h("p", {}, e.suggested_action)))
-    : [h("li", { class: "empty-note" }, icon("circle-check", { size: 26 }), "Nothing needs a human right now.")]));
+function renderBanner() {
+  const banner = $("#banner");
+  const needsDoc = state.cases.find((c) => c.status === "AWAITING_CLINICIAN");
+  const esc = state.escs.find((e) => e.status === "open");
+  const searching = state.cases.find((c) => c.status === "SEARCHING");
+  let msg = null;
+  if (needsDoc) msg = ["stethoscope", "Clinician decision needed", `${needsDoc.code} has a confirmed vaccine and is waiting for your approval`, needsDoc.id, "Review"];
+  else if (esc) msg = ["hand-helping", "A person is needed", `${esc.case_code}: ${esc.suggested_action}`, esc.case_id, "Open case"];
+  else if (searching) msg = ["radar", "Agent at work", `Asking hospitals for vaccine stock for ${searching.code}`, searching.id, "Watch"];
+  if (!msg) { banner.classList.add("hidden"); return; }
+  const [ic, eyebrow, title, caseId, cta] = msg;
+  banner.replaceChildren(h("div", { class: "b-icon" }, icon(ic, { size: 20 })),
+    h("div", { class: "b-text" }, h("div", { class: "b-eyebrow" }, eyebrow), h("div", { class: "b-title" }, title)),
+    h("a", { class: "btn sm", href: `#case/${caseId}` }, cta, icon("chevron-right", { size: 14 })));
+  banner.classList.remove("hidden");
 }
 
-// ---------------------------------------------------------------- data loading
-async function loadOverview() {
-  const [st, facilities, cases, escs, metrics] = await Promise.all([
-    api.status(), api.facilities(), api.cases(), api.escalations(), api.metrics()]);
-  state.status = st;
-  state.facilities = facilities;
-  syncClock(st.now);
-  renderChips(st);
-  renderMetrics(metrics);
-  renderCaseList(cases);
-  renderEscalations(escs);
-  return cases;
+// ---------------------------------------------------------------- inbox & hospitals
+function renderInbox() {
+  const open = state.escs.filter((e) => e.status === "open");
+  $("#inboxTable tbody").replaceChildren(...open.map((e) => h("tr", {},
+    h("td", {}, h("a", { href: `#case/${e.case_id}`, class: "mono" }, e.case_code)),
+    h("td", {}, h("span", { class: "chip red" }, pretty(e.reason_code))),
+    h("td", {}, e.suggested_action),
+    h("td", { class: "muted" }, time(e.created_at)),
+    h("td", {}, h("button", { class: "btn sm", onclick: () => act(() => api.resolve(e.id), "Marked as resolved") }, icon("check", { size: 13 }), "Resolve")))));
+  $("#inboxTable").classList.toggle("hidden", !open.length);
+  $("#inboxEmpty").classList.toggle("hidden", !!open.length);
+}
+
+function renderHospitals() {
+  const list = state.facilities.filter((f) => !f.is_referral);
+  $("#hospitalsSub").textContent = `${list.length} synthetic demo hospitals · ${list.filter((f) => f.open_now).length} open now`;
+  $("#hospitalsTable tbody").replaceChildren(...state.facilities.map((f) => h("tr", {},
+    h("td", {}, h("div", { class: "cell-case" }, avatar(f.is_referral ? "clinician" : "hospital", f.is_referral ? "ambulance" : "hospital", { size: "sm" }),
+      h("div", {}, h("div", { style: "font-weight:600" }, shortName(f.name)), h("div", { class: "meta" }, f.type)))),
+    h("td", {}, h("span", { class: `chip ${f.open_now ? "green" : ""}` }, f.open_now ? "Open" : "Closed"), h("span", { class: "cell-sub" }, f.hours)),
+    h("td", {}, f.last_answer ? h("span", { class: `chip ${f.last_answer === "yes" ? "green" : "red"}` }, f.last_answer === "yes" ? "Had vaccine" : "No stock") : h("span", { class: "muted" }, "—")))));
+  state.maps.hospitalsMap?.render(state.facilities);
+}
+
+// ---------------------------------------------------------------- data
+async function renderAll() {
+  const [st, facilities, cases, escs, metrics] = await Promise.all([api.status(), api.facilities(), api.cases(), api.escalations(), api.metrics()]);
+  Object.assign(state, { status: st, facilities, cases, escs });
+  state.offsetMs = new Date(st.now) - Date.now();
+  renderSidebar();
+  if (state.view === "overview") renderOverview(metrics);
+  if (state.view === "inbox") renderInbox();
+  if (state.view === "hospitals") renderHospitals();
 }
 
 const ctx = {
   get facilities() { return state.facilities; },
   get regimens() { return state.status?.regimens || []; },
   serverNow,
-  onReply: (raceId, facilityId, answer) => act(() => api.facilityReply({ race_id: raceId, facility_id: facilityId, answer }), `Facility answered ${answer.toUpperCase()}`),
-  onDecide: (body) => act(() => api.decide(state.selectedId, body), "Clinician decision recorded"),
+  onReply: (raceId, facilityId, answer) => act(() => api.facilityReply({ race_id: raceId, facility_id: facilityId, answer }), answer === "no" ? "Hospital answered no" : "Hospital answered yes"),
+  onDecide: (body) => act(() => api.decide(state.caseId, body), "Decision saved. The agent is scheduling the course."),
   onDoseGiven: (doseId) => act(() => api.doseGiven(doseId), "Dose recorded"),
-  onResolve: (escId) => act(() => api.resolve(escId), "Escalation resolved"),
+  onResolve: (escId) => act(() => api.resolve(escId), "Marked as resolved"),
 };
 
-async function loadCase({ withTrace = false } = {}) {
-  if (!state.selectedId) {
-    state.detail = null;
-    renderCase(null, ctx);
-    renderChat(null);
-    renderMap(state.facilities, null);
-    if (withTrace) {
-      emptyTrace();
-      $("#brainCase").textContent = "Live plan & actions";
-    }
-    return;
-  }
-  const [detail, events] = await Promise.all([api.caseDetail(state.selectedId), withTrace ? api.events(state.selectedId) : null]);
+async function loadCase(withTrace = false) {
+  if (!state.caseId) return;
+  if (!state.status || !state.facilities.length) await renderAll();
+  const [detail, events] = await Promise.all([api.caseDetail(state.caseId), withTrace ? api.events(state.caseId) : null]);
   state.detail = detail;
   renderCase(detail, ctx);
   renderChat(detail);
-  renderMap(state.facilities, detail);
-  const focusKey = `${detail.id}:${detail.lat}:${detail.facility?.id}`;
-  if (focusKey !== state.lastFocused) { focusCase(detail); state.lastFocused = focusKey; }
-  if (events) { renderTrace(events); $("#brainCase").textContent = `Case ${detail.code}`; }
-}
-
-async function select(id) {
-  state.selectedId = id;
-  await loadCase({ withTrace: true });
-  await loadOverview();
+  state.maps.caseMap?.render(state.facilities, detail);
+  if (events) events.length ? renderTrace(events) : emptyTrace();
+  renderSidebar();
 }
 
 async function act(fn, okMsg) {
@@ -142,67 +195,97 @@ async function act(fn, okMsg) {
 let timer = null;
 function refreshSoon() {
   clearTimeout(timer);
-  timer = setTimeout(async () => { await loadOverview(); await loadCase(); }, 250);
+  timer = setTimeout(async () => {
+    if (state.view === "case") { await renderAll(); await loadCase(false); } else await renderAll();
+  }, 250);
 }
 
-// ---------------------------------------------------------------- live stream
 function connectStream() {
   const es = new EventSource("/api/stream");
   es.onmessage = (msg) => {
     const ev = JSON.parse(msg.data);
-    if (ev.type === "agent_event") {
-      if (!state.selectedId && ev.event.case_id) { select(ev.event.case_id); return; }
-      if (ev.event.case_id === state.selectedId) appendEvent(ev.event);
-    }
-    if (ev.type === "clock") syncClock(ev.now);
-    if (ev.type === "reset") { state.selectedId = null; loadCase({ withTrace: true }); }
+    if (ev.type === "agent_event" && state.view === "case" && ev.event.case_id === state.caseId) appendEvent(ev.event);
+    if (ev.type === "clock") state.offsetMs = new Date(ev.now) - Date.now();
+    if (ev.type === "reset") location.hash = "#overview";
     refreshSoon();
   };
-  es.onerror = () => { /* the browser reconnects automatically */ };
 }
 
-// ---------------------------------------------------------------- family phone
-async function say(payload) {
+// ---------------------------------------------------------------- drawers & dialogs
+function openDrawer(id) {
+  for (const d of document.querySelectorAll(".drawer")) d.classList.toggle("hidden", d.id !== id);
+  $("#scrim").classList.remove("hidden");
+}
+function closeDrawers() {
+  for (const d of document.querySelectorAll(".drawer")) d.classList.add("hidden");
+  $("#scrim").classList.add("hidden");
+}
+
+async function sendNewReport(payload) {
   try {
-    const res = await api.familySay({ case_id: state.selectedId, ...payload });
-    if (state.selectedId !== res.case_id) await select(res.case_id);
+    const res = await api.familySay({ case_id: null, ...payload });
+    closeDrawers();
+    $("#simText").value = "";
+    location.hash = `#case/${res.case_id}`;
+    toast("Report sent. Watch the agent work.", "ok");
+    return res.case_id;
   } catch (e) {
     toast(e.message, "warn");
+    return null;
   }
 }
 
 function wire() {
-  $("#composer").addEventListener("submit", (e) => {
+  window.addEventListener("hashchange", route);
+  $("#backBtn").addEventListener("click", () => { location.hash = "#overview"; });
+  $("#newReport").addEventListener("click", () => { openDrawer("simDrawer"); $("#simText").focus(); });
+  $("#navDemo").addEventListener("click", () => openDrawer("demoDrawer"));
+  $("#simClose").addEventListener("click", closeDrawers);
+  $("#demoClose").addEventListener("click", closeDrawers);
+  $("#scrim").addEventListener("click", closeDrawers);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawers(); });
+
+  renderQuick((text) => { $("#simText").value = text; $("#simText").focus(); });
+  $("#simForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = $("#simText").value.trim();
+    if (text) sendNewReport({ text });
+  });
+  $("#simLoc").addEventListener("click", async () => {
+    const [lat, lng] = state.status.demo_bite_location;
+    const text = $("#simText").value.trim();
+    const id = await sendNewReport(text ? { text } : { lat, lng });
+    if (id && text) await api.familySay({ case_id: id, lat, lng });
+  });
+
+  $("#composer").addEventListener("submit", async (e) => {
     e.preventDefault();
     const text = $("#msgInput").value.trim();
-    if (!text) return;
+    if (!text || !state.caseId) return;
     $("#msgInput").value = "";
-    say({ text });
+    try { await api.familySay({ case_id: state.caseId, text }); } catch (err) { toast(err.message, "warn"); }
   });
-  renderQuick((text) => { $("#msgInput").value = text; $("#msgInput").focus(); });
-  $("#shareLoc").addEventListener("click", () => setPickMode((lat, lng) => say({ lat, lng })));
-  $("#useDemoLoc").addEventListener("click", () => {
-    setPickMode(null);
-    const [lat, lng] = state.status.demo_bite_location;
-    say({ lat, lng });
-  });
-  $("#newReport").addEventListener("click", () => {
-    state.selectedId = null;
-    loadCase({ withTrace: true });
-    loadOverview();
-    $("#msgInput").focus();
-  });
-  for (const b of document.querySelectorAll("#timebar button[data-hours], #timebar button[data-preset]")) {
+
+  for (const tab of document.querySelectorAll(".tab")) {
+    tab.addEventListener("click", () => {
+      for (const t of document.querySelectorAll(".tab")) t.classList.toggle("active", t === tab);
+      $("#trace").classList.toggle("hidden", tab.dataset.tab !== "activity");
+      $("#conversation").classList.toggle("hidden", tab.dataset.tab !== "conversation");
+    });
+  }
+
+  for (const b of document.querySelectorAll("#demoDrawer [data-hours], #demoDrawer [data-preset]")) {
     b.addEventListener("click", () => act(async () => {
       const res = await api.time(b.dataset.preset ? { preset: b.dataset.preset } : { hours: Number(b.dataset.hours) });
-      syncClock(res.now);
-    }, "Time Machine moved the clock"));
+      state.offsetMs = new Date(res.now) - Date.now();
+    }, "Clock moved"));
   }
   $("#resetDemo").addEventListener("click", () => {
     if (confirm("Delete all demo cases and start fresh?")) act(api.reset, "Demo reset");
   });
-  $("#safetyChip").addEventListener("click", () => $("#safetyDialog").showModal());
-  $("#tryChip").addEventListener("click", () => {
+
+  $("#navSafety").addEventListener("click", () => $("#safetyDialog").showModal());
+  $("#navTry").addEventListener("click", () => {
     const url = `${location.origin}/chat`;
     const qr = qrcode(0, "M");
     qr.addData(url);
@@ -214,19 +297,27 @@ function wire() {
   });
 }
 
+async function renderSafety() {
+  const s = await api.safety();
+  $("#navSafetyCount").textContent = `${s.passed}/${s.total}`;
+  $("#safetyList").replaceChildren(...s.checks.map((c) => h("li", {},
+    icon(c.passed ? "circle-check" : "circle-x", { size: 17, cls: c.passed ? "pass" : "fail" }), c.name)));
+}
+
 // ---------------------------------------------------------------- boot
 (async function boot() {
   hydrateIcons();
   wire();
-  const st = await api.status();
-  initMap(st.demo_bite_location);
-  const cases = await loadOverview();
-  await renderSafety();
-  const linked = Number(new URLSearchParams(location.search).get("case"));
-  if (linked && cases.some((c) => c.id === linked)) await select(linked);
-  else if (cases.length) await select(cases[0].id);
-  else await loadCase({ withTrace: true });
+  state.status = await api.status();
+  const legacy = Number(new URLSearchParams(location.search).get("case"));
+  if (legacy) location.hash = `#case/${legacy}`;
+  route();
+  renderSafety();
   connectStream();
-  setInterval(() => { renderClock(); tickCountdowns(serverNow); }, 1000);
+  setInterval(() => {
+    tickCountdowns(serverNow);
+    const c = $("#clock");
+    if (c) c.textContent = `Simulated clock: ${serverNow().toLocaleString("en-GB", { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}`;
+  }, 1000);
   setInterval(refreshSoon, 15000);
 })();

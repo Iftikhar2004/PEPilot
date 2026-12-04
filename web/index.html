@@ -3,143 +3,207 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PEPilot · Command Center</title>
+  <title>PEPilot · Rabies care co-pilot</title>
   <link rel="icon" href="/static/img/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="/static/css/theme.css">
   <link rel="stylesheet" href="/static/css/styles.css">
 </head>
 <body>
-  <header class="topbar glass">
-    <div class="brandbox">
-      <span class="avatar brand lg"><i data-icon="shield-check" data-size="22"></i></span>
-      <div>
-        <div class="name">PEPilot</div>
-        <div class="label">Rabies PEP co-pilot<span class="ver">Command Center</span></div>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="workspace">
+        <img src="/static/img/logo.svg" alt="" width="36" height="36">
+        <div>
+          <div class="ws-name">PEPilot</div>
+          <div class="ws-sub">Rabies care co-pilot</div>
+        </div>
       </div>
-    </div>
 
-    <div class="metrics" id="metrics"></div>
+      <nav class="nav">
+        <div class="nav-label">Workspace</div>
+        <a href="#overview" data-view="overview" class="active"><i data-icon="layout-dashboard"></i>Overview</a>
+        <a href="#inbox" data-view="inbox"><i data-icon="inbox"></i>Human inbox<span class="count hidden" id="navInbox"></span></a>
+        <a href="#hospitals" data-view="hospitals"><i data-icon="hospital"></i>Hospitals</a>
+        <div class="nav-label">Tools</div>
+        <button type="button" id="navTry"><i data-icon="qr-code"></i>Try on your phone</button>
+        <button type="button" id="navDemo"><i data-icon="clock"></i>Demo controls</button>
+        <button type="button" id="navSafety"><i data-icon="shield-check"></i>Safety checks<span class="count ok" id="navSafetyCount"></span></button>
+      </nav>
 
-    <div class="status">
-      <button class="btn sm ghost" id="safetyChip" title="Live guardrail self-test"><i data-icon="shield-check" data-size="15"></i><span>Safety</span></button>
-      <span class="btn sm ghost static" id="llmChip" title="AI model chain"><i data-icon="bot" data-size="15"></i><span>AI</span></span>
-      <span class="btn sm ghost static" id="waChip" title="WhatsApp channel"><i data-icon="message-circle" data-size="15"></i><span>WhatsApp</span></span>
-      <button class="btn sm primary" id="tryChip" title="QR code to the public web chat"><i data-icon="qr-code" data-size="15"></i><span>Try on your phone</span></button>
-    </div>
-  </header>
+      <div class="side-foot">
+        <div class="agent-card">
+          <div class="agent-row"><span class="dot" id="aiDot"></span><span id="aiLabel">AI agent</span></div>
+          <div class="agent-sub" id="aiSub">Checking models…</div>
+          <div class="agent-row muted-row"><i data-icon="message-circle" data-size="14"></i><span id="waLabel">WhatsApp</span></div>
+        </div>
+        <div class="user-card">
+          <span class="avatar clinician sm"><i data-icon="stethoscope" data-size="14"></i></span>
+          <div><div class="u-name">Clinician on duty</div><div class="u-role">Coordinator view</div></div>
+        </div>
+      </div>
+    </aside>
 
-  <div class="timebar glass" id="timebar">
-    <div class="clock-block">
-      <span class="label">Simulated clock</span>
-      <span class="clock" id="clock">--</span>
-    </div>
-    <span class="divider"></span>
-    <span class="label">Time machine</span>
-    <div class="tm-buttons">
-      <button class="btn sm" data-hours="1"><i data-icon="fast-forward" data-size="14"></i>+1 h</button>
-      <button class="btn sm" data-hours="6"><i data-icon="fast-forward" data-size="14"></i>+6 h</button>
-      <button class="btn sm" data-preset="eve_before_next_dose"><i data-icon="sunset" data-size="14"></i>Evening before dose</button>
-      <button class="btn sm" data-preset="morning_of_next_dose"><i data-icon="sunrise" data-size="14"></i>Morning of dose</button>
-      <button class="btn sm" data-preset="night_of_next_dose"><i data-icon="moon-star" data-size="14"></i>Night of dose</button>
-      <button class="btn sm ghost" data-preset="reset"><i data-icon="history" data-size="14"></i>Back to now</button>
-    </div>
-    <span class="spacer"></span>
-    <span class="tag amber" title="All facilities, patients and stock are synthetic">Synthetic demo data</span>
-    <button class="btn sm danger" id="resetDemo"><i data-icon="rotate-ccw" data-size="14"></i>Reset demo</button>
+    <main class="main">
+      <!-- ============ Overview ============ -->
+      <section class="view" id="view-overview">
+        <header class="page-head">
+          <div>
+            <h1>Overview</h1>
+            <p class="sub" id="overviewSub">Loading…</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn primary" id="newReport"><i data-icon="plus" data-size="16"></i>New report</button>
+          </div>
+        </header>
+
+        <div class="kpis" id="kpis"></div>
+        <div class="banner hidden" id="banner"></div>
+
+        <div class="overview-grid">
+          <div class="card table-card">
+            <div class="card-head">
+              <div><h2>Cases</h2><p class="sub">Most recent first</p></div>
+            </div>
+            <table class="table" id="casesTable">
+              <thead><tr><th>Case</th><th>Status</th><th>Progress</th><th>Hospital</th><th>Next dose</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <div class="empty hidden" id="casesEmpty">
+              <i data-icon="inbox" data-size="26"></i>
+              <p>No cases yet. Reports from WhatsApp and the web chat appear here.</p>
+            </div>
+          </div>
+
+          <div class="side-cards">
+            <div class="card map-card">
+              <div class="card-head"><div><h2>Stock map</h2><p class="sub">Hospitals and live answers</p></div>
+                <a class="btn sm ghost" href="#hospitals">View all<i data-icon="chevron-right" data-size="14"></i></a></div>
+              <div class="map" id="overviewMap"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h2>Vaccine doses</h2><p class="sub">Across all courses</p></div></div>
+              <div class="donut-wrap" id="dosesDonut"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Case detail ============ -->
+      <section class="view hidden" id="view-case">
+        <header class="page-head">
+          <div class="title-row">
+            <button class="orb" id="backBtn" title="Back to overview"><i data-icon="arrow-left" data-size="18"></i></button>
+            <div>
+              <h1 id="caseTitle">Case</h1>
+              <p class="sub" id="caseSub"></p>
+            </div>
+          </div>
+          <div class="head-actions" id="caseActions"></div>
+        </header>
+        <div class="card journey-card" id="journey"></div>
+        <div class="case-grid">
+          <div class="case-main" id="caseMain"></div>
+          <div class="case-side">
+            <div class="card map-card"><div class="map" id="caseMap"></div></div>
+            <div class="card tabs-card">
+              <div class="tabs" role="tablist">
+                <button class="tab active" data-tab="activity" role="tab"><i data-icon="bot" data-size="15"></i>Agent activity</button>
+                <button class="tab" data-tab="conversation" role="tab"><i data-icon="message-square-text" data-size="15"></i>Conversation</button>
+              </div>
+              <ol class="trace" id="trace"></ol>
+              <div class="conversation hidden" id="conversation">
+                <div class="chat" id="chat"></div>
+                <form class="composer hidden" id="composer">
+                  <input class="field" id="msgInput" autocomplete="off" dir="auto" placeholder="Reply as the family (simulator)">
+                  <button class="orb primary" type="submit" title="Send"><i data-icon="arrow-up" data-size="18"></i></button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Human inbox ============ -->
+      <section class="view hidden" id="view-inbox">
+        <header class="page-head"><div><h1>Human inbox</h1><p class="sub">Steps the agent handed to a person</p></div></header>
+        <div class="card table-card">
+          <table class="table" id="inboxTable">
+            <thead><tr><th>Case</th><th>Reason</th><th>Suggested action</th><th>Raised</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <div class="empty hidden" id="inboxEmpty"><i data-icon="circle-check" data-size="26"></i><p>Nothing needs a person right now.</p></div>
+        </div>
+      </section>
+
+      <!-- ============ Hospitals ============ -->
+      <section class="view hidden" id="view-hospitals">
+        <header class="page-head"><div><h1>Hospitals</h1><p class="sub" id="hospitalsSub">Synthetic demo facilities</p></div></header>
+        <div class="hospitals-grid">
+          <div class="card map-card tall"><div class="map" id="hospitalsMap"></div></div>
+          <div class="card table-card">
+            <table class="table" id="hospitalsTable">
+              <thead><tr><th>Hospital</th><th>Hours</th><th>Last answer</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 
-  <main class="layout">
-    <aside class="col left">
-      <section class="panel glass grow">
-        <div class="panel-head">
-          <div>
-            <div class="label">Cases</div>
-            <div class="panel-title">Active bites</div>
-          </div>
-          <button class="btn sm primary" id="newReport"><i data-icon="plus" data-size="14"></i>New report</button>
-        </div>
-        <ul class="case-list" id="caseList"></ul>
-      </section>
-      <section class="panel glass">
-        <div class="panel-head">
-          <div>
-            <div class="label">Human inbox</div>
-            <div class="panel-title">Needs a person</div>
-          </div>
-          <span class="tag plain" id="escCount">0</span>
-        </div>
-        <ul class="esc-list" id="escList"></ul>
-      </section>
-    </aside>
-
-    <section class="col center">
-      <div class="map-wrap glass">
-        <div id="map"></div>
-        <div class="map-legend">
-          <span><i class="dot grey"></i>Not asked</span><span><i class="dot ice"></i>Asked</span>
-          <span><i class="dot mint"></i>Has vaccine</span><span><i class="dot coral"></i>No stock</span>
-          <span><i class="dot lilac"></i>Referral</span><span class="muted">Faded = closed now</span>
-        </div>
-        <div class="pick-hint hidden" id="pickHint">
-          <i data-icon="map-pin" data-size="15"></i>Click the map where the family is
-          <button id="useDemoLoc" class="btn sm">Use demo village</button>
-        </div>
+  <!-- New report: phone simulator -->
+  <aside class="drawer hidden" id="simDrawer" aria-label="New report">
+    <div class="drawer-head">
+      <div><h2>New report</h2><p class="sub">Type what a family would send</p></div>
+      <button class="orb" id="simClose" title="Close"><i data-icon="x" data-size="18"></i></button>
+    </div>
+    <div class="quick" id="quick"></div>
+    <form class="drawer-form" id="simForm">
+      <textarea class="field area" id="simText" rows="4" dir="auto" placeholder="e.g. Shikarpur. Mere 8 saal ke bete ko kutte ne kaata"></textarea>
+      <div class="drawer-actions">
+        <button type="button" class="btn" id="simLoc"><i data-icon="map-pin" data-size="15"></i>Use demo village</button>
+        <button type="submit" class="btn primary"><i data-icon="send" data-size="15"></i>Send report</button>
       </div>
-      <div class="case-panel glass" id="casePanel"></div>
-    </section>
+    </form>
+  </aside>
 
-    <aside class="col right">
-      <section class="panel glass brain">
-        <div class="panel-head">
-          <div class="head-with-avatar">
-            <span class="avatar ai sm"><i data-icon="brain-circuit" data-size="15"></i></span>
-            <div>
-              <div class="label">Agent brain</div>
-              <div class="panel-title" id="brainCase">Live plan &amp; actions</div>
-            </div>
-          </div>
-          <span class="live"><span class="pulse"></span>Live</span>
-        </div>
-        <ol class="trace" id="trace"></ol>
-      </section>
-      <section class="panel glass phone">
-        <div class="panel-head">
-          <div class="head-with-avatar">
-            <span class="avatar family sm"><i data-icon="user-round" data-size="15"></i></span>
-            <div>
-              <div class="label">Family phone</div>
-              <div class="panel-title" id="phoneMode">Simulator</div>
-            </div>
-          </div>
-        </div>
-        <div class="chat" id="chat"></div>
-        <div class="quick" id="quick"></div>
-        <form class="composer" id="composer">
-          <button type="button" class="orb sm" id="shareLoc" title="Share location"><i data-icon="map-pin" data-size="16"></i></button>
-          <input class="field" id="msgInput" autocomplete="off" dir="auto" placeholder="Type as the family: Urdu, Roman Urdu or English">
-          <button class="orb sm primary" type="submit" title="Send"><i data-icon="arrow-up" data-size="17"></i></button>
-        </form>
-      </section>
-    </aside>
-  </main>
+  <!-- Demo controls -->
+  <aside class="drawer hidden" id="demoDrawer" aria-label="Demo controls">
+    <div class="drawer-head">
+      <div><h2>Demo controls</h2><p class="sub" id="clock">--</p></div>
+      <button class="orb" id="demoClose" title="Close"><i data-icon="x" data-size="18"></i></button>
+    </div>
+    <div class="eyebrow">Time machine</div>
+    <div class="tm-list">
+      <button class="btn" data-preset="eve_before_next_dose"><i data-icon="sunset" data-size="16"></i>Evening before next dose</button>
+      <button class="btn" data-preset="morning_of_next_dose"><i data-icon="sunrise" data-size="16"></i>Morning of next dose</button>
+      <button class="btn" data-preset="night_of_next_dose"><i data-icon="moon-star" data-size="16"></i>Night of next dose</button>
+      <div class="tm-row">
+        <button class="btn" data-hours="1"><i data-icon="fast-forward" data-size="15"></i>+1 hour</button>
+        <button class="btn" data-hours="6"><i data-icon="fast-forward" data-size="15"></i>+6 hours</button>
+      </div>
+      <button class="btn ghost" data-preset="reset"><i data-icon="history" data-size="15"></i>Back to real time</button>
+    </div>
+    <div class="eyebrow" style="margin-top:22px">Data</div>
+    <p class="muted small">All hospitals, patients and stock are synthetic demo data.</p>
+    <button class="btn danger" id="resetDemo"><i data-icon="rotate-ccw" data-size="15"></i>Reset demo</button>
+  </aside>
+  <div class="scrim hidden" id="scrim"></div>
 
   <dialog id="tryDialog" class="try">
-    <div class="label">Public web chat</div>
     <h3>Try PEPilot on your phone</h3>
-    <p class="muted">Scan to open the chat. No app, no sign-up. Report a bite, send an Urdu voice note or share your location.
-      Use the menu to act as a hospital and answer stock checks.</p>
+    <p class="muted">Scan to open the web chat. No app or sign-up needed.</p>
     <div id="qr" class="qr"></div>
-    <p class="mono small"><a id="tryLink" target="_blank" rel="noopener"></a></p>
+    <p class="small"><a id="tryLink" target="_blank" rel="noopener"></a></p>
     <form method="dialog"><button class="btn primary">Done</button></form>
   </dialog>
 
   <dialog id="safetyDialog">
-    <div class="label">Guardrails</div>
-    <h3>Safety self-test</h3>
-    <p class="muted">Enforced in code, not in the prompt. Runs live and in the test suite.</p>
+    <h3>Safety checks</h3>
+    <p class="muted">Rules enforced in code, not left to the AI.</p>
     <ul id="safetyList" class="safety-list"></ul>
     <form method="dialog"><button class="btn primary">Close</button></form>
   </dialog>
