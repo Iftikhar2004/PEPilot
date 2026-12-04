@@ -46,9 +46,19 @@ class Tool:
 TOOLS: dict[str, Tool] = {}
 
 
+def _nullable(spec: dict) -> dict:
+    """Optional fields accept null: some providers (e.g. Groq) validate strictly and models often send null."""
+    spec = dict(spec)
+    if isinstance(spec.get("type"), str):
+        spec["type"] = [spec["type"], "null"]
+    if "enum" in spec:
+        spec["enum"] = list(spec["enum"]) + [None]
+    return spec
+
+
 def tool(name: str, description: str, params: dict, required=(), allowed=ANY_ACTIVE):
     def deco(fn):
-        props = dict(params)
+        props = {k: (v if k in required else _nullable(v)) for k, v in params.items()}
         props["reason"] = {"type": "string", "description": "One short line: why you are doing this (shown to staff and judges)."}
         schema = {"type": "function", "function": {"name": name, "description": description, "parameters": {
             "type": "object", "properties": props, "required": list(required) + ["reason"]}}}
@@ -139,6 +149,7 @@ async def execute(case_id: int, name: str, args: dict, actor: str) -> dict:
     unknown = set(args) - set(t.params)
     for k in unknown:
         args.pop(k)
+    args = {k: v for k, v in args.items() if v is not None}  # null = "not provided"
     missing = [r for r in t.required if args.get(r) in (None, "", [])]
     if missing:
         out = {"error": f"missing required arguments: {missing}"}
@@ -205,6 +216,9 @@ async def record_report(case: Case, location_text=None, patient_age=None, bite_s
         case.status = TRIAGING
     save(case)
     out = {"updated": updated, "missing": missing_fields(case), "has_location": case.lat is not None}
+    if case.lat is not None and case.races_count == 0 and not open_race(case.id):
+        out["next"] = ("location known: call find_facilities and start_stock_race NOW, in this turn; "
+                       "ask for any missing details in parallel, don't wait for them")
     if unresolved:
         out["location_unresolved"] = f"'{unresolved}' not in offline gazetteer; ask the family to share a location pin"
     return out
@@ -489,4 +503,7 @@ async def refer_to_major_hospital(case: Case) -> dict:
 
 @tool("wait", "Nothing more to do right now; end this turn. You will be triggered again by replies, timeouts or the clock.", {})
 async def wait(case: Case) -> dict:
+    if case.status in (REPORTED, TRIAGING) and case.lat is not None and case.races_count == 0 and not open_race(case.id):
+        raise ToolError("BLOCKED: the location is known but the vaccine search has not started. "
+                        "Call find_facilities, then start_stock_race; missing details can arrive later.")
     return {"ok": True}

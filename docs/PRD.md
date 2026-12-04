@@ -177,7 +177,7 @@ Show a footnote in the UI: "Regimen chosen by clinician. PEPilot does not give m
 | Layer | Choice | Why |
 |---|---|---|
 | Backend | **Python 3.11+, FastAPI, SQLModel, httpx** | async, typed, fast to build; one service |
-| Agent LLM | **Groq free tier** (`openai/gpt-oss-120b`, backup `llama-3.3-70b-versatile`) → **Google Gemini free tier** | free, fast tool calling; AI-only model chain, then a human |
+| Agent LLM | **Groq free tier** (`openai/gpt-oss-120b` → `openai/gpt-oss-20b` → `qwen/qwen3.8-27b`) → **Google Gemini free tier** (`gemini-3.8-flash`) | free, fast tool calling; AI-only model chain, then a human |
 | Voice notes | **Groq Whisper** (`whisper-large-v3`, Urdu) | free; same key as the LLM |
 | Messaging | **WhatsApp Cloud API** (Meta, official) as the main channel; **PEPilot web chat** (`/chat`) as backup | WhatsApp is what Pakistani families use; free test number for 5 phones; reply buttons, location request, voice notes. The web chat opens from a link/QR on any phone browser: no app, no sign-up, no number limit, zero cost, so judges can try it |
 | Scheduling | in-process **clock ticker** + simulated clock | lets the Time Machine jump days ahead; no extra infra |

@@ -38,9 +38,10 @@ class Settings:
         self.LLM_PROVIDER = _str("LLM_PROVIDER", "groq").lower()
         self.GROQ_API_KEY = _str("GROQ_API_KEY")
         self.GROQ_MODEL = _str("GROQ_MODEL", "openai/gpt-oss-120b")
-        self.GROQ_BACKUP_MODEL = _str("GROQ_BACKUP_MODEL", "llama-3.3-70b-versatile")
+        # comma-separated; each Groq model has its own free per-minute limit
+        self.GROQ_BACKUP_MODEL = _str("GROQ_BACKUP_MODEL", "openai/gpt-oss-20b,qwen/qwen3.8-27b")
         self.GEMINI_API_KEY = _str("GEMINI_API_KEY")
-        self.GEMINI_MODEL = _str("GEMINI_MODEL", "gemini-2.5-flash")
+        self.GEMINI_MODEL = _str("GEMINI_MODEL", "gemini-3.8-flash")
         self.LLM_ENABLED = _bool("LLM_ENABLED", True) and bool(self.llm_chain)
 
         # Speech-to-text for Urdu voice notes (Groq's hosted Whisper, free tier)
@@ -66,7 +67,10 @@ class Settings:
     def llm_chain(self) -> list[dict]:
         """Ordered (provider, model) attempts: primary model, backup model, then the other provider."""
         groq = [{"provider": "groq", "key": self.GROQ_API_KEY, "model": m}
-                for m in dict.fromkeys([self.GROQ_MODEL, self.GROQ_BACKUP_MODEL]) if m] if self.GROQ_API_KEY else []
+                for m in dict.fromkeys([self.GROQ_MODEL, *self.GROQ_BACKUP_MODEL.split(",")]) if m.strip()] \
+            if self.GROQ_API_KEY else []
+        for g in groq:
+            g["model"] = g["model"].strip()
         gemini = [{"provider": "gemini", "key": self.GEMINI_API_KEY, "model": self.GEMINI_MODEL}] if self.GEMINI_API_KEY else []
         chain = gemini + groq if self.LLM_PROVIDER == "gemini" else groq + gemini
         for c in chain:

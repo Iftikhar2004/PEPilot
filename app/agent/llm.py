@@ -21,8 +21,9 @@ last_good: str | None = None  # "provider/model" that answered most recently (sh
 
 def _client(attempt: dict) -> AsyncOpenAI:
     if attempt["provider"] not in _clients:
+        # no SDK retries: on failure we move straight to the next model in the chain
         _clients[attempt["provider"]] = AsyncOpenAI(api_key=attempt["key"], base_url=attempt["base_url"],
-                                                    timeout=30, max_retries=1)
+                                                    timeout=60, max_retries=0)
     return _clients[attempt["provider"]]
 
 
@@ -38,9 +39,14 @@ async def chat(messages: list, tools: list):
     for attempt in chain:
         name = f"{attempt['provider']}/{attempt['model']}"
         try:
+            extra = {}
+            if attempt["provider"] == "gemini" or "gpt-oss" in attempt["model"]:
+                extra["reasoning_effort"] = "low"  # thinking models: keep the agent fast
             resp = await _client(attempt).chat.completions.create(
                 model=attempt["model"], messages=messages, tools=tools or None,
-                tool_choice="auto" if tools else None, temperature=0.1, max_tokens=1200)
+                tool_choice="auto" if tools else None, temperature=0.1,
+                # Groq counts max_tokens against the free per-minute token budget, so keep it tight there
+                max_tokens=4096 if attempt["provider"] == "gemini" else 1024, **extra)
             last_good = name
             return resp.choices[0].message, name
         except Exception as e:  # rate limit, bad model name, network...
