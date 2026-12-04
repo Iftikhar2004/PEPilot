@@ -19,11 +19,11 @@ export function renderChat(detail) {
     mode.textContent = "simulated · new case";
     return;
   }
-  mode.textContent = detail.channel === "telegram" ? "📱 real Telegram chat (mirrored)" : `simulated · ${detail.code}`;
+  mode.textContent = detail.channel === "sim" ? `simulated · ${detail.code}` : `real ${detail.channel === "whatsapp" ? "WhatsApp" : "Telegram"} chat (mirrored) · ${detail.code}`;
   const msgs = detail.messages.filter((m) => m.party === "family");
   chat.replaceChildren(...msgs.map((m) => h("div", { class: `bubble ${m.direction}` },
     bilingual(m.text),
-    h("span", { class: "tpl" }, `${time(m.created_at)}${m.template_id ? " · template: " + m.template_id : ""}${m.delivered ? "" : " · ⚠ not delivered"}`))));
+    h("span", { class: "tpl" }, `${time(m.created_at)}${m.template_id ? " · template: " + m.template_id : ""}${m.delivered ? "" : " · ⚠ not delivered" + (m.error ? ": " + m.error.slice(0, 90) : "")}`))));
   chat.scrollTop = chat.scrollHeight;
 }
 

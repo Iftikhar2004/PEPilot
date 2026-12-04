@@ -6,6 +6,7 @@ import { focusCase, initMap, renderMap, setPickMode } from "./map.js";
 import { renderChat, renderQuick } from "./phone.js";
 import { $, h, pretty, statusChip, time, toast } from "./ui.js";
 
+const CHANNEL_ICON = { whatsapp: "💬", telegram: "✈️", sim: "🖥" };
 const state = { selectedId: null, status: null, facilities: [], detail: null, offsetMs: 0, lastFocused: null };
 const serverNow = () => new Date(Date.now() + state.offsetMs);
 const syncClock = (iso) => { state.offsetMs = new Date(iso) - Date.now(); renderClock(); };
@@ -23,9 +24,12 @@ function renderChips(st) {
   llm.className = `chip ${st.llm.enabled ? "good" : "warn"}`;
   llm.textContent = st.llm.enabled ? `🧠 ${st.llm.last_model_used || st.llm.chain[0]}` : "🧠 AI offline: add GROQ_API_KEY";
   llm.title = st.llm.enabled ? `AI model chain: ${st.llm.chain.join(" → ")} → human` : "No AI key configured: every step goes to a human";
+  const wa = $("#waChip");
+  wa.className = `chip ${st.whatsapp.enabled ? "good" : "warn"}`;
+  wa.textContent = st.whatsapp.enabled ? "💬 WhatsApp live" : "💬 WhatsApp not configured";
   const tg = $("#tgChip");
   tg.className = `chip ${st.telegram.enabled ? "good" : "warn"}`;
-  tg.textContent = st.telegram.enabled ? `✈️ Telegram · ${st.telegram.mode}` : "✈️ Telegram off · simulator";
+  tg.textContent = st.telegram.enabled ? `✈️ Telegram · ${st.telegram.mode}` : "✈️ Telegram off";
   $("#timebar").classList.toggle("hidden", !st.demo_mode);
   $("#demoBanner").classList.toggle("hidden", !st.demo_mode);
 }
@@ -54,7 +58,7 @@ function renderCaseList(cases) {
     class: `case-item ${c.id === state.selectedId ? "active" : ""}`, onclick: () => select(c.id),
   },
   h("div", { class: "row" }, h("b", {}, c.code), statusChip(c.status)),
-  h("div", { class: "sub" }, `${c.channel === "telegram" ? "📱" : "🖥"} ${time(c.created_at)} · ${c.patient_age != null ? c.patient_age + " y" : "age ?"} · ${c.bite_site || "site ?"}`)))
+  h("div", { class: "sub" }, `${CHANNEL_ICON[c.channel] || "🖥"} ${time(c.created_at)} · ${c.patient_age != null ? c.patient_age + " y" : "age ?"} · ${c.bite_site || "site ?"}`)))
     : [h("li", { class: "muted small", style: "padding:10px" }, "No cases yet.")]));
 }
 

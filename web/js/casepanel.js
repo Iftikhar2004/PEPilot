@@ -23,7 +23,7 @@ function facts(d) {
   const yesNo = (v) => (v === true ? "yes" : v === false ? "no" : null);
   const row = (k, v, field) => [h("dt", {}, k), h("dd", { class: v == null ? "missing" : "" }, v ?? "—")];
   return h("div", { class: "card" },
-    h("h4", {}, "Bite report", h("span", { class: "muted small" }, `${d.channel === "telegram" ? "📱 Telegram" : "🖥 simulator"} · opened ${time(d.created_at)}`)),
+    h("h4", {}, "Bite report", h("span", { class: "muted small" }, `${{ whatsapp: "💬 WhatsApp", telegram: "✈️ Telegram" }[d.channel] || "🖥 simulator"} · opened ${time(d.created_at)}`)),
     h("dl", { class: "facts" },
       row("Patient age", d.patient_age, "patient_age"), row("Bite site", d.bite_site, "bite_site"),
       row("Bleeding", yesNo(d.bleeding), "bleeding"), row("When", d.bite_time, "bite_time"),
@@ -39,11 +39,11 @@ function raceCard(d, race, facilitiesById, ctx) {
     const ans = race.replies[String(fid)];
     let right;
     if (ans) right = h("span", { class: `ans ${ans}` }, ans === "yes" ? "✅ has vaccine" : "❌ no stock");
-    else if (open && !f.telegram_linked) {
+    else if (open && !f.phone_linked) {
       right = h("span", {},
         h("button", { class: "small ok", title: "Simulate the facility tapping YES", onclick: () => ctx.onReply(race.id, fid, "yes") }, "YES"), " ",
         h("button", { class: "small no", title: "Simulate the facility tapping NO", onclick: () => ctx.onReply(race.id, fid, "no") }, "NO"));
-    } else right = h("span", { class: "ans wait" }, open ? (f.telegram_linked ? "📱 waiting on phone" : "waiting") : "no reply");
+    } else right = h("span", { class: "ans wait" }, open ? (f.phone_linked ? "📱 waiting on phone" : "waiting") : "no reply");
     return h("div", { class: "race-row" }, h("b", {}, f.code), h("span", { class: "fname" }, f.name), right);
   });
   return h("div", { class: `card ${open ? "highlight" : ""}` },

@@ -50,7 +50,7 @@ export function renderMap(facilities, detail) {
       radius: f.type === "BHU" ? 7 : 9, color: "#fff", weight: 2, fillColor: color,
       fillOpacity: f.open_now ? 0.95 : 0.35,
     }).bindTooltip(`<b>${f.code}</b> · ${f.name}<br>${f.type} · ${f.hours}${f.open_now ? "" : " · CLOSED now"}` +
-      `${f.offers_rig ? " · RIG" : ""}${f.telegram_linked ? "<br>📱 linked to a Telegram phone" : ""}`);
+      `${f.offers_rig ? " · RIG" : ""}${f.phone_linked ? `<br>📱 linked to a ${f.linked_channel} phone` : ""}`);
     marker.addTo(facilityLayer);
   }
   if (detail && detail.lat != null) {
