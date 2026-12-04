@@ -1,1 +1,110 @@
-<!doctype html><title>BiteBack</title>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PEPilot · Command Center</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🛡️</span>
+      <div>
+        <div class="name">PEPilot</div>
+        <div class="tagline">Your co-pilot from bite to last dose · agentic AI for rabies post-exposure care</div>
+      </div>
+    </div>
+    <div class="demo-banner" id="demoBanner">DEMO DATA · facilities, patients &amp; stock are synthetic</div>
+    <div class="metrics" id="metrics"></div>
+    <div class="status-chips">
+      <button class="chip" id="safetyChip" title="Live guardrail self-test">🛡️ Safety …</button>
+      <span class="chip" id="llmChip">🧠 …</span>
+      <span class="chip" id="tgChip">✈️ …</span>
+    </div>
+  </header>
+
+  <div class="timebar" id="timebar">
+    <span class="clock" id="clock">🕒 —</span>
+    <span class="tm-label">Time Machine</span>
+    <button data-hours="1">+1 h</button>
+    <button data-hours="6">+6 h</button>
+    <button data-preset="eve_before_next_dose">Eve before next dose</button>
+    <button data-preset="morning_of_next_dose">Morning of next dose</button>
+    <button data-preset="night_of_next_dose">Night of next dose (missed?)</button>
+    <button data-preset="reset">Back to now</button>
+    <span class="spacer"></span>
+    <button class="danger-outline" id="resetDemo">Reset demo</button>
+  </div>
+
+  <main class="layout">
+    <aside class="col left">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Cases</h2>
+          <button class="primary small" id="newReport">+ New report</button>
+        </div>
+        <ul class="case-list" id="caseList"></ul>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Human inbox</h2><span class="muted small" id="escCount"></span></div>
+        <ul class="esc-list" id="escList"></ul>
+      </section>
+    </aside>
+
+    <section class="col center">
+      <div class="map-wrap">
+        <div id="map"></div>
+        <div class="map-legend">
+          <span><i class="dot grey"></i>not asked</span><span><i class="dot blue"></i>asked</span>
+          <span><i class="dot green"></i>has vaccine</span><span><i class="dot red"></i>no stock</span>
+          <span><i class="dot purple"></i>referral</span><span class="muted">faded = closed now</span>
+        </div>
+        <div class="pick-hint hidden" id="pickHint">📍 Click the map where the family is (or <button id="useDemoLoc" class="link">use demo village</button>)</div>
+      </div>
+      <div class="case-panel" id="casePanel">
+        <div class="empty">
+          <h3>Select a case, or start one</h3>
+          <p>Send a bite report from a Telegram phone, or press <b>+ New report</b> and type as the family in the phone simulator →</p>
+        </div>
+      </div>
+    </section>
+
+    <aside class="col right">
+      <section class="panel brain">
+        <div class="panel-head">
+          <h2>🧠 Agent Brain</h2>
+          <span class="muted small" id="brainCase">live plan, tool calls &amp; guards</span>
+        </div>
+        <ol class="trace" id="trace"></ol>
+      </section>
+      <section class="panel phone">
+        <div class="panel-head">
+          <h2>📱 Family phone</h2>
+          <span class="muted small" id="phoneMode">simulated</span>
+        </div>
+        <div class="chat" id="chat"></div>
+        <div class="quick" id="quick"></div>
+        <form class="composer" id="composer">
+          <button type="button" class="icon" id="shareLoc" title="Share location">📍</button>
+          <input id="msgInput" autocomplete="off" placeholder="Type as the family (Urdu, Roman Urdu or English)…" dir="auto">
+          <button class="primary" type="submit">Send</button>
+        </form>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="safetyDialog">
+    <h3>🛡️ Guardrail self-test</h3>
+    <ul id="safetyList" class="safety-list"></ul>
+    <form method="dialog"><button class="primary">Close</button></form>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>
