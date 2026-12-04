@@ -121,7 +121,7 @@ plus `ESCALATED` and `LOST_TO_FOLLOW_UP` (reachable from any active state).
 app/
   core/       config, database, simulated clock, event bus
   models/     tables + case states
-  agent/      orchestrator (LLM loop), tools (= state machine), planner (rule-based fallback), prompts, llm, trace
+  agent/      orchestrator (LLM loop), tools (= state machine), prompts, llm (model chain), trace
   safety/     deterministic guards (danger signs, medical questions) + live self-test
   services/   intake, stock race, care (clinician/doses/escalations), scheduler (reminders, timeouts), geo
   channels/   messaging (one send path), Telegram client + update router, speech-to-text
@@ -132,9 +132,13 @@ tests/        offline end-to-end run + guardrail suite
 ```
 Full explanation and diagrams: `docs/ARCHITECTURE.md`.
 
-**LLM fallback (new in v2):** if the LLM is unavailable (no key, free-tier rate limit, outage, retired model),
-the agent first retries with `LLM_FALLBACK_MODEL`, then hands the same trigger to a rule-based planner that calls the
-same tools through the same guards. The trace labels every action with its actor (`llm`, `fallback`, `human`, `system`).
+**AI-only resilience (new in v2):** every decision is made by an AI model; there is no scripted planner. If a model
+is unavailable (free-tier rate limit, outage, retired model) the agent tries `GROQ_BACKUP_MODEL`, then the other
+provider (Gemini). If every model fails, the step is handed to a human coordinator with a suggested action, and the
+family is told a person will contact them. The agent never guesses.
+**Hard safety rules in code (not left to the model):** WHO first aid goes out the instant a bite is reported; danger
+signs trigger the emergency template + a blocking escalation; medical questions are forwarded to a clinician unanswered.
+The trace labels every action with its actor (`llm` = AI agent, `system` = safety rule, `human`).
 
 Every tool call writes an `AgentEvent` (timestamp, tool, input, output, reason, duration) → streamed to the dashboard and included in the run log.
 
@@ -173,8 +177,7 @@ Show a footnote in the UI: "Regimen chosen by clinician. PEPilot does not give m
 | Layer | Choice | Why |
 |---|---|---|
 | Backend | **Python 3.11+, FastAPI, SQLModel, httpx** | async, typed, fast to build; one service |
-| Agent LLM | **Groq free tier** (`openai/gpt-oss-120b`, fallback `llama-3.3-70b-versatile`) or **Google Gemini free tier** | free, fast tool calling; automatic fallback model |
-| Agent safety net | **Rule-based planner** driving the same tools | demo never dies on rate limits; labelled "fallback" in the trace |
+| Agent LLM | **Groq free tier** (`openai/gpt-oss-120b`, backup `llama-3.3-70b-versatile`) → **Google Gemini free tier** | free, fast tool calling; AI-only model chain, then a human |
 | Voice notes | **Groq Whisper** (`whisper-large-v3`, Urdu) | free; same key as the LLM |
 | Messaging | **Telegram Bot API** (raw HTTPS, no SDK) | free, inline buttons, location sharing, voice notes |
 | Scheduling | in-process **clock ticker** + simulated clock | lets the Time Machine jump days ahead; no extra infra |
@@ -278,7 +281,7 @@ Design: clean, high-contrast, Urdu text rendered right-to-left with a proper Urd
 **v2 (build night)**
 - Renamed Raahbar → **PEPilot** (see §0 for why).
 - 100% free stack: Groq / Gemini free tiers instead of the paid Anthropic API; Render free + UptimeRobot; Telegram long polling locally (no ngrok).
-- Two-level LLM resilience: fallback model, then a rule-based planner over the same guarded tools.
+- AI-only resilience: backup model → second provider (Gemini) → human coordinator. No scripted planner.
 - Safety guards for danger signs and medical questions now run in code **before** any LLM call.
 - Layered code architecture (`core / models / agent / safety / services / channels / content / api`).
 - Dashboard phone simulator so the full loop can be demonstrated even without Telegram phones.

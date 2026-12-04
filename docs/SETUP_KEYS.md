@@ -4,9 +4,9 @@ You need **2 keys** for the full experience. Both are free, and neither needs a 
 
 | Key | What it powers | Required? |
 |---|---|---|
-| `GROQ_API_KEY` | the agent's LLM brain + Urdu voice-note transcription | Yes (without it the rule-based planner runs) |
+| `GROQ_API_KEY` | the agent's LLM brain + Urdu voice-note transcription | **Yes** (without any AI key every step goes to a human) |
 | `TELEGRAM_BOT_TOKEN` | real phones: family chat, facility YES/NO buttons | Yes for live phones (the dashboard simulator works without it) |
-| `GEMINI_API_KEY` | backup LLM if Groq is rate-limited | Optional |
+| `GEMINI_API_KEY` | backup AI provider if Groq is rate-limited | Strongly recommended |
 
 All keys go in the **`.env`** file in the project root. `.env` is git-ignored, so it is never pushed to GitHub.
 `.env.example` shows every setting with comments.
@@ -22,7 +22,7 @@ All keys go in the **`.env`** file in the project root. `.env` is git-ignored, s
    GROQ_API_KEY=gsk_xxxxxxxxxxxxxxxxx
    ```
 5. Free-tier limits are per model (roughly 30 requests/minute; daily caps vary). See **Settings → Limits** in the console.
-   PEPilot automatically switches to `LLM_FALLBACK_MODEL` if the main model hits a limit, and then to the rule-based planner.
+   PEPilot automatically switches to `GROQ_BACKUP_MODEL` if the main model hits a limit, then to Gemini, then hands the step to a human.
 
 ## 2. Telegram bot token, about 2 minutes
 1. In Telegram, search for **@BotFather** (blue verified tick) and press **Start**.
@@ -42,15 +42,15 @@ All keys go in the **`.env`** file in the project root. `.env` is git-ignored, s
 ## 3. Gemini key (optional backup LLM)
 1. Open **https://aistudio.google.com/apikey** → **Create API key**.
 2. Paste into `.env` as `GEMINI_API_KEY=...`.
-3. To switch: `LLM_PROVIDER=gemini` and set `LLM_MODEL` / `LLM_FALLBACK_MODEL` to Gemini model names
-   (run the check script below to list the ones your key can use).
+3. With both keys set, Gemini is used automatically when Groq fails. To make Gemini go first: `LLM_PROVIDER=gemini`.
+   Set `GEMINI_MODEL` to a model from the check script's list.
 
 ## 4. Check everything
 ```bash
 .venv/bin/python scripts/check_setup.py
 ```
 It lists the models your key can use, makes one real tool call with each configured model, and checks the bot token.
-If a model name is wrong or retired, pick one from the printed list and update `LLM_MODEL` in `.env`.
+If a model name is wrong or retired, pick one from the printed list and update `GROQ_MODEL` / `GROQ_BACKUP_MODEL` / `GEMINI_MODEL` in `.env`.
 
 ## 5. Run locally
 ```bash

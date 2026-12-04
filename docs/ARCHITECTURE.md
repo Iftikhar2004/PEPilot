@@ -21,9 +21,8 @@ flowchart LR
       S[services/scheduler<br/>timeouts · reminders · missed doses] --> O
       O[agent/orchestrator] -->|1 safety guards| G[safety/guards]
       O -->|2 plan + tool calls| L[agent/llm<br/>Groq / Gemini free tier]
-      O -->|LLM down| P[agent/planner<br/>rule-based fallback]
+      O -->|all AI models down| HU[human coordinator<br/>escalation]
       O --> T[agent/tools<br/>= state machine]
-      P --> T
       T --> M[channels/messaging<br/>fixed templates only]
       T --> DB[(SQLite / Postgres)]
       T --> TR[agent/trace → SSE]
@@ -56,7 +55,7 @@ sequenceDiagram
             T-->>T: check state, validate args, enforce guards
             T-->>L: result or "BLOCKED: …"
         end
-        Note over O,L: LLM error → fallback model → rule-based planner (same tools)
+        Note over O,L: model error → backup model → Gemini → hand the step to a human
     end
     O-->>E: every step streamed to the Agent Brain panel
 ```
@@ -93,7 +92,7 @@ Which tool may run in which state is declared next to each tool in `app/agent/to
 |---|---|
 | `app/core/` | settings from env, DB engine, simulated clock (Time Machine), in-process event bus |
 | `app/models/` | SQLModel tables and the case states |
-| `app/agent/` | `orchestrator` (LLM loop), `tools` (state machine), `planner` (rule-based fallback), `prompts`, `llm` (provider + model fallback), `trace` (Agent Brain log) |
+| `app/agent/` | `orchestrator` (LLM loop), `tools` (state machine), `prompts`, `llm` (Groq → Gemini model chain), `trace` (Agent Brain log) |
 | `app/safety/` | deterministic danger-sign / medical-question detection (English, Roman Urdu, Urdu) + live self-test |
 | `app/services/` | business flows: intake, stock race, care (clinician, doses, escalations), scheduler, geo |
 | `app/channels/` | the single `messaging.send` path, Telegram client + update router, Whisper speech-to-text |
@@ -110,7 +109,8 @@ Which tool may run in which state is declared next to each tool in `app/agent/to
 | One agent, not many | the brief rewards "one well-designed agent"; fewer moving parts to fail live |
 | LLM picks tools, code enforces rules | the LLM handles messy Urdu/Roman Urdu and planning; safety never depends on a prompt |
 | Guards run **before** the LLM | danger signs get the emergency template even if the LLM is down or wrong |
-| Fallback model → rule-based planner | free tiers rate-limit; the demo and real users never hit a dead end |
+| Backup model → second provider → human | free tiers rate-limit; every decision stays AI-made, and when no AI is reachable a person takes over instead of a script |
+| First aid, danger signs, medical questions handled in code | these must never depend on a model being online or correct |
 | Stock race in parallel, first YES wins | there is no public vaccine-stock database; asking 3 facilities at once is fast |
 | Stock memory (24 h) | facilities that said NO recently are skipped; recent YES are asked first |
 | Simulated clock | reminders and missed doses happen over days; the Time Machine shows them in a 5-minute video |
