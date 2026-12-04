@@ -3,44 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b5c6b">
-  <title>PEPilot · Rabies help after a dog bite</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+  <meta name="theme-color" content="#1c242c">
+  <title>PEPilot · Dog bite help</title>
+  <link rel="icon" href="/static/img/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/theme.css">
   <link rel="stylesheet" href="/static/css/chat.css">
 </head>
 <body>
-  <header class="bar">
-    <span class="avatar">🛡️</span>
-    <div class="who">
-      <div class="title">PEPilot</div>
-      <div class="sub">کاٹ سے آخری ٹیکے تک · rabies help after a dog bite</div>
-    </div>
-    <button class="menu-btn" id="menuBtn" aria-label="Menu">⋮</button>
-  </header>
+  <div class="app">
+    <header class="bar glass">
+      <span class="avatar brand"><img src="/static/img/logo.svg" alt="" width="36" height="36"></span>
+      <div class="who">
+        <div class="title">PEPilot</div>
+        <div class="sub"><span class="online"></span><span class="label">Rabies help · always on</span></div>
+      </div>
+      <button class="orb sm" id="menuBtn" aria-label="Menu" aria-expanded="false"><i data-icon="ellipsis-vertical" data-size="17"></i></button>
+    </header>
 
-  <div class="menu hidden" id="menu">
-    <button data-cmd="new">🆕 Start a new case</button>
-    <div class="demo hidden" id="demoTools">
-      <div class="menu-title">Demo: make this phone a hospital</div>
-      <div class="fac-grid" id="facGrid"></div>
-      <button data-cmd="facility off">↩ Back to family phone</button>
+    <div class="menu glass hidden" id="menu" role="menu">
+      <button class="menu-item" data-cmd="new" role="menuitem"><i data-icon="rotate-ccw" data-size="16"></i><span>Start a new case<small>نیا کیس شروع کریں</small></span></button>
+      <div class="demo hidden" id="demoTools">
+        <div class="label">Demo · act as a hospital</div>
+        <div class="fac-grid" id="facGrid"></div>
+        <button class="menu-item" data-cmd="facility off" role="menuitem"><i data-icon="log-out" data-size="16"></i><span>Back to family phone</span></button>
+      </div>
     </div>
+
+    <main class="thread" id="thread" aria-live="polite">
+      <section class="hero glass" id="hero">
+        <span class="avatar brand xl"><img src="/static/img/logo.svg" alt="" width="64" height="64"></span>
+        <h1 class="urdu">کتے نے کاٹا ہے؟</h1>
+        <p class="en">Dog bite? Get help now.</p>
+        <p class="muted small">PEPilot finds a hospital that has the rabies vaccine, books your visit and reminds you of every dose. A doctor makes every medical decision.</p>
+        <div class="hero-actions">
+          <button class="btn lg primary" id="heroType"><i data-icon="message-square-text" data-size="18"></i><span>Write what happened</span></button>
+          <div class="hero-row">
+            <button class="btn" id="heroVoice"><i data-icon="mic" data-size="16"></i>Voice note</button>
+            <button class="btn" id="heroLoc"><i data-icon="map-pin" data-size="16"></i>Share location</button>
+          </div>
+        </div>
+      </section>
+      <div id="messages" class="messages"></div>
+      <div class="typing hidden" id="typing">
+        <span class="avatar brand sm"><img src="/static/img/logo.svg" alt="" width="28" height="28"></span>
+        <div class="dots"><i></i><i></i><i></i></div>
+        <span class="label">PEPilot is working</span>
+      </div>
+    </main>
+
+    <div class="chips" id="chips"></div>
+
+    <form class="composer" id="composer">
+      <button type="button" class="orb" id="locBtn" title="Share location · لوکیشن"><i data-icon="map-pin" data-size="19"></i></button>
+      <div class="input-wrap">
+        <input class="field" id="input" maxlength="1000" autocomplete="off" dir="auto" placeholder="یہاں لکھیں · Type here">
+        <span class="rec-time hidden" id="recTime">0:00</span>
+      </div>
+      <button type="button" class="orb" id="micBtn" title="Voice note · وائس نوٹ"><i data-icon="mic" data-size="19"></i></button>
+      <button type="submit" class="orb primary" title="Send"><i data-icon="arrow-up" data-size="20"></i></button>
+    </form>
+    <div class="foot label">Demo · synthetic hospitals · a clinician decides all treatment</div>
   </div>
-
-  <main class="thread" id="thread" aria-live="polite"></main>
-
-  <div class="chips" id="chips"></div>
-
-  <form class="composer" id="composer">
-    <button type="button" class="round" id="locBtn" title="Send location / لوکیشن بھیجیں">📍</button>
-    <input id="input" maxlength="1000" autocomplete="off" dir="auto"
-           placeholder="یہاں لکھیں / Type here…">
-    <button type="button" class="round" id="micBtn" title="Voice note / وائس نوٹ">🎤</button>
-    <button type="submit" class="round send" title="Send">➤</button>
-  </form>
-  <div class="foot">Demo · facilities are synthetic · a clinician makes every medical decision</div>
 
   <script type="module" src="/static/js/chat.js"></script>
 </body>

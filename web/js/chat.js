@@ -1,9 +1,11 @@
 // PEPilot web chat: a WhatsApp-style page for families (and judges) on any phone browser.
 // Text, Urdu voice notes, location, and one-tap buttons. Polls the server for new messages.
-import { bilingual, h, time, toast } from "./ui.js";
+import { hydrateIcons, icon } from "./icons.js";
+import { bilingual, clean, h, time, toast } from "./ui.js";
 
 const $ = (s) => document.querySelector(s);
 const thread = $("#thread");
+const list = $("#messages");
 
 function chatId() {
   let id = localStorage.getItem("pepilot_chat_id");
@@ -17,7 +19,7 @@ function chatId() {
 const CHAT = chatId();
 const answered = new Set(JSON.parse(localStorage.getItem("pepilot_answered") || "[]"));
 let lastId = 0;
-let welcomeShown = false;
+let waitingSince = 0;
 
 async function post(path, body, isForm = false) {
   const res = await fetch(`/api/chat/${CHAT}/${path}`, {
@@ -29,38 +31,55 @@ async function post(path, body, isForm = false) {
   return res.json();
 }
 
-function scrollDown() { thread.scrollTop = thread.scrollHeight; }
+const scrollDown = () => { thread.scrollTop = thread.scrollHeight; };
+const logo = (size = 28) => h("span", { class: "avatar brand sm" }, h("img", { src: "/static/img/logo.svg", alt: "", width: size, height: size }));
 
-function bubble(m) {
-  if (m.party === "system" && m.direction === "in") {
-    return h("div", { class: "msg out" }, bilingual(m.text), h("span", { class: "t" }, time(m.created_at)));
-  }
+function setTyping(on) {
+  waitingSince = on ? Date.now() : 0;
+  $("#typing").classList.toggle("hidden", !on);
+  if (on) scrollDown();
+}
+
+function hideHero() { $("#hero").classList.add("hidden"); }
+
+// ---------------------------------------------------------------- rendering
+const BUTTON_STYLE = { yes: ["ok", "check"], yesrig: ["ok", "badge-check"], no: ["no", "x"] };
+
+function messageNode(m) {
   const mine = m.direction === "in";
-  const node = h("div", { class: `msg ${mine ? "out" : "in"}`, "data-id": m.id }, bilingual(m.text));
+  const bubble = h("div", { class: `msg ${mine ? "mine" : "theirs"}`, "data-id": m.id }, bilingual(m.text));
   if (!mine && m.buttons) {
     const flat = m.buttons.flat();
-    const done = flat.some((b) => answered.has(b.data));
-    const box = h("div", { class: "btns" });
-    if (done) box.append(h("div", { class: "done" }, "✔ Answer recorded"));
-    else for (const b of flat) box.append(h("button", { type: "button", onclick: () => pressButton(b, box) }, b.text));
-    node.append(box);
+    const done = flat.find((b) => answered.has(b.data));
+    if (done) bubble.append(h("div", { class: "done" }, icon("circle-check", { size: 16 }), clean(done.text)));
+    else {
+      const box = h("div", { class: "btns" });
+      for (const b of flat) {
+        const [cls, ic] = BUTTON_STYLE[b.data.split(":").pop()] || ["", "chevron-right"];
+        box.append(h("button", { type: "button", class: `btn ${cls}`, onclick: () => pressButton(b, box) }, icon(ic, { size: 16, stroke: 2.4 }), clean(b.text).trim()));
+      }
+      bubble.append(box);
+    }
   }
-  node.append(h("span", { class: "t" }, time(m.created_at)));
-  return node;
+  bubble.append(h("div", { class: "meta" }, time(m.created_at), mine ? icon("check-check", { size: 13 }) : null));
+  return h("div", { class: `msg-row ${mine ? "mine" : ""}` }, mine ? null : logo(), bubble);
 }
 
 async function pressButton(b, box) {
   for (const btn of box.querySelectorAll("button")) btn.disabled = true;
   try {
     const { result } = await post("button", { data: b.data });
-    toast(result);
     if (result.startsWith("Recorded")) {
       answered.add(b.data);
       localStorage.setItem("pepilot_answered", JSON.stringify([...answered]));
-      box.replaceChildren(h("div", { class: "done" }, `✔ ${b.text}`));
-    } else for (const btn of box.querySelectorAll("button")) btn.disabled = false;
+      box.replaceWith(h("div", { class: "done" }, icon("circle-check", { size: 16 }), clean(b.text)));
+      toast("Answer recorded", "ok");
+    } else {
+      toast(result, "warn");
+      for (const btn of box.querySelectorAll("button")) btn.disabled = false;
+    }
   } catch (e) {
-    toast(`⚠ ${e.message}`);
+    toast(e.message, "warn");
     for (const btn of box.querySelectorAll("button")) btn.disabled = false;
   }
 }
@@ -68,48 +87,58 @@ async function pressButton(b, box) {
 async function poll() {
   try {
     const res = await fetch(`/api/chat/${CHAT}/messages?after=${lastId}`);
-    if (res.ok) {
-      const msgs = await res.json();
-      if (msgs.length) {
-        for (const p of thread.querySelectorAll(".pending")) p.remove();
-        for (const m of msgs) { thread.append(bubble(m)); lastId = Math.max(lastId, m.id); }
-        scrollDown();
-      }
+    if (!res.ok) return;
+    const msgs = await res.json();
+    if (!msgs.length) {
+      if (waitingSince && Date.now() - waitingSince > 45000) setTyping(false);
+      return;
     }
+    hideHero();
+    for (const p of list.querySelectorAll(".pending")) p.closest(".msg-row").remove();
+    for (const m of msgs) { list.append(messageNode(m)); lastId = Math.max(lastId, m.id); }
+    if (msgs.some((m) => m.direction === "out")) setTyping(false);
+    scrollDown();
   } catch { /* offline for a moment: try again next tick */ }
 }
 
-function pending(text) {
-  thread.append(h("div", { class: "msg out pending" }, bilingual(text)));
+function pending(content) {
+  hideHero();
+  const bubble = h("div", { class: "msg mine pending" }, content);
+  list.append(h("div", { class: "msg-row mine" }, bubble));
   scrollDown();
 }
 
 async function sendText(text) {
   text = text.trim();
   if (!text) return;
-  pending(text);
-  try { await post("message", { text }); } catch (e) { toast(`⚠ ${e.message}`); }
+  pending(bilingual(text));
+  setTyping(true);
+  try { await post("message", { text }); } catch (e) { toast(e.message, "warn"); setTyping(false); }
   poll();
 }
 
 // ---------------------------------------------------------------- location
-$("#locBtn").addEventListener("click", () => {
-  if (!navigator.geolocation) return toast("Location not available on this phone");
-  toast("📍 Getting your location…");
+function shareLocation() {
+  if (!navigator.geolocation) return toast("Location is not available on this phone", "warn");
+  toast("Getting your location…");
   navigator.geolocation.getCurrentPosition(async (pos) => {
-    pending(`📍 ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`);
-    try { await post("message", { lat: pos.coords.latitude, lng: pos.coords.longitude }); } catch (e) { toast(`⚠ ${e.message}`); }
+    const { latitude, longitude } = pos.coords;
+    pending(h("p", {}, icon("map-pin", { size: 15 }), ` ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`));
+    setTyping(true);
+    try { await post("message", { lat: latitude, lng: longitude }); } catch (e) { toast(e.message, "warn"); setTyping(false); }
     poll();
-  }, () => toast("Location permission denied. Type your village name instead."), { enableHighAccuracy: true, timeout: 15000 });
-});
+  }, () => toast("Location permission denied. Type your village name instead.", "warn"), { enableHighAccuracy: true, timeout: 15000 });
+}
 
 // ---------------------------------------------------------------- voice notes
 let recorder = null;
 let chunks = [];
-$("#micBtn").addEventListener("click", async () => {
+let recTimer = null;
+
+async function toggleVoice() {
   const btn = $("#micBtn");
   if (recorder && recorder.state === "recording") { recorder.stop(); return; }
-  if (!navigator.mediaDevices?.getUserMedia) return toast("Voice notes are not supported in this browser");
+  if (!navigator.mediaDevices?.getUserMedia) return toast("Voice notes need https on this phone", "warn");
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     recorder = new MediaRecorder(stream);
@@ -117,57 +146,80 @@ $("#micBtn").addEventListener("click", async () => {
     recorder.ondataavailable = (e) => chunks.push(e.data);
     recorder.onstop = async () => {
       stream.getTracks().forEach((t) => t.stop());
-      btn.classList.remove("recording");
-      btn.textContent = "🎤";
+      clearInterval(recTimer);
+      btn.classList.remove("rec");
+      btn.replaceChildren(icon("mic", { size: 19 }));
+      $("#recTime").classList.add("hidden");
+      $("#input").placeholder = "یہاں لکھیں · Type here";
       const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
-      pending("🎤 …");
+      pending(h("p", {}, icon("audio-lines", { size: 15 }), " Voice note"));
+      setTyping(true);
       const form = new FormData();
       form.append("audio", blob, "voice." + (blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm"));
-      try { await post("voice", form, true); } catch (e) { toast(`⚠ ${e.message}`); }
+      try { await post("voice", form, true); } catch (e) { toast(e.message, "warn"); setTyping(false); }
       poll();
     };
     recorder.start();
-    btn.classList.add("recording");
-    btn.textContent = "■";
-    toast("Recording… tap ■ to send");
+    btn.classList.add("rec");
+    btn.replaceChildren(icon("square", { size: 16 }));
+    const started = Date.now();
+    $("#recTime").classList.remove("hidden");
+    $("#input").placeholder = "Recording… tap stop to send";
+    recTimer = setInterval(() => {
+      const s = Math.floor((Date.now() - started) / 1000);
+      $("#recTime").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    }, 250);
   } catch {
-    toast("Microphone permission denied");
+    toast("Microphone permission denied", "warn");
   }
-});
+}
 
-// ---------------------------------------------------------------- composer, menu, quick replies
+// ---------------------------------------------------------------- wiring
 $("#composer").addEventListener("submit", (e) => {
   e.preventDefault();
   const v = $("#input").value;
   $("#input").value = "";
   sendText(v);
 });
-$("#menuBtn").addEventListener("click", () => $("#menu").classList.toggle("hidden"));
-$("#menu").addEventListener("click", (e) => {
-  const cmd = e.target.closest("button[data-cmd]")?.dataset.cmd;
-  if (cmd) { $("#menu").classList.add("hidden"); sendText(cmd); }
+$("#locBtn").addEventListener("click", shareLocation);
+$("#micBtn").addEventListener("click", toggleVoice);
+$("#heroLoc").addEventListener("click", shareLocation);
+$("#heroVoice").addEventListener("click", toggleVoice);
+$("#heroType").addEventListener("click", () => $("#input").focus());
+
+const menu = $("#menu");
+$("#menuBtn").addEventListener("click", () => {
+  const open = menu.classList.toggle("hidden") === false;
+  $("#menuBtn").setAttribute("aria-expanded", String(open));
+});
+menu.addEventListener("click", (e) => {
+  const cmd = e.target.closest("[data-cmd]")?.dataset.cmd;
+  if (cmd) { menu.classList.add("hidden"); sendText(cmd); }
+});
+document.addEventListener("click", (e) => {
+  if (!menu.contains(e.target) && !e.target.closest("#menuBtn")) menu.classList.add("hidden");
 });
 
 const QUICK = [
-  ["کتے نے کاٹا ہے", "Mere bachay ko kutte ne kaata hai"],
-  ["Shikarpur", "Shikarpur"],
-  ["پیسے نہیں تھے", "rickshaw ke paise nahi the"],
-  ["بھول گئے", "bhool gaye the"],
+  ["کتے نے کاٹا", "message-square-text", "Mere bachay ko kutte ne kaata hai", true],
+  ["Shikarpur", "map-pin", "Shikarpur", false],
+  ["پیسے نہیں تھے", "circle-alert", "rickshaw ke paise nahi the", true],
+  ["بھول گئے", "history", "bhool gaye the", true],
 ];
-$("#chips").replaceChildren(...QUICK.map(([label, text]) => h("button", { type: "button", onclick: () => sendText(text) }, label)));
+$("#chips").replaceChildren(...QUICK.map(([label, ic, text, urdu]) =>
+  h("button", { type: "button", class: `btn sm ghost ${urdu ? "urdu-chip" : ""}`, onclick: () => sendText(text) }, icon(ic, { size: 14 }), label)));
 
 // ---------------------------------------------------------------- boot
 (async function boot() {
+  hydrateIcons();
   try {
     const meta = await (await fetch("/api/chat/meta")).json();
-    if (!welcomeShown) {
-      thread.append(h("div", { class: "msg in" }, bilingual(meta.welcome)));
-      welcomeShown = true;
-    }
+    list.append(h("div", { class: "msg-row welcome" }, logo(), h("div", { class: "msg theirs" }, bilingual(meta.welcome))));
     if (meta.demo_mode && meta.facilities.length) {
       $("#demoTools").classList.remove("hidden");
       $("#facGrid").replaceChildren(...meta.facilities.map((f) =>
-        h("button", { "data-cmd": `facility ${f.code}` }, `🏥 ${f.code} · ${f.name.replace(" (synthetic)", "")}`)));
+        h("button", { class: "fac-btn", "data-cmd": `facility ${f.code}` }, icon("hospital", { size: 15 }),
+          h("span", {}, h("b", {}, f.code), " ", f.name.replace(" (synthetic)", "").replace("Demo ", "")))));
     }
   } catch { /* keep going */ }
   await poll();
