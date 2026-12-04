@@ -215,7 +215,10 @@ function wire() {
   initMap(st.demo_bite_location);
   const cases = await loadOverview();
   await renderSafety();
-  if (cases.length) await select(cases[0].id); else await loadCase({ withTrace: true });
+  const linked = Number(new URLSearchParams(location.search).get("case"));
+  if (linked && cases.some((c) => c.id === linked)) await select(linked);
+  else if (cases.length) await select(cases[0].id);
+  else await loadCase({ withTrace: true });
   connectStream();
   setInterval(() => { renderClock(); tickCountdowns(serverNow); }, 1000);
   setInterval(refreshSoon, 15000);
