@@ -61,8 +61,25 @@ function messageNode(m) {
       bubble.append(box);
     }
   }
-  bubble.append(h("div", { class: "meta" }, time(m.created_at), mine ? icon("check-check", { size: 13 }) : null));
+  bubble.append(h("div", { class: "meta" },
+    mine ? null : h("button", { type: "button", class: "listen", title: "Listen · سنیں", onclick: () => listen(m.text) }, icon("volume-2", { size: 14 }), "Listen"),
+    time(m.created_at), mine ? icon("check-check", { size: 13 }) : null));
   return h("div", { class: `msg-row ${mine ? "mine" : ""}` }, mine ? null : logo(), bubble);
+}
+
+// Read a message aloud (Urdu paragraph with an Urdu voice, English with an English voice) for low-literacy families.
+function listen(text) {
+  if (!("speechSynthesis" in window)) return toast("This phone cannot read aloud", "warn");
+  speechSynthesis.cancel();
+  const voices = speechSynthesis.getVoices();
+  for (const para of clean(text).split(/\n\n+/).map((p) => p.trim()).filter(Boolean)) {
+    const urdu = /[\u0600-\u06FF]/.test(para);
+    const u = new SpeechSynthesisUtterance(para);
+    u.lang = urdu ? "ur-PK" : "en-US";
+    u.voice = voices.find((v) => v.lang.toLowerCase().startsWith(urdu ? "ur" : "en")) || null;
+    u.rate = urdu ? 0.9 : 1;
+    speechSynthesis.speak(u);
+  }
 }
 
 async function pressButton(b, box) {

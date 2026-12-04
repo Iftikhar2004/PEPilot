@@ -52,6 +52,8 @@ body { height: 100%; overflow: hidden; background: var(--bg); }
 .msg .urdu { font-size: 16px; }
 .msg .meta { display: flex; justify-content: flex-end; align-items: center; gap: 5px; margin-top: 4px; font-size: 11px; color: var(--faint); }
 .msg .meta .icon { color: var(--brand-2); }
+.listen { margin-right: auto; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); background: #f6faf9; color: var(--brand); font: 600 11px var(--sans); cursor: pointer; }
+.listen:hover { background: var(--brand-soft); }
 
 .btns { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 4px; }
 .btns .btn { width: 100%; height: 42px; }
