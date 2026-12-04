@@ -1,134 +1,165 @@
-// Case detail: journey, facts, stock race (with simulated facility phones), clinician approval, dose tracker.
-import { h, dayTime, pretty, statusChip, time } from "./ui.js";
+// Case detail: journey, facts, stock race (with simulated hospital phones), clinician approval, dose tracker.
+import { avatar, CHANNEL, clean, dayTime, h, icon, pretty, statusTag, time } from "./ui.js";
 
-const STEPS = ["Report", "First aid", "Stock race", "Booked", "Clinician", "Course", "Done"];
+const STEPS = [
+  ["Report", "message-square-text"], ["First aid", "bandage"], ["Stock race", "radar"], ["Booked", "navigation"],
+  ["Clinician", "stethoscope"], ["Course", "syringe"], ["Done", "badge-check"],
+];
 
 function journey(d) {
-  const done = [
-    true,
-    d.first_aid_sent,
-    !!d.stock_confirmed_at,
-    !!d.booked_at,
-    !!d.decision,
-    d.status === "COMPLETED",
-    d.status === "COMPLETED",
-  ];
+  const done = [true, d.first_aid_sent, !!d.stock_confirmed_at, !!d.booked_at, !!d.decision,
+    d.status === "COMPLETED", d.status === "COMPLETED"];
   const nowIdx = done.findIndex((x) => !x);
   const bad = ["ESCALATED", "REFERRED"].includes(d.status);
-  return h("div", { class: "journey" }, STEPS.map((s, i) =>
-    h("div", { class: `step ${done[i] ? "done" : ""} ${i === nowIdx ? (bad ? "bad now" : "now") : ""}` }, s)));
+  return h("div", { class: "journey" }, STEPS.map(([label, ic], i) => {
+    const cls = done[i] ? "done" : i === nowIdx ? (bad ? "now bad" : "now") : "";
+    return h("div", { class: `step ${cls}` }, h("span", { class: "node" }, icon(done[i] ? "check" : ic, { size: 15, stroke: 2 })), label);
+  }));
+}
+
+function cardHead(iconEl, title, right) {
+  return h("div", { class: "card-head" }, h("div", { class: "t" }, iconEl, h("b", {}, title)), right || null);
 }
 
 function facts(d) {
-  const yesNo = (v) => (v === true ? "yes" : v === false ? "no" : null);
-  const row = (k, v, field) => [h("dt", {}, k), h("dd", { class: v == null ? "missing" : "" }, v ?? "—")];
+  const yesNo = (v) => (v === true ? "Yes" : v === false ? "No" : null);
+  const row = (ic, k, v) => [h("dt", {}, icon(ic, { size: 14 }), k), h("dd", { class: v == null ? "missing" : "" }, v ?? "Not yet known")];
+  const ch = CHANNEL[d.channel] || CHANNEL.sim;
   return h("div", { class: "card" },
-    h("h4", {}, "Bite report", h("span", { class: "muted small" }, `${{ whatsapp: "💬 WhatsApp", web: "🌐 web chat" }[d.channel] || "🖥 simulator"} · opened ${time(d.created_at)}`)),
+    cardHead(avatar("family", "user-round", { size: "sm", badge: ch.icon }), "Bite report",
+      h("span", { class: "label" }, `${ch.label} · ${time(d.created_at)}`)),
     h("dl", { class: "facts" },
-      row("Patient age", d.patient_age, "patient_age"), row("Bite site", d.bite_site, "bite_site"),
-      row("Bleeding", yesNo(d.bleeding), "bleeding"), row("When", d.bite_time, "bite_time"),
-      row("Animal", d.animal_status ? pretty(d.animal_status) : null, "animal_status"),
-      row("Location", d.location_text || (d.lat != null ? `${d.lat.toFixed(3)}, ${d.lng.toFixed(3)}` : null), "location")));
+      row("baby", "Patient age", d.patient_age != null ? `${d.patient_age} years` : null),
+      row("footprints", "Bite site", d.bite_site),
+      row("droplet", "Bleeding", yesNo(d.bleeding)),
+      row("clock", "When", d.bite_time),
+      row("dog", "Animal", d.animal_status ? pretty(d.animal_status) : null),
+      row("map-pin", "Location", d.location_text || (d.lat != null ? `${d.lat.toFixed(3)}, ${d.lng.toFixed(3)}` : null))));
 }
 
-function raceCard(d, race, facilitiesById, ctx) {
+function answerTag(ans) {
+  if (ans === "yes") return h("span", { class: "tag mint" }, "Has vaccine");
+  if (ans === "no") return h("span", { class: "tag coral" }, "No stock");
+  return null;
+}
+
+function raceCard(race, facilitiesById, ctx) {
   const open = race.status === "open";
   const remaining = open ? Math.max(0, Math.round((new Date(race.deadline) - ctx.serverNow()) / 1000)) : 0;
   const rows = race.facility_ids.map((fid) => {
-    const f = facilitiesById[fid] || { code: "?", name: "?" };
+    const f = facilitiesById[fid] || { code: "?", name: "Unknown", type: "" };
     const ans = race.replies[String(fid)];
-    let right;
-    if (ans) right = h("span", { class: `ans ${ans}` }, ans === "yes" ? "✅ has vaccine" : "❌ no stock");
-    else if (open && !f.phone_linked) {
-      right = h("span", {},
-        h("button", { class: "small ok", title: "Simulate the facility tapping YES", onclick: () => ctx.onReply(race.id, fid, "yes") }, "YES"), " ",
-        h("button", { class: "small no", title: "Simulate the facility tapping NO", onclick: () => ctx.onReply(race.id, fid, "no") }, "NO"));
-    } else right = h("span", { class: "ans wait" }, open ? (f.phone_linked ? "📱 waiting on phone" : "waiting") : "no reply");
-    return h("div", { class: "race-row" }, h("b", {}, f.code), h("span", { class: "fname" }, f.name), right);
+    let right = answerTag(ans);
+    if (!right && open && !f.phone_linked) {
+      right = h("div", { class: "acts" },
+        h("button", { class: "btn sm ok", title: "Simulate this hospital tapping YES", onclick: () => ctx.onReply(race.id, fid, "yes") }, icon("check", { size: 14, stroke: 2.4 }), "Yes"),
+        h("button", { class: "btn sm no", title: "Simulate this hospital tapping NO", onclick: () => ctx.onReply(race.id, fid, "no") }, icon("x", { size: 14, stroke: 2.4 }), "No"));
+    } else if (!right) {
+      right = h("span", { class: "tag amber" }, open ? (f.phone_linked ? "Waiting on phone" : "Waiting") : "No reply");
+    }
+    return h("div", { class: "race-row" },
+      avatar("hospital", "hospital", { size: "sm" }),
+      h("div", { class: "fname" }, h("small", {}, `${f.code} · ${f.type}`), clean(f.name).replace(" (synthetic)", "")),
+      right);
   });
-  return h("div", { class: `card ${open ? "highlight" : ""}` },
-    h("h4", {}, `Stock race · round ${race.round}`,
-      open ? h("span", { class: "countdown", "data-deadline": race.deadline }, `⏱ ${remaining}s`)
-        : h("span", { class: `ans ${race.status === "won" ? "yes" : "no"}` }, race.status === "won" ? "won" : pretty(race.fail_reason || race.status))),
+  const status = open
+    ? h("span", { class: "countdown", "data-deadline": race.deadline }, icon("timer", { size: 13 }), `${remaining}s`)
+    : h("span", { class: `tag ${race.status === "won" ? "mint" : "coral"}` }, race.status === "won" ? "Won" : pretty(race.fail_reason || race.status));
+  return h("div", { class: `card ${open ? "live" : ""}` },
+    cardHead(h("span", { class: "avatar brand sm" }, icon("radar", { size: 14 })), `Stock race · round ${race.round}`, status),
     ...rows,
-    open ? h("div", { class: "muted small", style: "margin-top:6px" }, "Asked in parallel · first YES wins · silence = timeout → wider radius") : null);
+    open ? h("div", { class: "note" }, icon("info", { size: 13 }), "Asked in parallel. First YES wins; silence widens the search.") : null);
 }
 
 function bookingCard(d) {
   if (!d.facility) return null;
   const referral = d.status === "REFERRED";
   return h("div", { class: `card ${referral ? "alert" : ""}` },
-    h("h4", {}, referral ? "Referred (no stock nearby)" : "Booked visit"),
-    h("div", {}, h("b", {}, d.facility.name)),
-    d.eta_min ? h("div", { class: "muted small" }, `ETA ~${d.eta_min} min · family got directions · facility got a heads-up`) : null);
+    cardHead(avatar(referral ? "clinician" : "hospital", referral ? "ambulance" : "navigation", { size: "sm" }),
+      referral ? "Referred: no stock nearby" : "Booked visit"),
+    h("div", { style: "font-weight:600;font-size:14.5px" }, clean(d.facility.name)),
+    d.eta_min ? h("div", { class: "note" }, icon("route", { size: 13 }), `ETA about ${d.eta_min} min · directions sent to family · hospital notified`) : null);
 }
 
 function decisionCard(d, ctx) {
   if (!["AWAITING_CLINICIAN", "BOOKED"].includes(d.status) || d.decision) return null;
-  const form = h("form", { class: "decision" });
-  const radios = (name, opts) => h("div", { class: "field" }, ...opts.map(([v, label]) =>
-    h("label", {}, h("input", { type: "radio", name, value: v, required: true }), label)));
-  form.append(
-    h("div", { class: "small muted" }, "WHO exposure category"),
-    radios("category", [["I", "I"], ["II", "II"], ["III", "III"]]),
-    h("div", { class: "small muted" }, "Rabies immunoglobulin (RIG)"),
-    radios("rig", [["yes", "given"], ["no", "not given"]]),
-    h("div", { class: "field" }, h("select", { name: "regimen", required: true },
-      h("option", { value: "" }, "Choose regimen…"),
-      ...ctx.regimens.map((r) => h("option", { value: r.id }, r.name)))),
-    h("div", { class: "field" }, h("label", {}, h("input", { type: "checkbox", name: "dose1", required: true }), "Dose 1 given today")),
-    h("button", { class: "primary", type: "submit" }, "Approve & let PEPilot schedule"),
-    h("div", { class: "foot" }, "Category, RIG and regimen are chosen by the clinician. PEPilot does not give medical advice."));
+  const seg = (name, opts) => h("div", { class: "seg" }, ...opts.flatMap(([v, label]) => {
+    const id = `${name}-${v}`;
+    return [h("input", { type: "radio", name, value: v, id, required: true }), h("label", { for: id }, label)];
+  }));
+  const form = h("form", { class: "decision" },
+    h("div", { class: "q" }, h("span", { class: "label" }, "WHO exposure category"), seg("category", [["I", "I"], ["II", "II"], ["III", "III"]])),
+    h("div", { class: "q" }, h("span", { class: "label" }, "Rabies immunoglobulin"), seg("rig", [["yes", "Given"], ["no", "Not given"]])),
+    h("div", { class: "q" }, h("span", { class: "label" }, "Vaccine regimen"),
+      h("select", { class: "field", name: "regimen", required: true },
+        h("option", { value: "" }, "Choose regimen"), ...ctx.regimens.map((r) => h("option", { value: r.id }, r.name)))),
+    h("div", { class: "q" }, h("label", { class: "check" }, h("input", { type: "checkbox", name: "dose1", required: true }), "Dose 1 given today")),
+    h("button", { class: "btn primary", type: "submit" }, icon("clipboard-check", { size: 16 }), "Approve and schedule course"),
+    h("div", { class: "foot" }, icon("lock", { size: 13 }), "Category, immunoglobulin and regimen are the clinician's decision. PEPilot does not give medical advice."));
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const fd = new FormData(form);
     ctx.onDecide({ category: fd.get("category"), rig_given: fd.get("rig") === "yes", regimen_id: fd.get("regimen"),
       dose1_given: !!fd.get("dose1"), decided_by: "clinician (dashboard)" });
   });
-  return h("div", { class: "card highlight" }, h("h4", {}, "👩‍⚕️ Clinician decision needed", h("span", { class: "status AWAITING_CLINICIAN" }, "human approval")), form);
+  return h("div", { class: "card highlight" },
+    cardHead(avatar("clinician", "stethoscope", { size: "sm" }), "Clinician decision needed", h("span", { class: "tag lilac" }, "Human approval")),
+    form);
 }
 
 function dosesCard(d, ctx) {
   if (!d.doses.length && !d.decision) return null;
+  const st = { given: ["circle-check", "Given"], missed: ["circle-x", "Missed"], scheduled: ["hourglass", "Scheduled"] };
   return h("div", { class: "card" },
-    h("h4", {}, "Vaccine course", d.decision ? h("span", { class: "muted small" }, `Cat ${d.decision.category} · RIG ${d.decision.rig_given ? "given" : "no"}`) : null),
-    d.decision ? h("div", { class: "muted small", style: "margin-bottom:6px" }, d.decision.regimen) : null,
-    h("div", { class: "doses" }, d.doses.map((x) => h("div", { class: `dose ${x.status}` },
-      h("div", { class: "d" }, `Day ${x.day} ${x.status === "given" ? "✔" : x.status === "missed" ? "✖" : "⏳"}`),
-      h("div", { class: "muted" }, dayTime(x.due_at)),
-      x.missed_reason ? h("div", { class: "small" }, `reason: ${pretty(x.missed_reason)}`) : null,
-      x.reschedules ? h("div", { class: "small muted" }, `rebooked ×${x.reschedules}`) : null,
-      x.status !== "given" ? h("button", { class: "small", style: "margin-top:4px", onclick: () => ctx.onDoseGiven(x.id) }, "Mark given") : null))));
+    cardHead(h("span", { class: "avatar brand sm" }, icon("syringe", { size: 14 })), "Vaccine course",
+      d.decision ? h("span", { class: "label" }, `Cat ${d.decision.category} · RIG ${d.decision.rig_given ? "given" : "no"}`) : null),
+    d.decision ? h("div", { class: "note", style: "margin:-4px 0 10px" }, icon("calendar-days", { size: 13 }), d.decision.regimen) : null,
+    h("div", { class: "doses" }, d.doses.map((x) => {
+      const [ic, label] = st[x.status] || st.scheduled;
+      return h("div", { class: `dose ${x.status}` },
+        h("div", { class: "d" }, icon(ic, { size: 15 }), `Day ${x.day}`),
+        h("div", { class: "when" }, dayTime(x.due_at)),
+        h("div", { class: "label", style: "margin-top:4px" }, x.missed_reason ? `${label} · ${pretty(x.missed_reason)}` : label),
+        x.reschedules ? h("div", { class: "when" }, `Rebooked ×${x.reschedules}`) : null,
+        x.status !== "given" ? h("button", { class: "btn sm", onclick: () => ctx.onDoseGiven(x.id) }, icon("check", { size: 13 }), "Mark given") : null);
+    })));
 }
 
 function escalationsCard(d, ctx) {
   if (!d.escalations.length) return null;
-  return h("div", { class: "card alert" }, h("h4", {}, "Handed to a human"),
+  return h("div", { class: "card alert" },
+    cardHead(h("span", { class: "avatar human sm" }, icon("hand-helping", { size: 14 })), "Handed to a human"),
     ...d.escalations.map((e) => h("div", { class: `esc-item ${e.status}` },
-      h("div", { class: "row" }, h("b", {}, pretty(e.reason_code)),
-        e.status === "open" ? h("button", { class: "small", onclick: () => ctx.onResolve(e.id) }, "Resolve") : h("span", { class: "muted small" }, "resolved")),
-      h("div", {}, e.suggested_action))));
+      h("div", { class: "row" }, icon("siren", { size: 15 }), h("b", { class: "grow" }, pretty(e.reason_code)),
+        e.status === "open" ? h("button", { class: "btn sm", onclick: () => ctx.onResolve(e.id) }, icon("check", { size: 13 }), "Resolve") : h("span", { class: "tag mint" }, "Resolved")),
+      h("p", {}, e.suggested_action))));
 }
 
 export function renderCase(d, ctx) {
   const panel = document.getElementById("casePanel");
   if (!d) {
-    panel.replaceChildren(h("div", { class: "empty" }, h("h3", {}, "Select a case, or start one"),
-      h("p", {}, "Send a bite report on WhatsApp or the web chat (📲 Try on your phone), or press + New report and type as the family in the simulator →")));
+    panel.replaceChildren(h("div", { class: "case-empty" },
+      h("span", { class: "avatar brand lg" }, icon("shield-check", { size: 22 })),
+      h("div", { class: "label" }, "No case selected"),
+      h("h3", {}, "Waiting for a bite report"),
+      h("p", {}, "A family can report on WhatsApp or the web chat (Try on your phone), or press New report and type as the family in the phone simulator.")));
     return;
   }
   const facilitiesById = Object.fromEntries(ctx.facilities.map((f) => [f.id, f]));
   panel.replaceChildren(
-    h("div", { class: "case-head" }, h("span", { class: "code" }, d.code), statusChip(d.status),
-      h("span", { class: "muted small" }, d.patient_age != null ? `${d.patient_age} y · ${d.bite_site || "?"}` : ""),
+    h("div", { class: "case-head" },
+      avatar("family", "user-round", { size: "lg", badge: (CHANNEL[d.channel] || CHANNEL.sim).icon }),
+      h("div", {}, h("div", { class: "label" }, "Case"), h("div", { class: "code" }, d.code)),
+      statusTag(d.status),
+      h("span", { class: "meta" }, d.patient_age != null ? `${d.patient_age} years · ${d.bite_site || "site unknown"}` : ""),
       h("div", { class: "actions" },
-        h("a", { href: `/api/cases/${d.id}/runlog.md` }, h("button", { class: "small" }, "⬇ Run log (MD)")),
-        h("a", { href: `/api/cases/${d.id}/runlog.json` }, h("button", { class: "small" }, "⬇ JSON")))),
+        h("a", { href: `/api/cases/${d.id}/runlog.md`, class: "btn sm ghost" }, icon("file-down", { size: 14 }), "Run log"),
+        h("a", { href: `/api/cases/${d.id}/runlog.json`, class: "btn sm ghost" }, icon("file-json", { size: 14 }), "JSON"))),
     journey(d),
     h("div", { class: "cards" },
       decisionCard(d, ctx),
       facts(d),
-      ...d.races.slice().reverse().map((r) => raceCard(d, r, facilitiesById, ctx)),
+      ...d.races.slice().reverse().map((r) => raceCard(r, facilitiesById, ctx)),
       bookingCard(d),
       dosesCard(d, ctx),
       escalationsCard(d, ctx)));
@@ -137,6 +168,6 @@ export function renderCase(d, ctx) {
 export function tickCountdowns(serverNow) {
   for (const el of document.querySelectorAll(".countdown[data-deadline]")) {
     const s = Math.max(0, Math.round((new Date(el.dataset.deadline) - serverNow()) / 1000));
-    el.textContent = `⏱ ${s}s`;
+    el.replaceChildren(icon("timer", { size: 13 }), `${s}s`);
   }
 }
