@@ -23,6 +23,7 @@ export const api = {
   events: (id) => request("GET", `/api/cases/${id}/events`),
   escalations: () => request("GET", "/api/escalations"),
   decide: (id, body) => request("POST", `/api/cases/${id}/decision`, body),
+  approvalLink: (id) => request("GET", `/api/cases/${id}/approval-link`),
   doseGiven: (doseId) => request("POST", `/api/doses/${doseId}/given`),
   resolve: (escId) => request("POST", `/api/escalations/${escId}/resolve`),
   familySay: (body) => request("POST", "/api/sim/family", body),

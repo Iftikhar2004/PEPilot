@@ -92,6 +92,7 @@ TEMPLATES: dict[str, dict[str, str]] = {
     },
     "facility_bound": {"en": "This chat is now the stock contact for {place}. You will receive stock checks here."},
     # ---------------- internal ----------------
+    "clinician_request": {"en": "🩺 Clinician decision needed: case {code} ({who}, {site} bite) is booked at {place}.\nDecide on your phone: {link}"},
     "coordinator_alert": {"en": "🚨 PEPilot escalation, case {code}\nReason: {reason}\nSuggested action: {action}"},
 }
 

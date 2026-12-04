@@ -1,6 +1,7 @@
 """All settings come from environment variables (.env locally, dashboard env vars when deployed).
 Nothing secret is hardcoded here."""
 import os
+import secrets
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -62,6 +63,8 @@ class Settings:
         self.MAX_TOOL_CALLS_PER_TURN = _int("MAX_TOOL_CALLS_PER_TURN", 12)
         self.DEMO_MODE = _bool("DEMO_MODE", True)
         self.DASHBOARD_PASSWORD = _str("DASHBOARD_PASSWORD", "")
+        # signs clinician approval links; random per run unless set (links then survive restarts)
+        self.SECRET_KEY = _str("SECRET_KEY") or secrets.token_hex(32)
 
     @property
     def llm_chain(self) -> list[dict]:

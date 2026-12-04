@@ -386,9 +386,19 @@ async def book_visit(case: Case, facility_id: int) -> dict:
 @tool("request_clinician_decision", "Ask a clinician to record bite category, RIG and regimen (human approval point). "
       "The course cannot be scheduled until they decide.", {}, allowed={BOOKED})
 async def request_clinician_decision(case: Case) -> dict:
+    from ..core.security import approval_url
     set_status(case, AWAITING_CLINICIAN)
     bus.publish({"type": "approval_needed", "case_id": case.id})
-    return {"status": "waiting for clinician on the dashboard"}
+    link = approval_url(case.id)
+    sent_to_phone = False
+    if link and settings.COORDINATOR_WHATSAPP:
+        with get_session() as s:
+            f = s.get(Facility, case.assigned_facility_id) if case.assigned_facility_id else None
+        msg = await messaging.send("coordinator", "clinician_request", code=case.code,
+                                   who=f"{case.patient_age} y" if case.patient_age is not None else "age unknown",
+                                   site=case.bite_site or "unknown", place=f.name if f else "the facility", link=link)
+        sent_to_phone = msg.delivered
+    return {"status": "waiting for clinician", "approval_link_sent_to_phone": sent_to_phone}
 
 
 @tool("schedule_doses", "Create the dose timeline from the regimen the CLINICIAN chose, and send the family their dates.",

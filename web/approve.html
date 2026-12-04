@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b5c6b">
+  <title>PEPilot · Clinician decision</title>
+  <link rel="icon" href="/static/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/theme.css">
+  <style>
+    body { background: var(--bg); }
+    .wrap { max-width: 520px; margin: 0 auto; padding: 16px 14px 40px; }
+    .top { display: flex; align-items: center; gap: 12px; margin: 4px 2px 18px; }
+    .top img { border-radius: 11px; }
+    .top b { display: block; font-size: 16px; }
+    .top span { color: var(--muted); font-size: 12.5px; }
+    .card { padding: 18px; margin-bottom: 14px; }
+    h1 { margin: 0 0 4px; font-size: 22px; }
+    .sub { color: var(--muted); margin: 0 0 14px; font-size: 13.5px; }
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .fact { padding: 10px 12px; border-radius: 12px; background: #f6f9f8; }
+    .fact small { display: block; color: var(--muted); font-size: 12px; }
+    .fact b { font-size: 14px; }
+    .q { margin-bottom: 16px; }
+    .q-label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 7px; color: var(--ink-2); }
+    .seg { width: 100%; } .seg label { flex: 1; height: 38px; }
+    .btn.primary { width: 100%; height: 48px; font-size: 15px; margin-top: 6px; }
+    .foot { display: flex; gap: 7px; align-items: flex-start; color: var(--muted); font-size: 12px; margin-top: 12px; }
+    .done { text-align: center; padding: 30px 18px; }
+    .done .ok { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 12px; display: grid; place-items: center; color: #fff; background: var(--green); box-shadow: 0 0 0 8px var(--green-soft); }
+    .err { color: var(--red); text-align: center; padding: 30px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <img src="/static/img/logo.svg" alt="" width="40" height="40">
+      <div><b>PEPilot</b><span>Clinician decision</span></div>
+    </div>
+    <div id="root"><div class="card muted" style="text-align:center">Loading case…</div></div>
+  </div>
+  <script type="module" src="/static/js/approve.js"></script>
+</body>
+</html>

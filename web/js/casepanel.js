@@ -84,7 +84,9 @@ function decisionCard(d, ctx) {
       h("select", { class: "field", name: "regimen", required: true },
         h("option", { value: "" }, "Choose a regimen"), ...ctx.regimens.map((r) => h("option", { value: r.id }, r.name)))),
     h("label", { class: "check" }, h("input", { type: "checkbox", name: "dose1", required: true }), "Dose 1 was given today"),
-    h("div", {}, h("button", { class: "btn primary", type: "submit" }, icon("clipboard-check", { size: 16 }), "Approve and schedule")),
+    h("div", { style: "display:flex;gap:8px;flex-wrap:wrap" },
+      h("button", { class: "btn primary", type: "submit" }, icon("clipboard-check", { size: 16 }), "Approve and schedule"),
+      h("button", { class: "btn", type: "button", onclick: () => ctx.onPhoneApprove() }, icon("smartphone", { size: 16 }), "Approve on phone")),
     h("div", { class: "foot" }, icon("lock", { size: 13 }), "Medical decisions are made by the clinician, never by the AI."));
   form.addEventListener("submit", (e) => {
     e.preventDefault();

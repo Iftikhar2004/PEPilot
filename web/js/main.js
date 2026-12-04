@@ -176,6 +176,12 @@ const ctx = {
   onReply: (raceId, facilityId, answer) => act(() => api.facilityReply({ race_id: raceId, facility_id: facilityId, answer }), answer === "no" ? "Hospital answered no" : "Hospital answered yes"),
   onDecide: (body) => act(() => api.decide(state.caseId, body), "Decision saved. The agent is scheduling the course."),
   onDoseGiven: (doseId) => act(() => api.doseGiven(doseId), "Dose recorded"),
+  onPhoneApprove: async () => {
+    try {
+      const { url } = await api.approvalLink(state.caseId);
+      showQR("Approve on your phone", "The clinician scans this to review the case and decide. The link works only for this case.", url);
+    } catch (e) { toast(e.message, "warn"); }
+  },
   onResolve: (escId) => act(() => api.resolve(escId), "Marked as resolved"),
 };
 
@@ -294,16 +300,20 @@ function wire() {
   });
 
   $("#navSafety").addEventListener("click", () => $("#safetyDialog").showModal());
-  $("#navTry").addEventListener("click", () => {
-    const url = `${location.origin}/chat`;
-    const qr = qrcode(0, "M");
-    qr.addData(url);
-    qr.make();
-    $("#qr").innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
-    $("#tryLink").href = url;
-    $("#tryLink").textContent = url;
-    $("#tryDialog").showModal();
-  });
+  $("#navTry").addEventListener("click", () => showQR("Try PEPilot on your phone",
+    "Scan to open the web chat. No app or sign-up needed.", `${location.origin}/chat`));
+}
+
+function showQR(title, text, url) {
+  const qr = qrcode(0, "M");
+  qr.addData(url);
+  qr.make();
+  $("#qrTitle").textContent = title;
+  $("#qrText").textContent = text;
+  $("#qr").innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  $("#tryLink").href = url;
+  $("#tryLink").textContent = url.length > 60 ? url.slice(0, 57) + "…" : url;
+  $("#tryDialog").showModal();
 }
 
 async function renderSafety() {
