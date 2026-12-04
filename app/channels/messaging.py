@@ -1,0 +1,77 @@
+"""One place to send messages. Telegram when the chat is linked, otherwise the dashboard simulator.
+Every message is stored, so the run log shows exactly what each person received."""
+import asyncio
+import json
+import logging
+from typing import Optional
+
+from ..content.templates import render
+from ..core import events as bus
+from ..core.config import settings
+from ..core.database import get_session
+from ..models import Case, Facility, Message
+from . import telegram
+
+log = logging.getLogger("biteback.messaging")
+
+
+def message_dict(m: Message) -> dict:
+    return {
+        "id": m.id, "case_id": m.case_id, "facility_id": m.facility_id, "party": m.party, "direction": m.direction,
+        "channel": m.channel, "template_id": m.template_id, "text": m.text,
+        "buttons": json.loads(m.buttons) if m.buttons else None, "delivered": m.delivered, "created_at": m.created_at,
+    }
+
+
+def _store(m: Message) -> Message:
+    with get_session() as s:
+        s.add(m)
+        s.commit()
+        s.refresh(m)
+    bus.publish({"type": "message", "message": message_dict(m)})
+    return m
+
+
+async def _deliver(chat_id: str, text: str, buttons=None, request_location=False, remove_keyboard=False) -> bool:
+    for attempt in range(2):  # retry once with backoff (PRD §7)
+        try:
+            await telegram.send_message(chat_id, text, buttons=buttons, request_location=request_location,
+                                        remove_keyboard=remove_keyboard)
+            return True
+        except Exception as e:
+            log.warning("send failed (attempt %s): %s", attempt + 1, e)
+            await asyncio.sleep(1.5)
+    return False
+
+
+async def send(party: str, template_id, *, case: Optional[Case] = None, facility: Optional[Facility] = None,
+               buttons: Optional[list] = None, request_location: bool = False, **params) -> Message:
+    """template_id may be one id or a list of ids (combined into one message)."""
+    ids = template_id if isinstance(template_id, list) else [template_id]
+    text = "\n\n— — —\n\n".join(render(t, **params) for t in ids)
+    template_id = "+".join(ids)
+    channel, chat_id = "sim", None
+    if party == "family" and case is not None:
+        channel, chat_id = case.channel, case.chat_id
+    elif party == "facility" and facility is not None and facility.focal_chat_id and settings.telegram_enabled:
+        channel, chat_id = "telegram", facility.focal_chat_id
+    elif party == "coordinator" and settings.COORDINATOR_CHAT_ID and settings.telegram_enabled:
+        channel, chat_id = "telegram", settings.COORDINATOR_CHAT_ID
+
+    delivered = True
+    if channel == "telegram" and chat_id and settings.telegram_enabled:
+        delivered = await _deliver(chat_id, text, buttons=buttons, request_location=request_location,
+                                   remove_keyboard=(party == "family" and template_id == "booked"))
+    elif channel == "telegram":
+        channel = "sim"  # bot not configured: fall back to the dashboard simulator
+
+    return _store(Message(case_id=case.id if case else None, facility_id=facility.id if facility else None,
+                          party=party, direction="out", channel=channel, chat_id=chat_id, template_id=template_id,
+                          text=text, buttons=json.dumps(buttons, ensure_ascii=False) if buttons else None,
+                          delivered=delivered))
+
+
+def record_inbound(party: str, text: str, *, case_id: Optional[int] = None, facility_id: Optional[int] = None,
+                   channel: str = "sim", chat_id: Optional[str] = None) -> Message:
+    return _store(Message(case_id=case_id, facility_id=facility_id, party=party, direction="in", channel=channel,
+                          chat_id=chat_id, text=text))
