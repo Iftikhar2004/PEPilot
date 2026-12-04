@@ -10,7 +10,7 @@ function journey(d) {
     !!d.stock_confirmed_at,
     !!d.booked_at,
     !!d.decision,
-    d.doses.length > 0 && d.status !== "AWAITING_CLINICIAN",
+    d.status === "COMPLETED",
     d.status === "COMPLETED",
   ];
   const nowIdx = done.findIndex((x) => !x);
