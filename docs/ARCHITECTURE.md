@@ -13,7 +13,7 @@ flowchart LR
       H[Facility focal person<br/>WhatsApp: YES / NO buttons]
     end
     subgraph SRV["PEPilot server · FastAPI"]
-      R[channels/whatsapp_router · telegram_router<br/>→ channels/inbound] --> I[services/intake]
+      R[channels/whatsapp_router · api/chat<br/>→ channels/inbound] --> I[services/intake]
       R --> SR[services/stock_race]
       I --> O
       SR --> O
@@ -95,9 +95,9 @@ Which tool may run in which state is declared next to each tool in `app/agent/to
 | `app/agent/` | `orchestrator` (LLM loop), `tools` (state machine), `prompts`, `llm` (Groq → Gemini model chain), `trace` (Agent Brain log) |
 | `app/safety/` | deterministic danger-sign / medical-question detection (English, Roman Urdu, Urdu) + live self-test |
 | `app/services/` | business flows: intake, stock race, care (clinician, doses, escalations), scheduler, geo |
-| `app/channels/` | the single `messaging.send` path; `whatsapp` (Cloud API) and `telegram` clients; per-channel routers that feed channel-neutral `inbound` handlers; Whisper speech-to-text |
+| `app/channels/` | the single `messaging.send` path; `whatsapp` Cloud API client + webhook router; channel-neutral `inbound` handlers shared with the web chat; Whisper speech-to-text |
 | `app/content/` | bilingual templates, PEP regimens, synthetic facilities |
-| `app/api/` | REST routes, SSE stream, phone simulator, WhatsApp + Telegram webhooks, auth |
+| `app/api/` | REST routes, SSE stream, public web chat (`chat.py`), phone simulator, WhatsApp webhook, auth |
 | `web/` | dashboard (vanilla JS modules + Leaflet), served by the same app |
 | `tests/` | offline end-to-end case run + guardrail suite |
 | `scripts/` | `check_setup.py` verifies keys before the demo |
@@ -114,7 +114,7 @@ Which tool may run in which state is declared next to each tool in `app/agent/to
 | Stock race in parallel, first YES wins | there is no public vaccine-stock database; asking 3 facilities at once is fast |
 | Stock memory (24 h) | facilities that said NO recently are skipped; recent YES are asked first |
 | Simulated clock | reminders and missed doses happen over days; the Time Machine shows them in a 5-minute video |
-| WhatsApp first, Telegram as backup | families in Pakistan use WhatsApp; the official Cloud API is free for a 5-number test. Telegram has no number limit, so judges can try it. Both feed the same `inbound` handlers |
+| WhatsApp first, web chat as backup | families in Pakistan use WhatsApp; the official Cloud API is free for a 5-number test. The web chat (`/chat`) opens on any phone browser with no install and no number limit, so judges can try it; both feed the same `inbound` handlers. Telegram was dropped (not used in Pakistan); SMS is paid, so it's future work |
 | SSE over WebSockets | one-way live updates are all the dashboard needs |
 | No build step for the dashboard | loads instantly, deploys with the API, nothing to break on demo day |
 
@@ -122,7 +122,8 @@ Which tool may run in which state is declared next to each tool in `app/agent/to
 - Only what the workflow needs: age, bite site, bleeding, bite time, animal status, location. **No names.**
 - Facilities receive case code + age + bite site + ETA, never the family's phone or chat id.
 - Only the facility's own linked phone (same channel + same number/chat) can answer its stock check (checked on every button press).
-- WhatsApp webhooks are verified with Meta's `X-Hub-Signature-256` (HMAC of the body with the app secret); Telegram
-  webhooks with a secret token; duplicate WhatsApp deliveries are ignored; the dashboard can be password-protected.
+- WhatsApp webhooks are verified with Meta's `X-Hub-Signature-256` (HMAC of the body with the app secret); duplicate
+  deliveries are ignored; the dashboard can be password-protected.
+- Each web-chat browser gets a random 128-bit chat id; a chat can only read its own messages (no accounts, no phone numbers).
 - No keys in code: everything comes from environment variables.
 - Demo data is synthetic and labelled on every screen.

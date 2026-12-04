@@ -23,7 +23,7 @@
 
 ## 1. One-liner
 
-**PEPilot** (say "PEP-pilot") is a human-in-the-loop AI **co-pilot** for rabies post-exposure prophylaxis (PEP). It takes a dog-bite report over **WhatsApp** (text, Urdu voice note or location; Telegram as backup), finds a nearby facility that **confirms** it has anti-rabies vaccine in stock, books the visit, lets a clinician make every medical decision, then schedules and chases every dose until the course is complete.
+**PEPilot** (say "PEP-pilot") is a human-in-the-loop AI **co-pilot** for rabies post-exposure prophylaxis (PEP). It takes a dog-bite report over **WhatsApp** (text, Urdu voice note or location; a no-install **web chat** as backup), finds a nearby facility that **confirms** it has anti-rabies vaccine in stock, books the visit, lets a clinician make every medical decision, then schedules and chases every dose until the course is complete.
 
 **Tagline:** *Your co-pilot from bite to last dose.* · *The clinician decides. PEPilot does the rest.*  
 **Urdu tagline:** *Kaat se aakhri teekay tak, aap ka saathi* (کاٹ سے آخری ٹیکے تک، آپ کا ساتھی — "from the bite to the last vaccine, your companion")
@@ -56,7 +56,7 @@ Secondary users: **facility focal person** (replies YES/NO to stock checks with 
 ## 5. Features
 
 ### P0 — must work end to end in the demo
-1. **Bite intake on WhatsApp** (Telegram backup, or the dashboard phone simulator). Parent types or sends a voice note. Agent asks only what's missing: location (WhatsApp "Send location" button), time of bite, bite site, bleeding yes/no, patient age, animal (stray/pet, still alive?).
+1. **Bite intake on WhatsApp** (web chat backup, or the dashboard phone simulator). Parent types or sends a voice note. Agent asks only what's missing: location (WhatsApp "Send location" button), time of bite, bite site, bleeding yes/no, patient age, animal (stray/pet, still alive?).
 2. **Instant first aid (fixed template, not LLM):** "Wash the wound with soap and running water for 15 minutes now. Do not apply chilli, salt, oil or any home remedy. Go to a health facility today." Sent within the first reply, in Urdu + English.
 3. **Facility search:** nearest facilities from the seeded table, filtered by opening hours, ranked by distance and by remembered stock answers.
 4. **Stock race (signature feature):** agent messages the **top 3 facilities in parallel** with one-tap inline buttons `✅ ARV available` / `❌ Not available` / `RIG also available?`. First YES wins; the others get an automatic "no longer needed, thank you". If nobody answers in N minutes (configurable, 2 min in demo), widen the radius and try the next 3. If still nothing → fallback to the nearest major referral hospital + alert human coordinator.
@@ -124,9 +124,9 @@ app/
   agent/      orchestrator (LLM loop), tools (= state machine), prompts, llm (model chain), trace
   safety/     deterministic guards (danger signs, medical questions) + live self-test
   services/   intake, stock race, care (clinician/doses/escalations), scheduler (reminders, timeouts), geo
-  channels/   messaging (one send path), WhatsApp + Telegram clients, channel-neutral inbound handlers, speech-to-text
+  channels/   messaging (one send path), WhatsApp Cloud API client + router, channel-neutral inbound handlers, speech-to-text
   content/    fixed bilingual templates, regimens, synthetic facility seed
-  api/        REST routes, SSE stream, phone simulator, WhatsApp + Telegram webhooks
+  api/        REST routes, SSE stream, public web chat, phone simulator, WhatsApp webhook
 web/          dashboard (Command Center)
 tests/        offline end-to-end run + guardrail suite
 ```
@@ -179,12 +179,12 @@ Show a footnote in the UI: "Regimen chosen by clinician. PEPilot does not give m
 | Backend | **Python 3.11+, FastAPI, SQLModel, httpx** | async, typed, fast to build; one service |
 | Agent LLM | **Groq free tier** (`openai/gpt-oss-120b`, backup `llama-3.3-70b-versatile`) → **Google Gemini free tier** | free, fast tool calling; AI-only model chain, then a human |
 | Voice notes | **Groq Whisper** (`whisper-large-v3`, Urdu) | free; same key as the LLM |
-| Messaging | **WhatsApp Cloud API** (Meta, official) as the main channel; **Telegram Bot API** as backup | WhatsApp is what Pakistani families use; free test number for 5 phones; reply buttons, location request, voice notes. Telegram lets anyone (judges) try with no number limit |
+| Messaging | **WhatsApp Cloud API** (Meta, official) as the main channel; **PEPilot web chat** (`/chat`) as backup | WhatsApp is what Pakistani families use; free test number for 5 phones; reply buttons, location request, voice notes. The web chat opens from a link/QR on any phone browser: no app, no sign-up, no number limit, zero cost, so judges can try it |
 | Scheduling | in-process **clock ticker** + simulated clock | lets the Time Machine jump days ahead; no extra infra |
 | Live updates | **Server-Sent Events** | one-way stream to the dashboard, no WebSocket server needed |
 | Dashboard | **HTML + CSS + vanilla JS modules, Leaflet + OpenStreetMap** | no build step, loads fast on any laptop, deploys with the API |
 | Database | **SQLite** locally; **Neon/Supabase Postgres** free tier optional | same SQLModel code, `DATABASE_URL` switch |
-| Hosting | **Render free web service** + **UptimeRobot** free ping | public HTTPS URL for the WhatsApp/Telegram webhooks; ping stops the free instance sleeping |
+| Hosting | **Render free web service** + **UptimeRobot** free ping | public HTTPS URL for the WhatsApp webhook and the web chat; ping stops the free instance sleeping |
 | Maps / directions | Google Maps directions **link** (no API key), Leaflet + OSM tiles | free |
 
 ### Services
@@ -193,14 +193,17 @@ Show a footnote in the UI: "Regimen chosen by clinician. PEPilot does not give m
 | Groq | LLM tool calling + Whisper STT | Free tier | **Yes** (or Gemini) | `GROQ_API_KEY` |
 | Google AI Studio (Gemini) | Alternative LLM | Free tier | Optional | `GEMINI_API_KEY`, `LLM_PROVIDER=gemini` |
 | WhatsApp Cloud API (Meta) | Family + facility phones (main) | Free test number, up to 5 recipients; production templates billed per message | **Yes** | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` |
-| Telegram Bot API | Backup channel, open to anyone | Free | Recommended | `TELEGRAM_BOT_TOKEN` |
-| Render | Deployment (mandatory) + webhook URL | Free | **Yes** | `PUBLIC_BASE_URL`, `TELEGRAM_MODE=webhook` |
+| PEPilot web chat | Backup channel + judge testing (text, Urdu voice, GPS location, buttons) | Free (part of our app) | Built in | none |
+| Render | Deployment (mandatory) + webhook URL | Free | **Yes** | `PUBLIC_BASE_URL`, `DASHBOARD_PASSWORD` |
 | UptimeRobot | Keep the free instance awake | Free | Recommended | ping `/healthz` every 5 min |
 | Neon / Supabase | Persistent Postgres | Free tier | Optional | `DATABASE_URL` |
 | OpenStreetMap + Leaflet | Live stock map | Free | Yes | attribution on map |
 
-Locally, Telegram uses **long polling** (no public URL). WhatsApp always needs a public HTTPS webhook: use the Render URL,
-or a free Cloudflare quick tunnel on a laptop.
+The web chat works on a laptop immediately (`http://localhost:8000/chat`). WhatsApp always needs a public HTTPS
+webhook: use the Render URL, or a free Cloudflare quick tunnel on a laptop.
+
+**Why not Telegram or SMS?** Telegram was removed because families in Pakistan don't use it. SMS reaches basic phones but
+every message costs money through Pakistani gateways, so it stays future work (P2). The web chat is the free backup.
 
 **WhatsApp constraints (stated honestly):** free-form messages only within 24 h of the user's last message (fine in a
 live demo); production reminders need Meta-approved utility templates (small per-message fee); test mode reaches 5
@@ -236,7 +239,7 @@ Design: clean, high-contrast, Urdu text rendered right-to-left with a proper Urd
 
 ## 12. Build order (priority)
 
-1. **Skeleton:** FastAPI app, DB models, seed facilities, WhatsApp/Telegram webhooks, deploy a hello-world to Render/Railway (deployment is mandatory — do it first).
+1. **Skeleton:** FastAPI app, DB models, seed facilities, WhatsApp webhook, web chat, deploy a hello-world to Render/Railway (deployment is mandatory — do it first).
 2. **Intake + first aid:** extract_report, ask_missing, first-aid template, location sharing.
 3. **Stock race:** find_facilities, parallel messages with inline buttons, timeouts, winner selection, booking + directions.
 4. **Clinician approval + dose scheduling + reminders** (APScheduler).
@@ -265,7 +268,7 @@ Design: clean, high-contrast, Urdu text rendered right-to-left with a proper Urd
 | Criterion | Weight | Where it shows |
 |---|---|---|
 | Agentic capability | 25% | Stock race, booking, scheduling, missed-dose loop — real actions, visible plan |
-| Functionality | 20% | Works live end to end on WhatsApp (and Telegram) + deployed dashboard |
+| Functionality | 20% | Works live end to end on WhatsApp (and the web chat) + deployed dashboard |
 | Innovation | 15% | Not in the brief's examples; stock race + stock memory solve "no public stock database" |
 | Impact | 15% | Preventable child deaths; data on bites and doses Pakistan lacks |
 | Responsible autonomy | 15% | Clinician decides all medicine; fixed templates; guardrail tests; safe failures |
@@ -287,10 +290,12 @@ Design: clean, high-contrast, Urdu text rendered right-to-left with a proper Urd
 
 **v2 (build night)**
 - Renamed Raahbar → **PEPilot** (see §0 for why).
-- 100% free stack: Groq / Gemini free tiers instead of the paid Anthropic API; Render free + UptimeRobot; Telegram long polling locally (no ngrok).
+- 100% free stack: Groq / Gemini free tiers instead of the paid Anthropic API; Render free + UptimeRobot.
 - AI-only resilience: backup model → second provider (Gemini) → human coordinator. No scripted planner.
 - Safety guards for danger signs and medical questions now run in code **before** any LLM call.
 - Layered code architecture (`core / models / agent / safety / services / channels / content / api`).
-- **WhatsApp Cloud API as the main channel** (Pakistani families use WhatsApp); Telegram kept as an open backup.
+- **WhatsApp Cloud API as the main channel** (Pakistani families use WhatsApp).
+- **Telegram removed**; replaced by a free, no-install **web chat** (`/chat`, QR code on the dashboard) as the backup
+  channel and for judges to test on their own phones with no 5-number limit.
 - Dashboard phone simulator so the full loop can be demonstrated even without phones.
 - Offline gazetteer for typed village names (no paid geocoding API).

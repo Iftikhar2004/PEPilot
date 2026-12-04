@@ -2,7 +2,7 @@
 
 - lists the models each AI key can use
 - makes one real tool call with every model in the chain (primary -> backup -> other provider)
-- checks the WhatsApp Cloud API token + phone number id, and the Telegram bot token
+- checks the WhatsApp Cloud API token + phone number id
 Never prints your keys."""
 import asyncio
 import json
@@ -79,27 +79,12 @@ async def check_whatsapp() -> None:
     print("    Verify token for Meta: the WHATSAPP_VERIFY_TOKEN value in your .env")
 
 
-async def check_telegram() -> None:
-    from app.channels import telegram
-    print(f"\nTelegram (backup channel, mode: {settings.TELEGRAM_MODE})")
-    if not settings.TELEGRAM_BOT_TOKEN:
-        print(f" {WARN} no TELEGRAM_BOT_TOKEN: Telegram backup channel is off")
-        return
-    try:
-        me = await telegram.call("getMe")
-        print(f" {OK} bot works: @{me['username']}  (open https://t.me/{me['username']} and press Start)")
-    except Exception as e:
-        print(f" {BAD} token rejected: {str(e)[:150]}")
-    if settings.TELEGRAM_MODE == "webhook" and not settings.PUBLIC_BASE_URL:
-        print(f" {BAD} webhook mode needs PUBLIC_BASE_URL")
-
-
 async def main() -> None:
     await check_llm()
     print("\nUrdu voice notes (Groq Whisper):", f"{OK} enabled ({settings.STT_MODEL})" if settings.GROQ_API_KEY
           else f"{WARN} disabled (needs GROQ_API_KEY)")
     await check_whatsapp()
-    await check_telegram()
+    print("\nWeb chat (backup + judges): always on at /chat — no key needed")
     print()
 
 

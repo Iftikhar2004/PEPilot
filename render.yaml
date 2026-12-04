@@ -33,15 +33,7 @@ services:
         value: v25.0
       - key: COORDINATOR_WHATSAPP
         sync: false
-      - key: TELEGRAM_BOT_TOKEN
-        sync: false
-      - key: TELEGRAM_MODE
-        value: webhook
-      - key: TELEGRAM_WEBHOOK_SECRET
-        generateValue: true
       - key: PUBLIC_BASE_URL
-        sync: false
-      - key: COORDINATOR_CHAT_ID
         sync: false
       - key: DASHBOARD_PASSWORD
         sync: false
