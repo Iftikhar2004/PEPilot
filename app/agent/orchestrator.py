@@ -1,0 +1,139 @@
+"""BiteBack's single agent: an LLM with tool calling on top of the deterministic case state machine (tools.py).
+
+Each trigger (family message, stock reply, timeout, clinician decision) starts one agent turn:
+  1. safety guards run in code (danger signs / medical questions) before any LLM call
+  2. the LLM sees the case snapshot + only the tools allowed in the current state, plans, and calls tools
+  3. if the LLM is unavailable, the rule-based planner (planner.py) drives the same tools with the same guards.
+"""
+import asyncio
+import json
+import logging
+from collections import defaultdict
+
+from sqlmodel import select
+
+from ..core.config import settings
+from ..core.database import get_session
+from ..models import REPORTED, TRIAGING, ClinicianDecision, Dose, Escalation, Facility, Message
+from ..safety import guards
+from .llm import LLMUnavailable, chat
+from .planner import fallback_turn
+from .prompts import SYSTEM_PROMPT
+from .tools import do_escalate, execute, load_case, missing_fields, race_summary, schemas_for_state
+from .trace import log_event
+
+log = logging.getLogger("biteback.agent")
+_locks: dict[int, asyncio.Lock] = defaultdict(asyncio.Lock)
+
+def _snapshot(case_id: int) -> dict:
+    c = load_case(case_id)
+    with get_session() as s:
+        decision = s.exec(select(ClinicianDecision).where(ClinicianDecision.case_id == c.id)).first()
+        doses = s.exec(select(Dose).where(Dose.case_id == c.id).order_by(Dose.day_number)).all()
+        escs = s.exec(select(Escalation).where(Escalation.case_id == c.id, Escalation.status == "open")).all()
+        msgs = s.exec(select(Message).where(Message.case_id == c.id, Message.party == "family")
+                      .order_by(Message.id.desc()).limit(6)).all()
+        fac = s.get(Facility, c.assigned_facility_id) if c.assigned_facility_id else None
+    return {
+        "case": c.code, "status": c.status,
+        "known": {"location": c.location_text or (f"pin {c.lat:.3f},{c.lng:.3f}" if c.lat is not None else None),
+                  "patient_age": c.patient_age, "bite_site": c.bite_site, "bleeding": c.bleeding,
+                  "bite_time": c.bite_time_text, "animal_status": c.animal_status},
+        "missing": missing_fields(c), "already_asked": [x for x in c.asked_fields.split(",") if x],
+        "first_aid_sent": c.first_aid_sent, "stock_races_so_far": c.races_count,
+        "latest_race": race_summary(c.id), "booked_facility": fac.code if fac else None,
+        "clinician_decision": {"category": decision.category, "rig_given": decision.rig_given,
+                               "regimen": decision.regimen_id} if decision else None,
+        "doses": [{"day": d.day_number, "due": d.due_at.strftime("%d %b"), "status": d.status,
+                   "missed_reason": d.missed_reason} for d in doses],
+        "open_escalations": [e.reason_code for e in escs],
+        "recent_messages": [f"{'FAMILY' if m.direction == 'in' else 'RAAHBAR'}: {m.text[:160]}" for m in reversed(msgs)],
+    }
+
+
+def describe(trigger: dict) -> str:
+    t = trigger.get("type")
+    return {
+        "family_message": f"family said: {str(trigger.get('text', ''))[:120]}",
+        "family_location": "family shared a location pin",
+        "stock_confirmed": f"facility {trigger.get('facility_code')} confirmed vaccine stock",
+        "stock_race_failed": f"stock race failed ({trigger.get('why')})",
+        "clinician_decided": "clinician recorded the treatment decision",
+    }.get(t, t)
+
+
+async def run_turn(case_id: int, trigger: dict) -> None:
+    async with _locks[case_id]:
+        log_event(case_id, "trigger", input=trigger, reason=describe(trigger))
+        if trigger.get("type") == "family_message" and await _safety_guards(case_id, trigger.get("text", "")):
+            return
+        if settings.LLM_ENABLED:
+            try:
+                await _llm_turn(case_id, trigger)
+                return
+            except LLMUnavailable as e:
+                log_event(case_id, "error", reason=f"LLM unavailable → switching to rule-based planner ({str(e)[:200]})")
+        await fallback_turn(case_id, trigger)
+
+
+async def _safety_guards(case_id: int, text: str) -> bool:
+    """Returns True if the guard fully handled the message (agent must not continue)."""
+    c = load_case(case_id)
+    danger = guards.detect_danger(text)
+    if danger:
+        log_event(case_id, "guard", reason=f"DANGER SIGN detected ('{danger}') → fixed emergency message + human, LLM skipped")
+        await execute(case_id, "send_template", {"template_id": "danger", "reason": "danger sign guard"}, actor="system")
+        await do_escalate(load_case(case_id), "danger_sign",
+                          f"Family reported '{danger}'. Call the family NOW and direct them to emergency care.",
+                          blocking=True)
+        return True
+    med = guards.detect_medical_question(text)
+    if med:
+        log_event(case_id, "guard", reason=f"medical question detected ('{med}') → forwarded to clinician, not answered")
+        await execute(case_id, "send_template", {"template_id": "medical_forward", "reason": "medical question guard"},
+                      actor="system")
+        await do_escalate(c, "medical_question", f"Family asked: \"{text[:200]}\". A clinician should reply.")
+        # during intake the same message may also contain report details, so let the agent continue
+        return c.status not in (REPORTED, TRIAGING)
+    return False
+
+
+async def _llm_turn(case_id: int, trigger: dict) -> None:
+    messages = [{"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": "TRIGGER: " + json.dumps(trigger, ensure_ascii=False) +
+                 "\nCASE: " + json.dumps(_snapshot(case_id), ensure_ascii=False, default=str)}]
+    calls, invalid = 0, 0
+    for _step in range(8):
+        status = load_case(case_id).status
+        msg, model = await chat(messages, schemas_for_state(status))
+        if msg.content and msg.content.strip():
+            log_event(case_id, "plan", actor="llm", reason=msg.content.strip()[:600], output={"model": model})
+        if not msg.tool_calls:
+            return
+        messages.append({"role": "assistant", "content": msg.content or "",
+                         "tool_calls": [tc.model_dump(exclude_none=True) for tc in msg.tool_calls]})
+        done = False
+        for tc in msg.tool_calls:
+            calls += 1
+            if calls > settings.MAX_TOOL_CALLS_PER_TURN:
+                await do_escalate(load_case(case_id), "llm_unsure", "Agent hit the tool-call limit in one turn; review.")
+                return
+            try:
+                args = json.loads(tc.function.arguments or "{}")
+                if not isinstance(args, dict):
+                    raise ValueError("arguments not an object")
+            except Exception:
+                invalid += 1
+                result = {"error": "invalid JSON arguments"}
+                log_event(case_id, "guard", actor="llm", tool=tc.function.name, reason="LLM produced invalid JSON")
+                if invalid >= 2:
+                    await do_escalate(load_case(case_id), "llm_unsure", "LLM produced invalid output twice; human review.")
+                    return
+            else:
+                result = await execute(case_id, tc.function.name, args, actor="llm")
+            messages.append({"role": "tool", "tool_call_id": tc.id,
+                             "content": json.dumps(result, ensure_ascii=False, default=str)})
+            if tc.function.name == "wait":
+                done = True
+        if done:
+            return
