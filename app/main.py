@@ -36,8 +36,9 @@ async def lifespan(app: FastAPI):
                 log.error("could not set Telegram webhook: %s", e)
         else:
             tasks.append(asyncio.create_task(telegram.poll_forever(handle_telegram_update)))
-    log.info("PEPilot ready | LLM: %s (%s) | Telegram: %s", settings.LLM_PROVIDER if settings.LLM_ENABLED else "OFF "
-             "(rule-based planner)", settings.LLM_MODEL, settings.TELEGRAM_MODE if settings.telegram_enabled else "OFF")
+    chain = " → ".join(f"{a['provider']}/{a['model']}" for a in settings.llm_chain) or "NONE (add GROQ_API_KEY to .env)"
+    log.info("PEPilot ready | AI models: %s | Telegram: %s", chain,
+             settings.TELEGRAM_MODE if settings.telegram_enabled else "OFF")
     yield
     for t in tasks:
         t.cancel()

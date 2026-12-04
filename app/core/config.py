@@ -14,6 +14,12 @@ def _bool(name: str, default: bool) -> bool:
     return default if v is None or v == "" else v.strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _str(name: str, default: str = "") -> str:
+    """Blank values in .env (e.g. 'DATABASE_URL=') fall back to the default."""
+    v = os.getenv(name)
+    return v.strip() if v and v.strip() else default
+
+
 def _int(name: str, default: int) -> int:
     v = os.getenv(name)
     return default if not v else int(v)
@@ -28,30 +34,41 @@ PROVIDERS = {
 
 class Settings:
     def __init__(self) -> None:
-        self.LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq").strip().lower()
-        preset = PROVIDERS.get(self.LLM_PROVIDER, PROVIDERS["groq"])
-        self.LLM_BASE_URL = os.getenv("LLM_BASE_URL") or preset["base_url"]
-        self.LLM_API_KEY = os.getenv(preset["key_env"], "").strip()
-        self.LLM_MODEL = os.getenv("LLM_MODEL", "openai/gpt-oss-120b").strip()
-        self.LLM_FALLBACK_MODEL = os.getenv("LLM_FALLBACK_MODEL", "llama-3.3-70b-versatile").strip()
-        self.LLM_ENABLED = _bool("LLM_ENABLED", True) and bool(self.LLM_API_KEY)
+        # Which provider the agent tries first; the other one (if it has a key) is the backup.
+        self.LLM_PROVIDER = _str("LLM_PROVIDER", "groq").lower()
+        self.GROQ_API_KEY = _str("GROQ_API_KEY")
+        self.GROQ_MODEL = _str("GROQ_MODEL", "openai/gpt-oss-120b")
+        self.GROQ_BACKUP_MODEL = _str("GROQ_BACKUP_MODEL", "llama-3.3-70b-versatile")
+        self.GEMINI_API_KEY = _str("GEMINI_API_KEY")
+        self.GEMINI_MODEL = _str("GEMINI_MODEL", "gemini-2.5-flash")
+        self.LLM_ENABLED = _bool("LLM_ENABLED", True) and bool(self.llm_chain)
 
         # Speech-to-text for Urdu voice notes (Groq's hosted Whisper, free tier)
-        self.GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
-        self.STT_MODEL = os.getenv("STT_MODEL", "whisper-large-v3").strip()
+        self.STT_MODEL = _str("STT_MODEL", "whisper-large-v3")
 
-        self.TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+        self.TELEGRAM_BOT_TOKEN = _str("TELEGRAM_BOT_TOKEN", "")
         # polling = no public URL needed (local dev); webhook = deployed; off = dashboard simulator only
-        self.TELEGRAM_MODE = os.getenv("TELEGRAM_MODE", "polling").strip().lower()
-        self.TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip()
-        self.PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
-        self.COORDINATOR_CHAT_ID = os.getenv("COORDINATOR_CHAT_ID", "").strip()
+        self.TELEGRAM_MODE = _str("TELEGRAM_MODE", "polling").lower()
+        self.TELEGRAM_WEBHOOK_SECRET = _str("TELEGRAM_WEBHOOK_SECRET", "")
+        self.PUBLIC_BASE_URL = _str("PUBLIC_BASE_URL", "").rstrip("/")
+        self.COORDINATOR_CHAT_ID = _str("COORDINATOR_CHAT_ID", "")
 
-        self.DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{ROOT / 'pepilot.db'}")
+        self.DATABASE_URL = _str("DATABASE_URL", f"sqlite:///{ROOT / 'pepilot.db'}")
         self.STOCK_REPLY_TIMEOUT_SEC = _int("STOCK_REPLY_TIMEOUT_SEC", 120)
         self.MAX_TOOL_CALLS_PER_TURN = _int("MAX_TOOL_CALLS_PER_TURN", 12)
         self.DEMO_MODE = _bool("DEMO_MODE", True)
-        self.DASHBOARD_PASSWORD = os.getenv("DASHBOARD_PASSWORD", "").strip()
+        self.DASHBOARD_PASSWORD = _str("DASHBOARD_PASSWORD", "")
+
+    @property
+    def llm_chain(self) -> list[dict]:
+        """Ordered (provider, model) attempts: primary model, backup model, then the other provider."""
+        groq = [{"provider": "groq", "key": self.GROQ_API_KEY, "model": m}
+                for m in dict.fromkeys([self.GROQ_MODEL, self.GROQ_BACKUP_MODEL]) if m] if self.GROQ_API_KEY else []
+        gemini = [{"provider": "gemini", "key": self.GEMINI_API_KEY, "model": self.GEMINI_MODEL}] if self.GEMINI_API_KEY else []
+        chain = gemini + groq if self.LLM_PROVIDER == "gemini" else groq + gemini
+        for c in chain:
+            c["base_url"] = PROVIDERS[c["provider"]]["base_url"]
+        return chain
 
     @property
     def telegram_enabled(self) -> bool:

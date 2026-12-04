@@ -1,6 +1,7 @@
 """LLM access through the OpenAI-compatible API that both Groq and Gemini offer (free tiers).
-If the main model fails (rate limit, outage, retired model) we try the fallback model; if that fails too,
-the caller switches to the rule-based planner. The demo never dies because of the LLM."""
+
+Resilience is AI-only: primary model -> backup model -> the other provider. If every model fails
+(rate limit, outage, retired model), the orchestrator hands the step to a human coordinator."""
 import logging
 
 from openai import AsyncOpenAI
@@ -14,35 +15,35 @@ class LLMUnavailable(Exception):
     pass
 
 
-_client = None
+_clients: dict[str, AsyncOpenAI] = {}
+last_good: str | None = None  # "provider/model" that answered most recently (shown on the dashboard)
 
 
-def client() -> AsyncOpenAI:
-    global _client
-    if _client is None:
-        _client = AsyncOpenAI(api_key=settings.LLM_API_KEY, base_url=settings.LLM_BASE_URL, timeout=30, max_retries=1)
-    return _client
-
-
-_last_good_model = None
+def _client(attempt: dict) -> AsyncOpenAI:
+    if attempt["provider"] not in _clients:
+        _clients[attempt["provider"]] = AsyncOpenAI(api_key=attempt["key"], base_url=attempt["base_url"],
+                                                    timeout=30, max_retries=1)
+    return _clients[attempt["provider"]]
 
 
 async def chat(messages: list, tools: list):
-    """Returns (message, model_used). Raises LLMUnavailable."""
-    global _last_good_model
-    if not settings.LLM_ENABLED:
-        raise LLMUnavailable("no LLM key configured")
-    models = [m for m in dict.fromkeys([_last_good_model, settings.LLM_MODEL, settings.LLM_FALLBACK_MODEL]) if m]
+    """Returns (message, "provider/model"). Raises LLMUnavailable if every configured model fails."""
+    global last_good
+    chain = settings.llm_chain if settings.LLM_ENABLED else []
+    if not chain:
+        raise LLMUnavailable("no LLM API key configured (GROQ_API_KEY or GEMINI_API_KEY)")
+    # try the model that worked last time first, to avoid re-hitting a rate-limited one
+    chain = sorted(chain, key=lambda a: f"{a['provider']}/{a['model']}" != last_good)
     errors = []
-    for model in models:
+    for attempt in chain:
+        name = f"{attempt['provider']}/{attempt['model']}"
         try:
-            resp = await client().chat.completions.create(
-                model=model, messages=messages, tools=tools or None, tool_choice="auto" if tools else None,
-                temperature=0.1, max_tokens=1200,
-            )
-            _last_good_model = model
-            return resp.choices[0].message, model
+            resp = await _client(attempt).chat.completions.create(
+                model=attempt["model"], messages=messages, tools=tools or None,
+                tool_choice="auto" if tools else None, temperature=0.1, max_tokens=1200)
+            last_good = name
+            return resp.choices[0].message, name
         except Exception as e:  # rate limit, bad model name, network...
-            log.warning("LLM %s failed: %s", model, e)
-            errors.append(f"{model}: {type(e).__name__}: {str(e)[:160]}")
+            log.warning("LLM %s failed: %s", name, e)
+            errors.append(f"{name}: {type(e).__name__}: {str(e)[:160]}")
     raise LLMUnavailable(" | ".join(errors))

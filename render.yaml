@@ -15,10 +15,12 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
-      - key: LLM_MODEL
+      - key: GROQ_MODEL
         value: openai/gpt-oss-120b
-      - key: LLM_FALLBACK_MODEL
+      - key: GROQ_BACKUP_MODEL
         value: llama-3.3-70b-versatile
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
       - key: TELEGRAM_BOT_TOKEN
         sync: false
       - key: TELEGRAM_MODE

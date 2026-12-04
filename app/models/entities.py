@@ -35,7 +35,7 @@ class Case(SQLModel, table=True):
 
     @property
     def code(self) -> str:
-        return f"RB-{self.id:04d}"
+        return f"PEP-{self.id:04d}"
 
 
 class Facility(SQLModel, table=True):

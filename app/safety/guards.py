@@ -1,9 +1,8 @@
-"""Deterministic safety guards and rule-based understanding (works with no LLM at all).
-Danger signs and medical questions are caught HERE, in code, before any LLM sees the message."""
+"""Hard safety guards. Danger signs and medical questions are caught HERE, in code, before any LLM sees the
+message, so a model mistake or outage can never leave a family in danger without a human being alerted.
+Understanding the report itself (Urdu / Roman Urdu / English) is the AI agent's job, not this file's."""
 import re
 from typing import Optional
-
-from ..services import geo
 
 DANGER_TERMS = [
     # possible rabies symptoms or emergencies -> always go to emergency + human
@@ -54,62 +53,3 @@ def detect_medical_question(text: str) -> Optional[str]:
                     for q in QUESTION_MARKERS):
         return term
     return None
-
-
-# ---------------------------------------------------------------- rule-based extraction (LLM-free fallback)
-SITES = {
-    "hand": ["hand", "finger", "haath", "hath", "ungli", "ہاتھ", "انگلی"],
-    "arm": ["arm", "bazu", "baazu", "بازو"],
-    "leg": ["leg", "knee", "thigh", "taang", "tang", "ghutna", "ران", "ٹانگ", "گھٹنا", "پنڈلی"],
-    "foot": ["foot", "feet", "paon", "pair", "پاؤں", "پیر"],
-    "face": ["face", "cheek", "lip", "nose", "chehra", "chehre", "munh", "naak", "چہرہ", "چہرے", "منہ", "ناک", "ہونٹ"],
-    "head": ["head", "sar ", "سر"],
-    "neck": ["neck", "gardan", "گردن"],
-}
-
-
-def rule_extract(text: str) -> dict:
-    t = _norm(text)
-    out: dict = {}
-    m = re.search(r"(\d{1,3})\s*(?:-|\s)?\s*(?:sal|saal|years?|yrs?|yr|y/o|year old|برس|سال)", t)
-    if m:
-        out["patient_age"] = int(m.group(1))
-    for site, words in SITES.items():
-        if any(_has(t, w) for w in words):
-            out["bite_site"] = site
-            break
-    if any(_has(t, w) for w in ["no blood", "not bleeding", "khoon nahi", "khoon nhi", "خون نہیں"]):
-        out["bleeding"] = False
-    elif any(_has(t, w) for w in ["blood", "bleed", "khoon", "khun", "خون"]):
-        out["bleeding"] = True
-    stray = any(_has(t, w) for w in ["stray", "awara", "aawara", "آوارہ", "gali ka", "گلی کا"])
-    pet = any(_has(t, w) for w in ["pet ", "paltu", "palto", "پالتو", "apna kutta"])
-    if stray or pet:
-        out["animal_status"] = ("stray" if stray else "pet") + "_unknown"
-    tm = re.search(r"(\d{1,2})\s*(?:min|minute|minat|منٹ|ghante|ghanta|hour|hours|گھنٹے|گھنٹہ)", t)
-    if tm:
-        out["bite_time"] = tm.group(0).strip()
-    elif any(_has(t, w) for w in ["abhi", "just now", "right now", "ابھی", "thori der"]):
-        out["bite_time"] = "just now"
-    hit = geo.lookup_place(text)
-    if hit:
-        out["location_text"] = hit[2]
-    return out
-
-
-def rule_classify_reply(text: str) -> str:
-    t = _norm(text)
-    if detect_medical_question(text):
-        return "medical_question"
-    rules = [
-        ("money", ["money", "paise", "paisay", "pesa", "kiraya", "kiraya nahi", "afford", "پیسے", "کرایہ", "pese"]),
-        ("transport", ["rickshaw", "transport", "bus ", "van ", "door ", "far ", "sawari", "سواری", "رکشہ", "دور", "gari"]),
-        ("forgot", ["forgot", "bhool", "bhul", "yaad nahi", "بھول", "یاد نہیں"]),
-        ("fear", ["scared", "afraid", "dar lagta", "darr", "ڈر لگ", "ڈرتا", "ڈرتی"]),
-        ("child_unwell", ["sick", "ill ", "bemar", "beemar", "بیمار", "tabiyat", "طبیعت"]),
-        ("dose_taken", ["already", "lag gaya", "lag gya", "laga liya", "لگ گیا", "لگوا لیا", "got the dose"]),
-    ]
-    for cat, words in rules:
-        if any(_has(t, w) for w in words):
-            return cat
-    return "other"

@@ -26,8 +26,8 @@ router = APIRouter(prefix="/api", dependencies=[Depends(require_staff)])
 def status():
     return {
         "demo_mode": settings.DEMO_MODE, "now": clock.now(), "clock_offset_hours": clock.offset_hours(),
-        "llm": {"enabled": settings.LLM_ENABLED, "provider": settings.LLM_PROVIDER, "model": settings.LLM_MODEL,
-                "fallback_model": settings.LLM_FALLBACK_MODEL, "last_model_used": llm._last_good_model},
+        "llm": {"enabled": settings.LLM_ENABLED, "last_model_used": llm.last_good,
+                "chain": [f"{a['provider']}/{a['model']}" for a in settings.llm_chain]},
         "telegram": {"enabled": settings.telegram_enabled, "mode": settings.TELEGRAM_MODE},
         "voice_notes": bool(settings.GROQ_API_KEY), "stock_timeout_sec": settings.STOCK_REPLY_TIMEOUT_SEC,
         "demo_bite_location": DEMO_BITE_LOCATION, "regimens": list(REGIMENS.values()),

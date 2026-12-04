@@ -1,9 +1,11 @@
 """PEPilot's single agent: an LLM with tool calling on top of the deterministic case state machine (tools.py).
 
 Each trigger (family message, stock reply, timeout, clinician decision) starts one agent turn:
-  1. safety guards run in code (danger signs / medical questions) before any LLM call
+  1. safety guards run in code before any LLM call: WHO first aid goes out instantly; danger signs and
+     medical questions go to humans and are never left to the model
   2. the LLM sees the case snapshot + only the tools allowed in the current state, plans, and calls tools
-  3. if the LLM is unavailable, the rule-based planner (planner.py) drives the same tools with the same guards.
+  3. if every AI model is unavailable (llm.py tries backup model and backup provider), the step is handed
+     to a human coordinator: the agent never guesses.
 """
 import asyncio
 import json
@@ -14,16 +16,16 @@ from sqlmodel import select
 
 from ..core.config import settings
 from ..core.database import get_session
-from ..models import REPORTED, TRIAGING, ClinicianDecision, Dose, Escalation, Facility, Message
+from ..models import REPORTED, SEARCHING, TRIAGING, ClinicianDecision, Dose, Escalation, Facility, Message
 from ..safety import guards
 from .llm import LLMUnavailable, chat
-from .planner import fallback_turn
 from .prompts import SYSTEM_PROMPT
 from .tools import do_escalate, execute, load_case, missing_fields, race_summary, schemas_for_state
 from .trace import log_event
 
 log = logging.getLogger("pepilot.agent")
 _locks: dict[int, asyncio.Lock] = defaultdict(asyncio.Lock)
+
 
 def _snapshot(case_id: int) -> dict:
     c = load_case(case_id)
@@ -47,7 +49,7 @@ def _snapshot(case_id: int) -> dict:
         "doses": [{"day": d.day_number, "due": d.due_at.strftime("%d %b"), "status": d.status,
                    "missed_reason": d.missed_reason} for d in doses],
         "open_escalations": [e.reason_code for e in escs],
-        "recent_messages": [f"{'FAMILY' if m.direction == 'in' else 'RAAHBAR'}: {m.text[:160]}" for m in reversed(msgs)],
+        "recent_messages": [f"{'FAMILY' if m.direction == 'in' else 'PEPILOT'}: {m.text[:160]}" for m in reversed(msgs)],
     }
 
 
@@ -65,19 +67,23 @@ def describe(trigger: dict) -> str:
 async def run_turn(case_id: int, trigger: dict) -> None:
     async with _locks[case_id]:
         log_event(case_id, "trigger", input=trigger, reason=describe(trigger))
-        if trigger.get("type") == "family_message" and await _safety_guards(case_id, trigger.get("text", "")):
+        if await _safety_guards(case_id, trigger):
             return
-        if settings.LLM_ENABLED:
-            try:
-                await _llm_turn(case_id, trigger)
-                return
-            except LLMUnavailable as e:
-                log_event(case_id, "error", reason=f"LLM unavailable → switching to rule-based planner ({str(e)[:200]})")
-        await fallback_turn(case_id, trigger)
+        try:
+            await _llm_turn(case_id, trigger)
+        except LLMUnavailable as e:
+            log_event(case_id, "error", reason=f"every AI model is unavailable → handing this step to a human ({str(e)[:200]})")
+            c = load_case(case_id)
+            await do_escalate(c, "llm_unavailable", f"AI agent could not run ({describe(trigger)}). Handle this step "
+                              "manually from the dashboard / call the family.",
+                              notify_family=c.status in (REPORTED, TRIAGING, SEARCHING))
 
 
-async def _safety_guards(case_id: int, text: str) -> bool:
-    """Returns True if the guard fully handled the message (agent must not continue)."""
+async def _safety_guards(case_id: int, trigger: dict) -> bool:
+    """Hard safety rules enforced in code (not left to the model). Returns True if the step is fully handled."""
+    if trigger.get("type") not in ("family_message", "family_location"):
+        return False
+    text = trigger.get("text", "")
     c = load_case(case_id)
     danger = guards.detect_danger(text)
     if danger:
@@ -95,6 +101,10 @@ async def _safety_guards(case_id: int, text: str) -> bool:
         await do_escalate(c, "medical_question", f"Family asked: \"{text[:200]}\". A clinician should reply.")
         # during intake the same message may also contain report details, so let the agent continue
         return c.status not in (REPORTED, TRIAGING)
+    if not c.first_aid_sent and c.status in (REPORTED, TRIAGING):
+        log_event(case_id, "guard", reason="safety protocol: WHO wound-washing first aid goes out instantly, before any AI step")
+        await execute(case_id, "send_template", {"template_id": "first_aid", "reason": "first aid cannot wait for the AI"},
+                      actor="system")
     return False
 
 

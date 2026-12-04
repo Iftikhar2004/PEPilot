@@ -1,5 +1,5 @@
 """The agent's tools. Each tool declares the case states it may run in: that table IS the state machine.
-The LLM (or the rule-based fallback) can only act through these, and every guard is enforced here in code,
+The AI agent can only act through these, and every guard is enforced here in code,
 not in the prompt. There is deliberately NO tool that sends free text to a family."""
 import json
 import time
