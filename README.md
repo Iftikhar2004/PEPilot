@@ -387,6 +387,7 @@ advisor:** bite grading, immunoglobulin and the regimen are always a clinician's
 ## 14. Credits
 
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors; maps by [Leaflet](https://leafletjs.com) (BSD-2).
+- Icons: [Lucide](https://lucide.dev) (ISC), bundled in `web/js/icons.js`.
 - QR codes: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT), vendored in `web/vendor/`.
 - Fonts: Inter, JetBrains Mono, Noto Nastaliq Urdu (Google Fonts, SIL OFL).
 - AI: Groq (open models), Google Gemini, OpenAI Whisper (via Groq), all on free tiers.
