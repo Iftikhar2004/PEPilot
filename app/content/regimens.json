@@ -1,0 +1,6 @@
+[
+  {"id": "who_id_1wk", "name": "WHO 1-week intradermal (days 0, 3, 7)", "days": [0, 3, 7]},
+  {"id": "who_im_4", "name": "WHO/CDC intramuscular 4-dose (days 0, 3, 7, 14)", "days": [0, 3, 7, 14]},
+  {"id": "essen_im_5", "name": "Essen intramuscular 5-dose (days 0, 3, 7, 14, 28)", "days": [0, 3, 7, 14, 28]},
+  {"id": "indus_id", "name": "Intradermal, days 0, 3, 7, 28 (Indus Hospital, Salahuddin 2016)", "days": [0, 3, 7, 28]}
+]
