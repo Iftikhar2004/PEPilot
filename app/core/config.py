@@ -55,6 +55,9 @@ class Settings:
         self.WHATSAPP_APP_SECRET = _str("WHATSAPP_APP_SECRET")  # verifies Meta's X-Hub-Signature-256 on every webhook
         self.WHATSAPP_API_VERSION = _str("WHATSAPP_API_VERSION", "v25.0")
         self.COORDINATOR_WHATSAPP = _str("COORDINATOR_WHATSAPP")  # e.g. 923001234567 (must be allow-listed in test mode)
+        # Free test mode: only these numbers are answered (comma-separated, digits only). Empty = answer everyone.
+        self.WHATSAPP_ALLOWED_NUMBERS = {n.strip().lstrip("+").replace(" ", "")
+                                         for n in _str("WHATSAPP_ALLOWED_NUMBERS").split(",") if n.strip()}
 
         self.PUBLIC_BASE_URL = _str("PUBLIC_BASE_URL", "").rstrip("/")
 

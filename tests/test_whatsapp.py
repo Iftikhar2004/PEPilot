@@ -123,3 +123,16 @@ def test_stock_check_over_whatsapp(monkeypatch):
         clock.reset()
 
     asyncio.run(scenario())
+
+
+def test_allow_list_ignores_other_numbers(monkeypatch):
+    sent = configure(monkeypatch)
+    monkeypatch.setattr(settings, "WHATSAPP_ALLOWED_NUMBERS", {"923490577113"})
+
+    async def scenario():
+        await deliver(text("923000000099", "Shikarpur, kutte ne kaata", "x1"))
+        with get_session() as s:
+            assert not s.exec(select(Case).where(Case.chat_id == "923000000099")).first()
+        assert not any(p.get("to") == "923000000099" for p in sent)
+
+    asyncio.run(scenario())

@@ -2,6 +2,7 @@
 import logging
 from collections import deque
 
+from ..core.config import settings
 from . import inbound, whatsapp
 
 log = logging.getLogger("pepilot.whatsapp")
@@ -24,6 +25,9 @@ async def handle_whatsapp_payload(payload: dict) -> None:
 
 async def _handle_message(msg: dict) -> None:
     chat_id = msg["from"]  # the sender's WhatsApp number, e.g. 923001234567
+    if settings.WHATSAPP_ALLOWED_NUMBERS and chat_id not in settings.WHATSAPP_ALLOWED_NUMBERS:
+        log.info("ignoring WhatsApp message from a number outside the test allow-list")
+        return
     kind = msg.get("type")
     if msg.get("id"):
         await whatsapp.mark_read(msg["id"])

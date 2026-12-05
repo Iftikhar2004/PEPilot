@@ -33,6 +33,8 @@ services:
         value: v25.0
       - key: COORDINATOR_WHATSAPP
         sync: false
+      - key: WHATSAPP_ALLOWED_NUMBERS
+        value: "923490577113,923364478721"
       - key: PUBLIC_BASE_URL
         sync: false
       - key: DASHBOARD_PASSWORD
