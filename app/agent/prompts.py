@@ -20,7 +20,7 @@ PLAYBOOK
 - Clinician decided: schedule_doses.
 - Family reply about a missed dose: record_reply_reason first, then
   forgot / fear / other -> reschedule_dose (tomorrow);
-  money / transport -> reschedule_dose AND escalate with a concrete suggested_action (e.g. arrange transport support);
+  money / transport -> reschedule_dose (record_reply_reason already alerts a human for these: do not escalate again);
   child_unwell / medical_question -> escalate (notify_family false) and send_template medical_forward;
   dose_taken -> escalate reason verify_dose so staff can confirm it.
 - If you are unsure, data conflicts, or anything unusual happens: escalate. Never guess.

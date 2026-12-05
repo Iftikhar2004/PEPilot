@@ -6,6 +6,7 @@ from sqlmodel import select
 
 from app.agent import orchestrator
 from app.agent.tools import execute
+from app.channels import messaging
 from app.content.seed import seed_facilities
 from app.core import clock
 from app.core.database import get_session, init_db
@@ -74,19 +75,33 @@ async def scenario(llm: FakeLLM):
 
     # 4. Time Machine: night of Day 3, dose not recorded -> missed + "what stopped you?"
     clock.jump_to(doses[1].due_at.replace(hour=21, minute=5))
-    await scheduler.tick()
-    assert get(Dose, case_id=c.id, day_number=3)[0].status == "missed"
-    assert family_templates(c.id)[-1] == "missed_ask"
+    # background ticker and Time Machine can tick at the same moment: the family must still be asked only once.
+    # Real sends (WhatsApp / web) yield to the event loop; make the offline send yield too so the overlap happens.
+    real_send = messaging.send
 
-    # 5. "no money for the rickshaw" -> the AI classifies, re-books and escalates with a concrete action
+    async def slow_send(*a, **kw):
+        await asyncio.sleep(0.01)
+        return await real_send(*a, **kw)
+    messaging.send = slow_send
+    try:
+        await asyncio.gather(scheduler.tick(), scheduler.tick())
+    finally:
+        messaging.send = real_send
+    assert get(Dose, case_id=c.id, day_number=3)[0].status == "missed"
+    assert family_templates(c.id).count("missed_ask") == 1
+
+    # 5. "no money for the rickshaw" -> the AI classifies and re-books. The AI does NOT call escalate here (as real
+    #    models sometimes skip it): the code must still alert a human, exactly once.
     llm.then(lambda m: [call("record_reply_reason", category="money", summary="no money for rickshaw"),
-                        call("reschedule_dose", day_number=3),
-                        call("escalate", reason_code="money", suggested_action="Arrange fare support before Day 3.")])
+                        call("reschedule_dose", day_number=3)])
     llm.then(lambda m: [])
     await intake.family_message("sim", "sim-test", text="rickshaw ke paise nahi the", wait=True)
     d3 = get(Dose, case_id=c.id, day_number=3)[0]
     assert d3.status == "scheduled" and d3.missed_reason == "money"
-    assert any(e.reason_code == "money" for e in get(Escalation, case_id=c.id))
+    assert [e.reason_code for e in get(Escalation, case_id=c.id)].count("money") == 1
+    # ...and if the AI escalates anyway, no duplicate alert is created
+    await execute(c.id, "escalate", {"reason_code": "money", "suggested_action": "fare", "reason": "t"}, actor="test")
+    assert [e.reason_code for e in get(Escalation, case_id=c.id)].count("money") == 1
 
     # 6. medical question: answered by NO ONE but a clinician (guard runs before the AI; AI is not called)
     before = llm.calls

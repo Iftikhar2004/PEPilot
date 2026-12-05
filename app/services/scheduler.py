@@ -18,8 +18,17 @@ from .intake import spawn
 
 log = logging.getLogger("pepilot.scheduler")
 
+# tick() is called by the background loop AND by the demo Time Machine. Its sends are awaited before a dose's new state
+# is saved, so two overlapping ticks would both see the same dose as due and message the family twice.
+_tick_lock = asyncio.Lock()
+
 
 async def tick() -> None:
+    async with _tick_lock:
+        await _tick()
+
+
+async def _tick() -> None:
     now = clock.now()
     # 1) stock races past their deadline
     with get_session() as s:

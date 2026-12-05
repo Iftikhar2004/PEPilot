@@ -453,7 +453,30 @@ async def record_reply_reason(case: Case, category: str, summary: str = "") -> d
             dose.missed_reason = category
             s.add(dose)
             s.commit()
-    return {"stored": category, "missed_dose_day": dose.day_number if dose else None, "summary": summary[:200]}
+    result = {"stored": category, "missed_dose_day": dose.day_number if dose else None, "summary": summary[:200]}
+    # Safety rule enforced in code, not left to the model: a money/transport barrier always reaches a human.
+    if category in BARRIER_REASONS:
+        esc = _open_escalation(case.id, category)
+        if esc is None:
+            day = f"Day {dose.day_number} dose" if dose else "the next dose"
+            need = "transport fare / support" if category == "money" else "a way to reach the facility"
+            res = await do_escalate(case, category, f"Family cannot attend {day} ({category}): "
+                                    f"\"{summary[:120]}\". Arrange {need}, then confirm the new date with the family.")
+            esc_id = res["escalation_id"]
+        else:
+            esc_id = esc.id
+        result["escalated"] = {"escalation_id": esc_id, "note": "a human was alerted automatically; do NOT call escalate "
+                                                                "for this barrier again, just reschedule_dose"}
+    return result
+
+
+BARRIER_REASONS = ("money", "transport")
+
+
+def _open_escalation(case_id: int, reason_code: str) -> Escalation | None:
+    with get_session() as s:
+        return s.exec(select(Escalation).where(Escalation.case_id == case_id, Escalation.reason_code == reason_code,
+                                               Escalation.status == "open")).first()
 
 
 @tool("reschedule_dose", "Re-book a missed dose (default: tomorrow 9 am) and tell the family the new date.",
@@ -489,6 +512,8 @@ async def reschedule_dose(case: Case, day_number: int, days_from_now: int = 1) -
       required=["reason_code", "suggested_action"])
 async def escalate(case: Case, reason_code: str, suggested_action: str, blocking: bool = False,
                    notify_family: bool = True) -> dict:
+    if reason_code in BARRIER_REASONS and (esc := _open_escalation(case.id, reason_code)):
+        return {"escalation_id": esc.id, "blocking": False, "note": "already escalated for this barrier"}
     return await do_escalate(case, reason_code, suggested_action, blocking, notify_family)
 
 
