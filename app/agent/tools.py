@@ -266,7 +266,10 @@ async def find_facilities(case: Case, radius_km: float = 25) -> dict:
     asked = asked_facility_ids(case.id)
     with get_session() as s:
         facs = s.exec(select(Facility).where(Facility.is_referral == False)).all()  # noqa: E712
-        replies = s.exec(select(StockReply).where(StockReply.replied_at >= now - timedelta(hours=24))).all()
+        replies = s.exec(select(StockReply).join(Case, StockReply.case_id == Case.id)
+                         .where(StockReply.replied_at >= now - timedelta(hours=24), Case.chat_id.notlike("eval-%"))).all()
+    if case.chat_id.startswith("eval-"):
+        replies = []  # evaluation runs start from a clean slate and never feed real stock memory
     memory: dict[int, StockReply] = {}
     for r in sorted(replies, key=lambda r: r.replied_at):
         memory[r.facility_id] = r

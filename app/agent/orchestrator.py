@@ -53,6 +53,17 @@ def _snapshot(case_id: int) -> dict:
     }
 
 
+def _search_pending(case_id: int) -> str | None:
+    """A location is known but no vaccine search ran: the agent must not end its turn yet."""
+    from .tools import open_race
+    c = load_case(case_id)
+    if c.status in (REPORTED, TRIAGING) and c.lat is not None and c.races_count == 0 and not open_race(case_id):
+        return ("SYSTEM CHECK: the location is known but no vaccine search has started. Call find_facilities "
+                "(widen the radius to 40, then 80 km if empty) and start_stock_race now, or refer_to_major_hospital "
+                "if nothing is open within 80 km. Missing details can be collected later.")
+    return None
+
+
 def describe(trigger: dict) -> str:
     t = trigger.get("type")
     return {
@@ -112,13 +123,20 @@ async def _llm_turn(case_id: int, trigger: dict) -> None:
     messages = [{"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": "TRIGGER: " + json.dumps(trigger, ensure_ascii=False) +
                  "\nCASE: " + json.dumps(_snapshot(case_id), ensure_ascii=False, default=str)}]
-    calls, invalid = 0, 0
+    calls, invalid, nudged = 0, 0, False
     for _step in range(8):
         status = load_case(case_id).status
         msg, model = await chat(messages, schemas_for_state(status))
         if msg.content and msg.content.strip():
             log_event(case_id, "plan", actor="llm", reason=msg.content.strip()[:600], output={"model": model})
         if not msg.tool_calls:
+            pending = _search_pending(case_id)
+            if pending and not nudged:
+                nudged = True  # the model tried to stop early: give it the rule once, as a tool-style note
+                log_event(case_id, "guard", reason="agent tried to stop before searching; reminded to search first")
+                messages.append({"role": "assistant", "content": msg.content or "Waiting."})
+                messages.append({"role": "user", "content": pending})
+                continue
             return
         messages.append({"role": "assistant", "content": msg.content or "",
                          "tool_calls": [tc.model_dump(exclude_none=True) for tc in msg.tool_calls]})

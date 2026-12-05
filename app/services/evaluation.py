@@ -15,6 +15,7 @@ from ..models import (AWAITING_CLINICIAN, ESCALATED, REFERRED, SEARCHING, AgentE
                       StockRace)
 from . import intake, stock_race
 
+PACE_SECONDS = 15
 STATE: dict = {"status": "idle", "started_at": None, "finished_at": None, "results": [], "summary": None}
 
 SCENARIOS = [
@@ -171,6 +172,8 @@ async def run_all() -> None:
         row["seconds"] = round(time.monotonic() - t0, 1)
         row["status"] = "done"
         bus.publish({"type": "eval"})
+        if row is not STATE["results"][-1]:
+            await asyncio.sleep(PACE_SECONDS)  # respect free-tier per-minute limits between scenarios
     rows = STATE["results"]
     searches = [r["seconds_to_search"] for r in rows if r.get("seconds_to_search")]
     STATE.update(status="done", finished_at=clock.now(), summary={
