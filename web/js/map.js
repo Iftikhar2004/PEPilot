@@ -59,5 +59,18 @@ export function makeMap(elId, center, zoom = 9) {
     else map.setView(pts[0], 9);
   }
 
-  return { render, focus, invalidate: () => map.invalidateSize() };
+  function renderSurveillance(points, spots) {
+    facilities.clearLayers();
+    overlay.clearLayers();
+    for (const sp of spots) {
+      L.circle([sp.lat, sp.lng], { radius: 3000, color: "#b7791f", weight: 2, fillColor: "#f2c76c", fillOpacity: 0.25 })
+        .bindTooltip(`<b>Hotspot · ${sp.district}</b><br><span style="color:#6b7f78">${sp.count} bites in 14 days</span>`).addTo(overlay);
+    }
+    for (const p of points) {
+      L.circleMarker([p.lat, p.lng], { radius: 6, color: "#fff", weight: 2, fillColor: "#c4302b", fillOpacity: 0.9 })
+        .bindTooltip(`<b>${p.code}</b>`).addTo(overlay);
+    }
+  }
+
+  return { render, renderSurveillance, focus, invalidate: () => map.invalidateSize() };
 }

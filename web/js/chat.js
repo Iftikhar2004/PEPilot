@@ -8,6 +8,8 @@ const thread = $("#thread");
 const list = $("#messages");
 
 function chatId() {
+  const linked = new URLSearchParams(location.hash.slice(1)).get("id");  // demo/screenshots: /chat#id=web-...
+  if (linked && /^web-[0-9a-f]{24,64}$/.test(linked)) localStorage.setItem("pepilot_chat_id", linked);
   let id = localStorage.getItem("pepilot_chat_id");
   if (!id) {
     const bytes = crypto.getRandomValues(new Uint8Array(16));

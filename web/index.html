@@ -27,6 +27,7 @@
         <a href="#overview" data-view="overview" class="active"><i data-icon="layout-dashboard"></i>Overview</a>
         <a href="#inbox" data-view="inbox"><i data-icon="inbox"></i>Human inbox<span class="count hidden" id="navInbox"></span></a>
         <a href="#hospitals" data-view="hospitals"><i data-icon="hospital"></i>Hospitals</a>
+        <a href="#surveillance" data-view="surveillance"><i data-icon="radar"></i>Surveillance</a>
         <a href="#eval" data-view="eval"><i data-icon="list-checks"></i>Evaluation</a>
         <div class="nav-label">Tools</div>
         <button type="button" id="navTry"><i data-icon="qr-code"></i>Try on your phone</button>
@@ -139,6 +140,25 @@
         </div>
       </section>
 
+      <!-- ============ Surveillance ============ -->
+      <section class="view hidden" id="view-surveillance">
+        <header class="page-head">
+          <div><h1>One Health surveillance</h1><p class="sub">Dog bites, vaccine stock-outs and bite hotspots across Pakistan, last 30 days</p></div>
+          <div class="head-actions"><a class="btn" href="/api/export/bites.csv"><i data-icon="file-down" data-size="15"></i>Export bite registry</a></div>
+        </header>
+        <div class="kpis" id="survKpis"></div>
+        <div class="overview-grid">
+          <div class="card map-card"><div class="card-head"><div><h2>Bites and hotspots</h2><p class="sub">Each dot is a reported bite; circles are hotspots</p></div></div>
+            <div class="map tall-map" id="survMap"></div></div>
+          <div class="side-cards">
+            <div class="card"><div class="card-head"><div><h2>Hotspots</h2><p class="sub">3 or more bites within 3 km in 14 days</p></div></div>
+              <div id="hotspots"></div></div>
+            <div class="card table-card"><table class="table" id="districtTable">
+              <thead><tr><th>District</th><th>Bites</th><th>Stock-out</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </div>
+      </section>
+
       <!-- ============ Evaluation ============ -->
       <section class="view hidden" id="view-eval">
         <header class="page-head">
@@ -160,6 +180,7 @@
         <div class="hospitals-grid">
           <div class="card map-card tall"><div class="map" id="hospitalsMap"></div></div>
           <div class="card table-card">
+            <div class="card-head"><input class="field" id="hospitalSearch" placeholder="Search a city or hospital"></div>
             <table class="table" id="hospitalsTable">
               <thead><tr><th>Hospital</th><th>Hours</th><th>Stock answers, 7 days</th></tr></thead>
               <tbody></tbody>

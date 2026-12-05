@@ -15,7 +15,7 @@ const shortName = (n) => clean(n || "").replace(" (synthetic)", "").replace("Dem
 // ---------------------------------------------------------------- routing
 function route() {
   const [view, id] = (location.hash.replace("#", "") || "overview").split("/");
-  state.view = ["overview", "inbox", "hospitals", "case", "eval"].includes(view) ? view : "overview";
+  state.view = ["overview", "inbox", "hospitals", "case", "eval", "surveillance"].includes(view) ? view : "overview";
   state.caseId = state.view === "case" ? Number(id) : null;
   for (const sec of document.querySelectorAll(".view")) sec.classList.toggle("hidden", sec.id !== `view-${state.view}`);
   for (const a of document.querySelectorAll(".nav a[data-view]")) {
@@ -28,10 +28,10 @@ function route() {
 }
 
 function ensureMaps() {
-  const center = state.status?.demo_bite_location || [27.915, 68.6];
-  const want = { overview: "overviewMap", case: "caseMap", hospitals: "hospitalsMap" }[state.view];
+  const center = state.status?.pakistan_center || [30.0, 69.3];
+  const want = { overview: "overviewMap", case: "caseMap", hospitals: "hospitalsMap", surveillance: "survMap" }[state.view];
   if (!want) return;
-  if (!state.maps[want]) state.maps[want] = makeMap(want, center, want === "hospitalsMap" ? 9 : 8);
+  if (!state.maps[want]) state.maps[want] = makeMap(want, center, want === "overviewMap" ? 4 : 5);
   else setTimeout(() => state.maps[want].invalidate(), 50);
 }
 
@@ -85,7 +85,7 @@ function renderOverview(m) {
   const tbody = $("#casesTable tbody");
   tbody.replaceChildren(...state.cases.map((c) => h("tr", { class: "clickable", onclick: () => { location.hash = `#case/${c.id}`; } },
     h("td", {}, h("div", { class: "cell-case" }, avatar("family", "user-round", { badge: (CHANNEL[c.channel] || CHANNEL.sim).icon }),
-      h("div", {}, h("div", { class: "code" }, c.code),
+      h("div", {}, h("div", { class: "code" }, c.code, c.sample ? h("span", { class: "sample-chip", title: "Pre-loaded sample case (synthetic)" }, "Sample") : null),
         h("div", { class: "meta" }, [c.patient_age != null ? `${c.patient_age} years` : "Age unknown", c.bite_site].filter(Boolean).join(" · "))))),
     h("td", {}, statusTag(c.status)),
     h("td", {}, h("div", { class: "progress" }, h("div", { class: "track" }, (() => { const f = h("div", { class: "fill" }); f.style.width = `${c.progress}%`; return f; })()),
@@ -150,7 +150,9 @@ function stockCell(f) {
 function renderHospitals() {
   const list = state.facilities.filter((f) => !f.is_referral);
   $("#hospitalsSub").textContent = `${list.length} synthetic demo hospitals · ${list.filter((f) => f.open_now).length} open now`;
-  $("#hospitalsTable tbody").replaceChildren(...state.facilities.map((f) => h("tr", {},
+  const q = ($("#hospitalSearch").value || "").toLowerCase();
+  const shown = state.facilities.filter((f) => !q || f.name.toLowerCase().includes(q) || f.type.toLowerCase().includes(q));
+  $("#hospitalsTable tbody").replaceChildren(...shown.map((f) => h("tr", {},
     h("td", {}, h("div", { class: "cell-case" }, avatar(f.is_referral ? "clinician" : "hospital", f.is_referral ? "ambulance" : "hospital", { size: "sm" }),
       h("div", {}, h("div", { style: "font-weight:600" }, shortName(f.name)), h("div", { class: "meta" }, f.type)))),
     h("td", {}, h("span", { class: `chip ${f.open_now ? "green" : ""}` }, f.open_now ? "Open" : "Closed"), h("span", { class: "cell-sub" }, f.hours)),
@@ -168,6 +170,31 @@ async function renderAll() {
   if (state.view === "inbox") renderInbox();
   if (state.view === "hospitals") renderHospitals();
   if (state.view === "eval") renderEval();
+  if (state.view === "surveillance") renderSurveillance();
+}
+
+async function renderSurveillance() {
+  const sv = await api.surveillance();
+  const spots = sv.hotspots;
+  $("#survKpis").replaceChildren(
+    kpi("Bites reported", sv.bites_30d, "Last 30 days", "", avatar("family", "users", { size: "lg" })),
+    kpi("Districts affected", sv.districts, "Across Pakistan", "", avatar("brand", "map", { size: "lg" })),
+    kpi("Bite hotspots", spots.length, spots.length ? "Dog vaccination needed" : "None detected", spots.length ? "bad" : "good", avatar(spots.length ? "clinician" : "hospital", "radar", { size: "lg" })),
+    kpi("Vaccine stock-out rate", sv.stockout_rate != null ? `${sv.stockout_rate}%` : "—", "Hospitals answering NO, 7 days", sv.stockout_rate > 30 ? "bad" : "", ring(sv.stockout_rate || 0, "var(--red)")));
+  $("#hotspots").replaceChildren(...(spots.length ? spots.map((sp) => h("div", { class: "spot" },
+    avatar("clinician", "radar", { size: "sm" }),
+    h("div", { class: "grow" },
+      h("div", { class: "r-title" }, `${sp.district}, ${sp.province}`),
+      h("div", { class: "r-sub" }, `${sp.count} bites within 3 km · ${sp.cases.join(", ")}`),
+      sp.alerted_at ? h("span", { class: "chip green" }, `Animal-control team alerted ${time(sp.alerted_at)}`)
+        : h("button", { class: "btn sm primary", onclick: () => act(() => api.alertHotspot({ lat: sp.lat, lng: sp.lng }), "Animal-control team alerted") },
+          icon("megaphone", { size: 14 }), "Alert animal-control team")))) : [h("div", { class: "empty" }, icon("circle-check", { size: 24 }), h("p", {}, "No hotspots right now."))]));
+  $("#districtTable tbody").replaceChildren(...sv.districts_table.map((d) => {
+    const total = d.yes + d.no;
+    return h("tr", {}, h("td", {}, h("div", { style: "font-weight:600" }, d.district), h("span", { class: "cell-sub" }, d.province)),
+      h("td", {}, d.bites), h("td", {}, total ? `${Math.round((d.no / total) * 100)}%` : h("span", { class: "muted" }, "—")));
+  }));
+  state.maps.survMap?.renderSurveillance(sv.points, spots);
 }
 
 async function renderEval() {
@@ -284,6 +311,7 @@ async function sendNewReport(payload) {
 
 function wire() {
   window.addEventListener("hashchange", route);
+  $("#hospitalSearch").addEventListener("input", renderHospitals);
   $("#backBtn").addEventListener("click", () => { location.hash = "#overview"; });
   $("#newReport").addEventListener("click", () => { openDrawer("simDrawer"); $("#simText").focus(); });
   $("#navDemo").addEventListener("click", () => openDrawer("demoDrawer"));
