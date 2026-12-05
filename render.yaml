@@ -37,6 +37,8 @@ services:
         sync: false
       - key: DASHBOARD_PASSWORD
         sync: false
+      - key: SECRET_KEY
+        generateValue: true
       - key: DEMO_MODE
         value: "true"
       - key: STOCK_REPLY_TIMEOUT_SEC
