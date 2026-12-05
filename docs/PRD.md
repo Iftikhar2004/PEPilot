@@ -299,3 +299,11 @@ Design: clean, high-contrast, Urdu text rendered right-to-left with a proper Urd
   channel and for judges to test on their own phones with no 5-number limit.
 - Dashboard phone simulator so the full loop can be demonstrated even without phones.
 - Offline gazetteer for typed village names (no paid geocoding API).
+- **Nationwide coverage:** 159 synthetic hospitals in 48 districts (every province), Urdu + English gazetteer,
+  free OpenStreetMap lookup for other villages, nearest regional referral clinic.
+- **Clinician approval from the phone:** signed, case-specific link (QR on the dashboard; sent on WhatsApp).
+- **One Health surveillance:** bite hotspots (>= 3 bites within 3 km in 14 days) with a one-click alert to
+  animal-control / dog-vaccination teams; stock-out rate per hospital and district; CSV bite & PEP registry.
+- **Agent evaluation page:** 5 live scenarios (latest 5/5, 17/17 checks, 2.8 s to first stock request).
+- **Listen button** (read aloud) in the web chat; **sample cases** pre-loaded on fresh deployments.
+- Built solo by **Iftikhar Ali**, Team **OneMan Army**.

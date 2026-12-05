@@ -94,7 +94,7 @@ Which tool may run in which state is declared next to each tool in `app/agent/to
 | `app/models/` | SQLModel tables and the case states |
 | `app/agent/` | `orchestrator` (LLM loop), `tools` (state machine), `prompts`, `llm` (Groq → Gemini model chain), `trace` (Agent Brain log) |
 | `app/safety/` | deterministic danger-sign / medical-question detection (English, Roman Urdu, Urdu) + live self-test |
-| `app/services/` | business flows: intake, stock race, care (clinician, doses, escalations), scheduler, geo |
+| `app/services/` | business flows: intake, stock race, care (clinician, doses, escalations), scheduler, geo (gazetteer + OSM lookup), surveillance (hotspots, stock-outs), evaluation (live scenarios) |
 | `app/channels/` | the single `messaging.send` path; `whatsapp` Cloud API client + webhook router; channel-neutral `inbound` handlers shared with the web chat; Whisper speech-to-text |
 | `app/content/` | bilingual templates, PEP regimens, synthetic facilities |
 | `app/api/` | REST routes, SSE stream, public web chat (`chat.py`), phone simulator, WhatsApp webhook, auth |
@@ -127,3 +127,11 @@ Which tool may run in which state is declared next to each tool in `app/agent/to
 - Each web-chat browser gets a random 128-bit chat id; a chat can only read its own messages (no accounts, no phone numbers).
 - No keys in code: everything comes from environment variables.
 - Demo data is synthetic and labelled on every screen.
+
+## Added after the first build
+- **Signed approval links** (`app/core/security.py`, `app/api/approve.py`): HMAC per case; the clinician decides on a phone.
+- **Surveillance** (`app/services/surveillance.py`): greedy clustering of bites (3 km, 14 days, >= 3) into hotspots;
+  alerts are stored in `SurveillanceAlert` and sent to the coordinator; CSV registry export without names or numbers.
+- **Evaluation** (`app/services/evaluation.py`): scenarios drive the real agent with simulated families and hospitals;
+  eval cases (`eval-*`) are excluded from dashboard numbers and stock memory.
+- **Sample data** (`app/content/samples.py`): loaded on an empty database so a fresh free deployment shows every state.
