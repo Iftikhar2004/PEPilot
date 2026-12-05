@@ -138,3 +138,14 @@ class Escalation(SQLModel, table=True):
     status: str = "open"  # open | resolved
     created_at: NaiveDatetime = Field(default_factory=clock.now)
     resolved_at: Optional[NaiveDatetime] = None
+
+
+class SurveillanceAlert(SQLModel, table=True):
+    """One Health alert: a bite hotspot handed to the animal-control / dog-vaccination team."""
+    id: Optional[int] = Field(default=None, primary_key=True)
+    district: str
+    lat: float
+    lng: float
+    case_count: int
+    message: str
+    created_at: NaiveDatetime = Field(default_factory=clock.now)
