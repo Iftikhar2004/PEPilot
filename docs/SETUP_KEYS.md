@@ -106,7 +106,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt   # first
 .venv/bin/python scripts/check_setup.py                                   # check keys
 .venv/bin/python -m uvicorn app.main:app --reload --port 8000             # start
 ```
-- Dashboard (staff): **http://localhost:8000**
+- Start page: **http://localhost:8000** · Dashboard (staff): **http://localhost:8000/dashboard**
 - Web chat (family/judges): **http://localhost:8000/chat**
 - Tests (offline, no keys needed): `.venv/bin/python -m pytest -q`
 

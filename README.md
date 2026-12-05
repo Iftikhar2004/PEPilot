@@ -10,7 +10,11 @@
 
 *کاٹ سے آخری ٹیکے تک، آپ کا ساتھی*
 
-[**Live demo**](https://pepilot.onrender.com) · [**Family web chat**](https://pepilot.onrender.com/chat) · [Pitch slides](https://pepilot.onrender.com/static/pitch.html) · [Technical brief](docs/BRIEF.md) · [Run log](docs/RUN_LOG_EXAMPLE.md) · [Video script](docs/video/VIDEO_SCRIPT.md) · [Product spec](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md)
+### [pepilot.onrender.com](https://pepilot.onrender.com)
+
+[**Start page**](https://pepilot.onrender.com) · [**Family chat**](https://pepilot.onrender.com/chat) · [**Hospital mode**](https://pepilot.onrender.com/chat#role=hospital) · [**Clinician dashboard**](https://pepilot.onrender.com/dashboard) · [Pitch slides](https://pepilot.onrender.com/static/pitch.html)
+
+[Technical brief](docs/BRIEF.md) · [Full run log](docs/RUN_LOG_EXAMPLE.md) · [Product spec](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) · [Setup guide](docs/SETUP_KEYS.md)
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
@@ -23,9 +27,23 @@
 **Softcom '27 Hackathon** · ACM GIKI Chapter · Track: **Agentic AI for Humanity**
 **Team OneMan Army** · built solo by **Iftikhar Ali**
 
-<img src="docs/screenshots/17-overview-dashboard.png" alt="PEPilot command center" width="92%">
+<img src="docs/images/start-page.png" alt="PEPilot start page: choose your role" width="92%">
 
 </div>
+
+## Try it live
+
+| Who you are | Open | What to do |
+|---|---|---|
+| **Family** (dog bite) | [pepilot.onrender.com/chat](https://pepilot.onrender.com/chat) | Type `Shikarpur. Mere 8 saal ke bete ko kutte ne taang pe kaata`, send an Urdu voice note, or share your location |
+| **Hospital staff** | [pepilot.onrender.com/chat#role=hospital](https://pepilot.onrender.com/chat#role=hospital) | Pick your hospital; vaccine stock checks arrive with one-tap YES / NO |
+| **Clinician / coordinator** | [pepilot.onrender.com/dashboard](https://pepilot.onrender.com/dashboard) | Watch the agent work live, approve treatment, see hotspots, run the evaluation |
+| **Everyone** | [pepilot.onrender.com](https://pepilot.onrender.com) | Start page: choose your role |
+
+**WhatsApp (free test mode):** PEPilot runs on the official WhatsApp Cloud API with Meta's free test number
+**+1 555-637-5639**. In free test mode Meta only allows a few registered numbers, so for now PEPilot replies only to
+**+92 349 0577113** and **+92 336 4478721**. Everyone else can use the web chat above, which runs the same agent.
+*The free server sleeps when idle: the first visit can take up to a minute to wake it.*
 
 ---
 
@@ -53,7 +71,6 @@ In Pakistan people still die of it, because the path from a bite to the last dos
 | Effect of phone reminders | ~**3x** more likely to finish (OR 3.37, Kenya); Karachi SMS trial **96.0% vs 86.4%** on-time uptake | [12], [14] |
 | Global burden | **~59,000** deaths a year, **40% children**; WHO goal **Zero by 30** | [15] |
 
-<img src="docs/screenshots/02-problem-statistics.png" alt="Problem statistics" width="100%">
 
 **Three gaps kill people**
 1. **"Where is the vaccine?"** No public, live database of vaccine stock. Families travel hospital to hospital.
@@ -77,7 +94,7 @@ dashboard or a phone link) and the **district health / animal-control team** (bi
 
 ## 3. The solution: one agent, one job
 
-<img src="docs/screenshots/03-solution-workflow.png" alt="PEPilot workflow" width="100%">
+<img src="docs/images/dashboard.png" alt="PEPilot clinician dashboard" width="100%">
 
 ```mermaid
 sequenceDiagram
@@ -122,9 +139,9 @@ sequenceDiagram
 
 <table>
 <tr>
-<td width="33%"><img src="docs/screenshots/05-family-reports-bite-first-aid.png" alt="Family chat"></td>
-<td width="33%"><img src="docs/screenshots/07-hospital-phone-stock-check.png" alt="Hospital phone"></td>
-<td width="33%"><img src="docs/screenshots/10-clinician-approves-on-phone.png" alt="Clinician phone approval"></td>
+<td width="33%"><img src="docs/images/family-chat.png" alt="Family chat"></td>
+<td width="33%"><img src="docs/images/hospital-phone.png" alt="Hospital phone"></td>
+<td width="33%"><img src="docs/images/clinician-phone.png" alt="Clinician phone approval"></td>
 </tr>
 <tr>
 <td align="center"><sub>Family: first aid in seconds</sub></td>
@@ -138,7 +155,7 @@ sequenceDiagram
 **Act, don't chat.** The output is a done task (a confirmed hospital, a booked visit, a scheduled course), not a
 paragraph. The agent plans, calls real tools, and is re-triggered by replies, timeouts and the clock.
 
-<img src="docs/screenshots/06-dashboard-case-vaccine-search.png" alt="Agent activity" width="100%">
+<img src="docs/images/agent-activity.png" alt="Agent activity" width="100%">
 
 | Agent tool | What it does |
 |---|---|
@@ -170,7 +187,7 @@ live safety self-test (**15/15**).
 
 ## 6. Measured, not claimed
 
-<img src="docs/screenshots/20-agent-evaluation.png" alt="Agent evaluation" width="100%">
+<img src="docs/images/evaluation.png" alt="Agent evaluation" width="100%">
 
 | Scenario | What PEPilot must do | Result |
 |---|---|---|
@@ -186,7 +203,6 @@ stock memory, and the agent stopping before searching).
 
 ## 7. Architecture
 
-<img src="docs/screenshots/21-architecture.png" alt="Architecture" width="100%">
 
 ```mermaid
 flowchart LR
@@ -227,12 +243,48 @@ app/
   channels/   messaging (single send path), WhatsApp Cloud API, inbound handlers, speech-to-text
   content/    templates, PEP regimens, 48 districts, synthetic hospitals, sample cases
   api/        REST, SSE stream, web chat, phone approval, surveillance, evaluation, WhatsApp webhook
-web/          dashboard, web chat, phone approval page, pitch slides
+web/          start page, dashboard, web chat, phone approval page, pitch slides
 tests/        end-to-end case, WhatsApp, web chat, phone approval, guardrails (offline)
-docs/         PRD, architecture, setup guide, screenshots, video script
+docs/         PRD, architecture, technical brief, run log, setup guide, images
 ```
 
 ## 8. Tech stack (100% free tier)
+
+**Backend**
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Uvicorn](https://img.shields.io/badge/Uvicorn-2C2C2C?logo=gunicorn&logoColor=white)
+![SQLModel](https://img.shields.io/badge/SQLModel-7E56C2)
+![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
+![HTTPX](https://img.shields.io/badge/HTTPX-1F2937)
+![Pytest](https://img.shields.io/badge/Pytest-0A9EDC?logo=pytest&logoColor=white)
+![Ruff](https://img.shields.io/badge/Ruff-D7FF64?logo=ruff&logoColor=black)
+
+**AI**
+![Groq](https://img.shields.io/badge/Groq-F55036)
+![gpt--oss](https://img.shields.io/badge/gpt--oss--120b%20%2F%2020b-111827)
+![Qwen](https://img.shields.io/badge/Qwen%203.8-615CED)
+![Google Gemini](https://img.shields.io/badge/Google%20Gemini-8E75B2?logo=googlegemini&logoColor=white)
+![Whisper](https://img.shields.io/badge/Whisper%20(Urdu%20voice)-412991)
+![OpenAI SDK](https://img.shields.io/badge/OpenAI--compatible%20SDK-412991)
+
+**Frontend (UI / UX)**
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript%20(ES%20modules)-F7DF1E?logo=javascript&logoColor=black)
+![Leaflet](https://img.shields.io/badge/Leaflet-199900?logo=leaflet&logoColor=white)
+![OpenStreetMap](https://img.shields.io/badge/OpenStreetMap-7EBC6F?logo=openstreetmap&logoColor=white)
+![Lucide](https://img.shields.io/badge/Lucide%20icons-F56565)
+![Inter](https://img.shields.io/badge/Inter%20%2B%20Noto%20Nastaliq%20Urdu-0B5C6B)
+
+**Messaging, deployment and tools**
+![WhatsApp](https://img.shields.io/badge/WhatsApp%20Cloud%20API-25D366?logo=whatsapp&logoColor=white)
+![Meta](https://img.shields.io/badge/Meta%20Graph%20API-0467DF?logo=meta&logoColor=white)
+![Server-Sent Events](https://img.shields.io/badge/Server--Sent%20Events-0B5C6B)
+![Render](https://img.shields.io/badge/Render-46E3B7?logo=render&logoColor=black)
+![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white)
+
 
 | Layer | Choice | Why |
 |---|---|---|
@@ -258,8 +310,9 @@ cp .env.example .env               # paste your free keys (instructions inside t
 
 | URL | For |
 |---|---|
-| `/` | Staff Command Center |
-| `/chat` | Family / judges web chat (QR: **Try on your phone**) |
+| `/` | Start page: choose family, hospital or clinician |
+| `/chat` | Family web chat (`/chat#role=hospital` for hospital staff) |
+| `/dashboard` | Clinician / coordinator dashboard |
 | `/approve/<case>/<token>` | Clinician phone approval (link generated per case) |
 | `/static/pitch.html` | Pitch slides (arrow keys) |
 
@@ -273,28 +326,22 @@ webhook to `https://<app>.onrender.com/webhooks/whatsapp`.
 
 ## 10. Walkthrough: test it yourself
 
-1. Open the dashboard and `/chat`. Send: `Shikarpur. Mere 8 saal ke bete ko awara kutte ne taang pe kaata, khoon nikal raha hai`.
+1. Open `/dashboard` and `/chat`. Send: `Shikarpur. Mere 8 saal ke bete ko awara kutte ne taang pe kaata, khoon nikal raha hai`.
    First aid arrives instantly; **Agent activity** shows each AI step; the stock race starts.
-2. Answer as a hospital: **Yes** in the case's *Vaccine search* card, or on another phone **⋮ → act as a hospital → D**.
+2. Answer as a hospital: **Yes** in the case's *Vaccine search* card, or open `/chat#role=hospital` on another phone and pick *DHQ Hospital Shikarpur*.
 3. Approve as the clinician on the dashboard, or **Approve on phone** and scan the QR.
 4. **Demo controls → Night of next dose**, then reply `rickshaw ke paise nahi the` → re-booked + **Human inbox**.
 5. Send `kya bukhar normal hai?` (forwarded, never answered) and `bachay ko pani se dar lag raha hai` (emergency).
 6. Try other cities: `Lahore`, `Peshawar`, `Quetta`, `کراچی`, or share a location pin anywhere in Pakistan.
 7. **Surveillance** → alert the Lahore hotspot; **Export bite registry**. **Evaluation** → run once. **Export run log** on a case.
 
-<details>
-<summary><b>All 24 screenshots in workflow order</b></summary>
-
-| | |
-|---|---|
-| ![](docs/screenshots/04-family-opens-web-chat.png) | ![](docs/screenshots/08-family-gets-hospital-and-directions.png) |
-| ![](docs/screenshots/09-clinician-decision-needed.png) | ![](docs/screenshots/11-course-scheduled-dashboard.png) |
-| ![](docs/screenshots/13-missed-dose-money-escalation.png) | ![](docs/screenshots/14-danger-sign-emergency.png) |
-| ![](docs/screenshots/15-quetta-no-stock-referral.png) | ![](docs/screenshots/16-human-inbox.png) |
-| ![](docs/screenshots/18-surveillance-hotspots.png) | ![](docs/screenshots/19-hospitals-stockout-rates.png) |
-
-Full set: [`docs/screenshots/`](docs/screenshots)
-</details>
+<table>
+<tr>
+<td width="50%"><img src="docs/images/surveillance.png" alt="One Health surveillance"></td>
+<td width="50%"><img src="docs/images/evaluation.png" alt="Agent evaluation"></td>
+</tr>
+<tr><td align="center"><sub>One Health surveillance: hotspots and stock-outs</sub></td><td align="center"><sub>Agent evaluation: 5/5 scenarios</sub></td></tr>
+</table>
 
 ## 11. How PEPilot maps to the judging criteria
 
@@ -328,10 +375,25 @@ Full set: [`docs/screenshots/`](docs/screenshots)
   utility templates (small per-message fee). Test mode reaches 5 numbers until Meta business verification.
 - Death counts are estimates (no national rabies surveillance); Punjab stock figures are from 2019.
 
+**From demo to real-world use**
+
+PEPilot is built so the same code can run for real. The next step is a **pilot in one district** (for example
+Shikarpur or Larkana) with the district health office and a rabies prevention clinic: each hospital's focal person
+is registered on WhatsApp, so the stock race asks real people about real vaccine. With Meta business verification
+and approved message templates, any family can message one public PEPilot number, and reminders reach them days later.
+Clinicians approve treatment from their phones, Lady Health Workers receive home-visit lists for families who miss
+doses, and the bite and stock data flows to the district as a live registry that can feed national health
+information systems (such as DHIS2) and dog-vaccination planning under WHO's *Zero by 30* goal. The data moves to
+managed Postgres, and the same agent scales from one district to the whole country, because every hospital is just a
+phone number and every family already has WhatsApp.
+
 **Roadmap**
-- Approved WhatsApp utility templates; SMS for basic phones; Urdu voice replies; Sindhi and Pashto templates.
-- Lady Health Worker home-visit routing; real facility onboarding with district health offices.
-- Intradermal vial-sharing planner for clinics (fewer wasted vials, see [11]).
+1. **Pilot (1 district):** register hospital focal persons, measure time-to-vaccine and course completion against today.
+2. **Go public on WhatsApp:** business verification, approved reminder templates, one number for everyone.
+3. **Reach basic phones:** SMS and voice calls; Urdu voice replies; Sindhi and Pashto messages.
+4. **Community care:** Lady Health Worker home visits for missed doses; transport and fare support workflows.
+5. **Health-system link:** district dashboards, registry export to national systems, hotspot alerts to animal-control teams.
+6. **Save vaccine:** an intradermal vial-sharing planner so clinics waste fewer vials (see [11]).
 
 ## 14. Literature review
 
