@@ -233,12 +233,21 @@ $("#chips").replaceChildren(...QUICK.map(([label, ic, text, urdu]) =>
   hydrateIcons();
   try {
     const meta = await (await fetch("/api/chat/meta")).json();
-    list.append(h("div", { class: "msg-row welcome" }, logo(), h("div", { class: "msg theirs" }, bilingual(meta.welcome))));
+    const hospitalMode = new URLSearchParams(location.hash.slice(1)).get("role") === "hospital";
+    if (!hospitalMode) list.append(h("div", { class: "msg-row welcome" }, logo(), h("div", { class: "msg theirs" }, bilingual(meta.welcome))));
     if (meta.demo_mode && meta.facilities.length) {
       $("#demoTools").classList.remove("hidden");
       $("#facGrid").replaceChildren(...meta.facilities.map((f) =>
         h("button", { class: "fac-btn", "data-cmd": `facility ${f.code}` }, icon("hospital", { size: 15 }),
           h("span", {}, h("b", {}, f.code), " ", f.name.replace(" (synthetic)", "").replace("Demo ", "")))));
+    }
+    if (hospitalMode && meta.facilities.length) {
+      hideHero();
+      list.append(h("div", { class: "msg-row" }, logo(), h("div", { class: "msg theirs picker" },
+        h("p", {}, "You are a hospital's focal person. Choose your hospital, then stock checks will arrive here with one-tap answers."),
+        h("div", { class: "fac-grid" }, ...meta.facilities.map((f) => h("button", { class: "fac-btn", type: "button",
+          onclick: () => sendText(`facility ${f.code}`) }, icon("hospital", { size: 15 }),
+          h("span", {}, f.name.replace(" (synthetic)", "").replace("Demo ", ""))))))));
     }
   } catch { /* keep going */ }
   await poll();

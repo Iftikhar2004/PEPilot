@@ -49,7 +49,13 @@ app.include_router(surveillance.router)
 app.mount("/static", StaticFiles(directory=WEB), name="static")
 
 
-@app.get("/", include_in_schema=False, dependencies=[Depends(require_staff)])
+@app.get("/", include_in_schema=False)
+def home():
+    """Public start page: choose your role (family, hospital, clinician)."""
+    return FileResponse(WEB / "home.html")
+
+
+@app.get("/dashboard", include_in_schema=False, dependencies=[Depends(require_staff)])
 def dashboard():
     return FileResponse(WEB / "index.html")
 
