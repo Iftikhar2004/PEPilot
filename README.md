@@ -10,7 +10,7 @@
 
 *کاٹ سے آخری ٹیکے تک، آپ کا ساتھی*
 
-[**Live demo**](https://pepilot.onrender.com) · [**Family web chat**](https://pepilot.onrender.com/chat) · [Pitch slides](https://pepilot.onrender.com/static/pitch.html) · [Video script](docs/video/VIDEO_SCRIPT.md) · [Product spec](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md)
+[**Live demo**](https://pepilot.onrender.com) · [**Family web chat**](https://pepilot.onrender.com/chat) · [Pitch slides](https://pepilot.onrender.com/static/pitch.html) · [Technical brief](docs/BRIEF.md) · [Run log](docs/RUN_LOG_EXAMPLE.md) · [Video script](docs/video/VIDEO_SCRIPT.md) · [Product spec](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md)
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
