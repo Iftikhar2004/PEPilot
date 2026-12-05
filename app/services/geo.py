@@ -1,7 +1,15 @@
-"""Distance, ETA, directions links and a tiny offline gazetteer (no paid geocoding API needed)."""
+"""Distance, ETA, directions links, an offline gazetteer of Pakistani districts, and a free online fallback
+(OpenStreetMap Nominatim) for any other village. No paid geocoding API."""
+import logging
 import math
 import re
 from typing import Optional
+
+import httpx
+
+from ..content.districts import DISTRICTS
+
+log = logging.getLogger("pepilot.geo")
 
 # Approximate town centres (synthetic demo region). English, Roman Urdu and Urdu spellings.
 GAZETTEER: dict[str, tuple[float, float]] = {
@@ -18,6 +26,13 @@ GAZETTEER: dict[str, tuple[float, float]] = {
     "larkana": (27.557, 68.226), "لاڑکانہ": (27.557, 68.226),
     "chak": (27.860, 68.830),
 }
+for _code, _en, _ur, _prov, _lat, _lng in DISTRICTS:
+    GAZETTEER.setdefault(_en.lower(), (_lat, _lng))
+    GAZETTEER.setdefault(_ur, (_lat, _lng))
+GAZETTEER.update({"pindi": GAZETTEER["rawalpindi"], "mingora": GAZETTEER["swat"], "di khan": GAZETTEER["dera ismail khan"],
+                  "dg khan": GAZETTEER["dera ghazi khan"], "d.i. khan": GAZETTEER["dera ismail khan"], "d.g. khan": GAZETTEER["dera ghazi khan"], "faisalabad": GAZETTEER["faisalabad"], "lyallpur": GAZETTEER["faisalabad"]})
+
+_online_cache: dict[str, Optional[tuple[float, float, str]]] = {}
 
 
 def haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
@@ -50,3 +65,33 @@ def lookup_place(text: Optional[str]) -> Optional[tuple[float, float, str]]:
             lat, lng = GAZETTEER[name]
             return lat, lng, name
     return None
+
+
+async def geocode_online(text: str) -> Optional[tuple[float, float, str]]:
+    """Free fallback for villages not in the gazetteer: OpenStreetMap Nominatim, limited to Pakistan.
+    Results are cached; failures just return None (the agent then asks for a location pin)."""
+    key = (text or "").strip().lower()
+    if not key or len(key) > 80:
+        return None
+    if key in _online_cache:
+        return _online_cache[key]
+    hit = None
+    try:
+        async with httpx.AsyncClient(timeout=6, headers={"User-Agent": "PEPilot-demo/1.0"}) as client:
+            r = await client.get("https://nominatim.openstreetmap.org/search",
+                                 params={"q": text, "countrycodes": "pk", "format": "json", "limit": 1})
+            data = r.json() if r.status_code == 200 else []
+        if data:
+            hit = (float(data[0]["lat"]), float(data[0]["lon"]), data[0].get("display_name", text).split(",")[0])
+    except Exception as e:
+        log.warning("online geocoding failed: %s", e)
+    _online_cache[key] = hit
+    return hit
+
+
+def nearest_district(lat: float, lng: float) -> tuple[str, str]:
+    """(district name, province) closest to a point, for surveillance grouping."""
+    best = min(DISTRICTS, key=lambda d: haversine_km(lat, lng, d[4], d[5]))
+    if haversine_km(lat, lng, 27.955, 68.638) < haversine_km(lat, lng, best[4], best[5]):
+        return "Shikarpur", "Sindh"
+    return best[1], best[3]

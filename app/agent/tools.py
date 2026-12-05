@@ -205,7 +205,7 @@ async def record_report(case: Case, location_text=None, patient_age=None, bite_s
         case.language = language
     unresolved = None
     if location_text and case.lat is None:
-        hit = geo.lookup_place(location_text)
+        hit = geo.lookup_place(location_text) or await geo.geocode_online(location_text)
         case.location_text = str(location_text)[:80]
         if hit:
             case.lat, case.lng = hit[0], hit[1]
@@ -508,7 +508,8 @@ async def refer_to_major_hospital(case: Case) -> dict:
                             f"({', '.join(c['code'] for c in wider['candidates'][:3])}). Widen the search with "
                             "start_stock_race before referring the family far away.")
     with get_session() as s:
-        ref = s.exec(select(Facility).where(Facility.is_referral == True)).first()  # noqa: E712
+        refs = s.exec(select(Facility).where(Facility.is_referral == True)).all()  # noqa: E712
+    ref = min(refs, key=lambda f: geo.haversine_km(case.lat, case.lng, f.lat, f.lng)) if case.lat is not None else refs[0]
     lat, lng = (case.lat, case.lng) if case.lat is not None else (ref.lat, ref.lng)
     km = geo.road_km(geo.haversine_km(lat, lng, ref.lat, ref.lng))
     await messaging.send("family", "referral", case=case, place=ref.name, km=km,

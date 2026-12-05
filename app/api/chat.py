@@ -33,7 +33,7 @@ def meta():
     with get_session() as s:
         facs = s.exec(select(Facility).where(Facility.is_referral == False)).all()  # noqa: E712
     return {"welcome": render("welcome"), "demo_mode": settings.DEMO_MODE,
-            "facilities": [{"code": f.code, "name": f.name} for f in facs] if settings.DEMO_MODE else []}
+            "facilities": [{"code": f.code, "name": f.name} for f in facs if len(f.code) == 1] if settings.DEMO_MODE else []}
 
 
 @router.get("/{chat_id}/messages")
