@@ -90,9 +90,17 @@ def save(obj):
     return obj
 
 
+STATUS_LABEL = {
+    "REPORTED": "Reported", "TRIAGING": "Triaging", "SEARCHING": "Finding vaccine", "STOCK_CONFIRMED": "Stock confirmed",
+    "BOOKED": "Booked", "AWAITING_CLINICIAN": "Needs clinician", "COURSE_ACTIVE": "Course active", "COMPLETED": "Completed",
+    "ESCALATED": "Escalated", "REFERRED": "Referred", "LOST_TO_FOLLOW_UP": "Lost to follow-up",
+}
+
+
 def set_status(case: Case, status: str) -> Case:
     if case.status != status:
-        log_event(case.id, "system", reason=f"state {case.status} → {status}")
+        log_event(case.id, "system", reason=f"Status: {STATUS_LABEL.get(case.status, case.status)} → {STATUS_LABEL.get(status, status)}",
+                  output={"from": case.status, "to": status})
         case.status = status
     return save(case)
 

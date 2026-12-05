@@ -83,7 +83,8 @@ async def run_turn(case_id: int, trigger: dict) -> None:
         try:
             await _llm_turn(case_id, trigger)
         except LLMUnavailable as e:
-            log_event(case_id, "error", reason=f"every AI model is unavailable → handing this step to a human ({str(e)[:200]})")
+            log_event(case_id, "error", reason="All AI models are busy right now, so this step was handed to a person.",
+                      output={"detail": str(e)[:300]})
             c = load_case(case_id)
             await do_escalate(c, "llm_unavailable", f"AI agent could not run ({describe(trigger)}). Handle this step "
                               "manually from the dashboard / call the family.",
