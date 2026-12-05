@@ -22,3 +22,4 @@ __pycache__/
 # local-only assets (video script, prompt, full screenshot set)
 docs/screenshots/
 docs/video/
+*.zip
