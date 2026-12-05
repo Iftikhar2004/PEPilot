@@ -61,10 +61,11 @@ async def _call(attempt: dict, messages: list, tools: list):
     extra = {}
     if attempt["provider"] == "gemini" or "gpt-oss" in attempt["model"]:
         extra["reasoning_effort"] = "low"  # thinking models: keep the agent fast
+    if tools:  # with no tools, send neither field: Groq rejects "tool_choice": null with a 400 on every model
+        extra["tools"] = _strict_schema(tools) if attempt["provider"] == "gemini" else tools
+        extra["tool_choice"] = "auto"
     return await _client(attempt).chat.completions.create(
-        model=attempt["model"], messages=messages,
-        tools=(_strict_schema(tools) if attempt["provider"] == "gemini" else tools) or None,
-        tool_choice="auto" if tools else None, temperature=0.1,
+        model=attempt["model"], messages=messages, temperature=0.1,
         # Groq counts max_tokens against the free per-minute token budget, so keep it tight there
         max_tokens=4096 if attempt["provider"] == "gemini" else 1024, **extra)
 

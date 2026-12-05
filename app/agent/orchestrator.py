@@ -16,7 +16,8 @@ from sqlmodel import select
 
 from ..core.config import settings
 from ..core.database import get_session
-from ..models import REPORTED, SEARCHING, TRIAGING, ClinicianDecision, Dose, Escalation, Facility, Message
+from ..models import (AWAITING_CLINICIAN, BOOKED, REPORTED, SEARCHING, STOCK_CONFIRMED, TRIAGING, ClinicianDecision, Dose,
+                      Escalation, Facility, Message)
 from ..safety import guards
 from .llm import LLMUnavailable, chat
 from .prompts import SYSTEM_PROMPT
@@ -64,6 +65,60 @@ def _search_pending(case_id: int) -> str | None:
     return None
 
 
+async def _fallback_search(case_id: int) -> str | None:
+    """Degraded mode: every AI model is busy but the location is known. Speed saves lives, so the code runs the
+    same first step the agent would (nearest open hospitals, widening 25 -> 40 -> 80 km) instead of waiting for AI."""
+    from .tools import set_status
+    c = load_case(case_id)
+    if c.status == REPORTED:
+        set_status(c, TRIAGING)  # the step record_report would have taken; the search tools are allowed from here
+    for radius in (25, 40, 80):
+        found = await execute(case_id, "find_facilities", {"radius_km": radius, "reason": "AI busy: fallback search"},
+                              actor="system")
+        ids = [x["facility_id"] for x in (found.get("candidates") or [])][:3]
+        if ids:
+            res = await execute(case_id, "start_stock_race", {"facility_ids": ids, "reason": "AI busy: fallback search"},
+                                actor="system")
+            return None if "error" in res else f"asked {len(ids)} hospitals within {radius} km for vaccine"
+    return None
+
+
+async def _fallback_step(case_id: int, trigger: dict) -> str | None:
+    """Degraded mode when every AI model is busy: for these triggers the next step is fixed, so the code takes it
+    through the same guarded tools (logged as 'system'). It checks the case state first, because the model may have
+    done part of the step before it failed. Returns what was done, or None."""
+    t = trigger.get("type")
+    why = {"reason": "AI busy: fixed next step taken by the system"}
+    c = load_case(case_id)
+    if t == "family_message" and c.lat is None and c.status in (REPORTED, TRIAGING):
+        # no AI to read the message, but a known town name ("Shikarpur", "کراچی") is enough to start searching
+        from ..services import geo
+        from .tools import save
+        hit = geo.lookup_place(trigger.get("text"))
+        if hit:
+            c.lat, c.lng, c.location_text = hit[0], hit[1], hit[2].title()
+            save(c)
+            log_event(case_id, "system", reason=f"AI busy: place '{c.location_text}' found in the offline gazetteer")
+    if _search_pending(case_id):
+        return await _fallback_search(case_id)
+    c = load_case(case_id)
+    if t == "stock_confirmed" and trigger.get("facility_id"):
+        done = []
+        if c.status in (SEARCHING, STOCK_CONFIRMED):
+            if "error" not in await execute(case_id, "book_visit", {"facility_id": trigger["facility_id"], **why}, actor="system"):
+                done.append("booked the visit")
+        if load_case(case_id).status == BOOKED:
+            if "error" not in await execute(case_id, "request_clinician_decision", dict(why), actor="system"):
+                done.append("asked the clinician to decide")
+        return " and ".join(done) or None
+    if t == "clinician_decided" and c.status == AWAITING_CLINICIAN:
+        with get_session() as s:
+            has_doses = s.exec(select(Dose).where(Dose.case_id == case_id)).first() is not None
+        if not has_doses and "error" not in await execute(case_id, "schedule_doses", dict(why), actor="system"):
+            return "scheduled the doses and sent the family their dates"
+    return None
+
+
 def describe(trigger: dict) -> str:
     t = trigger.get("type")
     return {
@@ -83,12 +138,17 @@ async def run_turn(case_id: int, trigger: dict) -> None:
         try:
             await _llm_turn(case_id, trigger)
         except LLMUnavailable as e:
-            log_event(case_id, "error", reason="All AI models are busy right now, so this step was handed to a person.",
-                      output={"detail": str(e)[:300]})
+            log_event(case_id, "error", reason="All AI models are busy right now.", output={"detail": str(e)[:300]})
+            done = await _fallback_step(case_id, trigger)
             c = load_case(case_id)
-            await do_escalate(c, "llm_unavailable", f"AI agent could not run ({describe(trigger)}). Handle this step "
-                              "manually from the dashboard / call the family.",
-                              notify_family=c.status in (REPORTED, TRIAGING, SEARCHING))
+            if done:
+                log_event(case_id, "system", reason=f"AI busy, so the system took the fixed next step: {done}.")
+                await do_escalate(c, "llm_unavailable", f"AI agent was busy ({describe(trigger)}). The system {done}; "
+                                  "please check the case.")
+            else:
+                await do_escalate(c, "llm_unavailable", f"AI agent could not run ({describe(trigger)}). Handle this step "
+                                  "manually from the dashboard / call the family.",
+                                  notify_family=c.status in (REPORTED, TRIAGING, SEARCHING))
 
 
 async def _safety_guards(case_id: int, trigger: dict) -> bool:

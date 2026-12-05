@@ -64,12 +64,12 @@ TEMPLATES: dict[str, dict[str, str]] = {
         "en": "Thank you for telling us. A PEPilot team member will contact you to help.",
     },
     "medical_forward": {
-        "ur": "میں طبی سوالات کا جواب نہیں دے سکتا۔ آپ کا سوال ڈاکٹر کو بھیج دیا گیا ہے، وہ جواب دیں گے۔ اگر مریض کی حالت زیادہ خراب لگے تو ابھی قریبی ایمرجنسی جائیں۔",
-        "en": "I cannot answer medical questions. I have sent your question to a doctor, who will reply. If the patient seems very unwell, go to the nearest emergency now.",
+        "ur": "میں طبی سوالات کا جواب نہیں دے سکتا۔ آپ کا سوال ڈاکٹر کو بھیج دیا گیا ہے، وہ جواب دیں گے۔ اگر مریض کی حالت زیادہ خراب لگے تو ابھی قریبی ایمرجنسی جائیں یا 1122 پر کال کریں۔",
+        "en": "I cannot answer medical questions. I have sent your question to a doctor, who will reply. If the patient seems very unwell, go to the nearest emergency now or call 1122.",
     },
     "danger": {
-        "ur": "⚠️ ابھی فوراً قریبی ہسپتال کی ایمرجنسی جائیں۔ انتظار نہ کریں۔ ہماری ٹیم کو اطلاع دے دی گئی ہے، وہ آپ کو کال کریں گے۔",
-        "en": "⚠️ Go to the nearest hospital EMERGENCY now. Do not wait. Our team has been alerted and will call you.",
+        "ur": "⚠️ ابھی فوراً قریبی ہسپتال کی ایمرجنسی جائیں، یا ریسکیو 1122 پر کال کریں۔ انتظار نہ کریں۔ ہماری ٹیم کو اطلاع دے دی گئی ہے، وہ آپ کو کال کریں گے۔",
+        "en": "⚠️ Go to the nearest hospital EMERGENCY now, or call Rescue 1122. Do not wait. Our team has been alerted and will call you.",
     },
     "dose_recorded": {"ur": "دن {day} کی خوراک درج ہو گئی ✔", "en": "Day {day} dose recorded ✔"},
     "course_complete": {

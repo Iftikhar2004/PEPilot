@@ -130,7 +130,8 @@ sequenceDiagram
 | 7 | **Booking:** directions, ETA and a Google Maps link to the family; heads-up to the hospital | |
 | 8 | **Clinician approval:** on the dashboard **or a secure, case-specific phone link** (QR, or sent on WhatsApp) | Doctor stays in command |
 | 9 | **Course follow-up:** reminders the evening before and the morning of each dose; missed dose → asks why → re-books → escalates money/transport | Attacks the 1-in-5 drop-out |
-| 10 | **Safety rules in code:** danger signs → emergency + human; medical questions → doctor; the AI cannot send free text to families | No harmful advice |
+| 10 | **Safety rules in code:** danger signs → emergency + Rescue 1122 + human; medical questions → doctor; the AI cannot send free text to families | No harmful advice |
+| 10b | **Still works when the AI is down:** if every model is busy, code takes the fixed next step (search from a pin or a known town, book the hospital that said yes, schedule the clinician's course) and alerts a person | A rate limit never leaves a family waiting |
 | 11 | **One Health surveillance:** bite **hotspots** (≥3 bites within 3 km in 14 days) with **one-click alert to animal-control / dog-vaccination teams**; stock-out rate per hospital and district | Rabies is eliminated by vaccinating dogs; human bite data rarely reaches those teams |
 | 12 | **Bite and PEP registry export (CSV)** for the district health office, without names or numbers | The data Pakistan doesn't collect today |
 | 13 | **Agent evaluation page:** 5 real scenarios against the live AI | Measured, not claimed |
@@ -290,7 +291,7 @@ docs/         PRD, architecture, technical brief, run log, setup guide, images
 |---|---|---|
 | Backend | Python, FastAPI, SQLModel, httpx | Async, typed, one small service |
 | Database | **SQLite** (Postgres-ready via `DATABASE_URL`) | Zero setup; every case, message and AI step is stored |
-| Agent AI | **Groq** `gpt-oss-120b` → `gpt-oss-20b` → `qwen3.8-27b` → **Gemini** `gemini-3.8-flash` → human | Free tiers; each model has its own rate limit; waits and retries on limits |
+| Agent AI | **Groq** `gpt-oss-120b` → `gpt-oss-20b` → **Gemini** `gemini-3.8-flash` → human | Free tiers; each model has its own rate limit; waits and retries on limits |
 | Voice | Groq **Whisper** (`whisper-large-v3`, Urdu) | Speak instead of type |
 | Channels | **WhatsApp Cloud API** (official) + **web chat** | What families use; web chat needs no app or number |
 | Maps & places | Leaflet + OpenStreetMap, offline gazetteer, Nominatim fallback | Free, nationwide |
@@ -323,6 +324,8 @@ cp .env.example .env               # paste your free keys (instructions inside t
 
 **Deploy:** Render → *New → Blueprint* → this repo ([`render.yaml`](render.yaml)) → add the keys → set the WhatsApp
 webhook to `https://<app>.onrender.com/webhooks/whatsapp`.
+On a public demo, also set `ADMIN_PASSWORD` (locks *Reset demo*, the demo clock and *Run evaluation* for visitors) and
+`DATABASE_URL` (a free [Neon](https://neon.tech) Postgres URL, so cases survive redeploys).
 
 ## 10. Walkthrough: test it yourself
 
@@ -351,7 +354,7 @@ webhook to `https://<app>.onrender.com/webhooks/whatsapp`.
 | Functionality | 20% | Deployed; live end to end on web chat / WhatsApp + dashboard; evaluation 5/5; offline test suite |
 | Innovation | 15% | Stock race + stock memory; One Health hotspot alerts; phone approval links; not in the brief's examples |
 | Impact / potential | 15% | Preventable child deaths; nationwide coverage; bite and stock data Pakistan lacks; fits *Zero by 30* |
-| Responsible autonomy | 15% | Clinician decides all medicine; fixed templates; code-enforced state machine; guards before AI; human fallback |
+| Responsible autonomy | 15% | Clinician decides all medicine; fixed templates; code-enforced state machine; guards before AI; degraded mode when AI is down; human fallback |
 | Demo clarity | 10% | Agent activity panel, live map, Time Machine, run-log export, pitch slides |
 
 ## 12. Data, privacy and honesty

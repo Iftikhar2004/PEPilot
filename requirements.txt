@@ -7,3 +7,4 @@ httpx==0.29.0
 openai==3.63.0
 python-dotenv==1.2.4
 python-multipart==0.0.34
+psycopg[binary]==3.3.9  # Postgres driver (e.g. free Neon) when DATABASE_URL is set; unused with SQLite

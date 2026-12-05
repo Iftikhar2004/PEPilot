@@ -93,7 +93,7 @@ def save(obj):
 STATUS_LABEL = {
     "REPORTED": "Reported", "TRIAGING": "Triaging", "SEARCHING": "Finding vaccine", "STOCK_CONFIRMED": "Stock confirmed",
     "BOOKED": "Booked", "AWAITING_CLINICIAN": "Needs clinician", "COURSE_ACTIVE": "Course active", "COMPLETED": "Completed",
-    "ESCALATED": "Escalated", "REFERRED": "Referred", "LOST_TO_FOLLOW_UP": "Lost to follow-up",
+    "ESCALATED": "Escalated", "REFERRED": "Referred", "LOST_TO_FOLLOW_UP": "Lost to follow-up", "CLOSED": "Closed",
 }
 
 
@@ -449,6 +449,11 @@ async def schedule_doses(case: Case) -> dict:
 async def record_reply_reason(case: Case, category: str, summary: str = "") -> dict:
     with get_session() as s:
         dose = s.exec(select(Dose).where(Dose.case_id == case.id, Dose.status == "missed").order_by(Dose.day_number)).first()
+        if dose is None:
+            # The model sometimes re-books before classifying the reason: the dose is "scheduled" again by then.
+            # Store the reason on that re-booked dose so the registry and the escalation still name the right day.
+            dose = s.exec(select(Dose).where(Dose.case_id == case.id, Dose.status == "scheduled", Dose.reschedule_count > 0,
+                                             Dose.missed_reason == None).order_by(Dose.day_number)).first()  # noqa: E711
         if dose:
             dose.missed_reason = category
             s.add(dose)

@@ -18,7 +18,7 @@ services:
       - key: GROQ_MODEL
         value: openai/gpt-oss-120b
       - key: GROQ_BACKUP_MODEL
-        value: openai/gpt-oss-20b,qwen/qwen3.8-27b
+        value: openai/gpt-oss-20b
       - key: GEMINI_MODEL
         value: gemini-3.8-flash
       - key: WHATSAPP_TOKEN
@@ -38,6 +38,10 @@ services:
       - key: PUBLIC_BASE_URL
         sync: false
       - key: DASHBOARD_PASSWORD
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DATABASE_URL
         sync: false
       - key: SECRET_KEY
         generateValue: true

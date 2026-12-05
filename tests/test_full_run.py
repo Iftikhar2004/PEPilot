@@ -10,8 +10,8 @@ from app.channels import messaging
 from app.content.seed import seed_facilities
 from app.core import clock
 from app.core.database import get_session, init_db
-from app.models import (AWAITING_CLINICIAN, COURSE_ACTIVE, ESCALATED, SEARCHING, Case, Dose, Escalation, Message,
-                        StockRace)
+from app.models import (AWAITING_CLINICIAN, COURSE_ACTIVE, ESCALATED, SEARCHING, AgentEvent, Case, Dose, Escalation,
+                        Message, StockRace)
 from app.services import care, intake, scheduler, stock_race
 from tests.fake_llm import FakeLLM, call, last_tool_result
 
@@ -118,8 +118,43 @@ async def scenario(llm: FakeLLM):
         raise orchestrator.LLMUnavailable("rate limited")
     orchestrator.chat = down
     c2 = await intake.family_message("sim", "sim-test-2", text="Larkana mein kutte ne kaata", wait=True)
-    assert family_templates(c2.id) == ["first_aid", "help_coming"]
+    # a known town in the text is enough: the system starts the search itself, and a person is still alerted
+    assert family_templates(c2.id) == ["first_aid", "searching"]
+    assert get(Case, id=c2.id)[0].status == SEARCHING
     assert any(e.reason_code == "llm_unavailable" for e in get(Escalation, case_id=c2.id))
+    # no place it can recognise: first aid + a person takes over (no guessing)
+    c2b = await intake.family_message("sim", "sim-test-2b", text="mere bete ko kutte ne kaata", wait=True)
+    assert family_templates(c2b.id) == ["first_aid", "help_coming"]
+
+    # 9. every AI model down but the family shared a location pin -> the code still starts the vaccine search
+    c3 = await intake.family_message("sim", "sim-test-3", lat=27.955, lng=68.638, wait=True)
+    races = get(StockRace, case_id=c3.id)
+    assert len(races) == 1 and races[0].facility_ids, "fallback search did not start"
+    assert get(Case, id=c3.id)[0].status == SEARCHING
+    assert any(e.reason_code == "llm_unavailable" for e in get(Escalation, case_id=c3.id))
+    # ...and the fixed next steps still happen: hospital says yes -> booked; clinician decides -> doses scheduled
+    fid = int(races[0].facility_ids.split(",")[0])
+    await stock_race.stock_reply(races[0].id, fid, "yes", wait=True)
+    assert get(Case, id=c3.id)[0].status == AWAITING_CLINICIAN and "booked" in family_templates(c3.id)
+    assert await care.clinician_decision(c3.id, "III", True, "who_id_1wk", True, wait=True) == {"ok": True}
+    assert get(Case, id=c3.id)[0].status == COURSE_ACTIVE and len(get(Dose, case_id=c3.id)) == 3
+
+    # 10. the AI books the visit, then fails mid-step: the fallback finishes the step without repeating the booking
+    c4 = await intake.family_message("sim", "sim-test-4", lat=27.955, lng=68.638, wait=True)
+    race4 = get(StockRace, case_id=c4.id)[0]
+    fid4 = int(race4.facility_ids.split(",")[0])
+    calls = {"n": 0}
+
+    async def book_then_fail(messages, tools):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return await FakeLLM().then(lambda m: [call("book_visit", facility_id=fid4)]).chat(messages, tools)
+        raise orchestrator.LLMUnavailable("rate limited")
+    orchestrator.chat = book_then_fail
+    await stock_race.stock_reply(race4.id, fid4, "yes", wait=True)
+    assert get(Case, id=c4.id)[0].status == AWAITING_CLINICIAN
+    blocked = [e for e in get(AgentEvent, case_id=c4.id) if e.kind == "guard" and "blocked" in (e.reason or "")]
+    assert not blocked, [e.reason for e in blocked]
     clock.reset()
 
 

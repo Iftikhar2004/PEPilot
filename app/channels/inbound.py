@@ -11,7 +11,7 @@ from ..content.templates import render
 from ..core import events as bus
 from ..core.config import settings
 from ..core.database import get_session
-from ..models import ACTIVE_STATES, COMPLETED, Case, Facility
+from ..models import ACTIVE_STATES, CLOSED, Case, Facility
 from ..services.intake import family_message, find_or_create_case
 from ..services.stock_race import stock_reply
 from . import messaging, speech, whatsapp
@@ -65,7 +65,7 @@ async def on_text(channel: str, chat_id: str, text: str) -> None:
         with get_session() as s:
             for c in s.exec(select(Case).where(Case.channel == channel, Case.chat_id == chat_id,
                                                Case.status.in_(ACTIVE_STATES))).all():
-                c.status = COMPLETED
+                c.status = CLOSED
                 s.add(c)
             s.commit()
         await reply(channel, chat_id, "New case started. Describe what happened.")

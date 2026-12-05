@@ -40,7 +40,7 @@ class Settings:
         self.GROQ_API_KEY = _str("GROQ_API_KEY")
         self.GROQ_MODEL = _str("GROQ_MODEL", "openai/gpt-oss-120b")
         # comma-separated; each Groq model has its own free per-minute limit
-        self.GROQ_BACKUP_MODEL = _str("GROQ_BACKUP_MODEL", "openai/gpt-oss-20b,qwen/qwen3.8-27b")
+        self.GROQ_BACKUP_MODEL = _str("GROQ_BACKUP_MODEL", "openai/gpt-oss-20b")
         self.GEMINI_API_KEY = _str("GEMINI_API_KEY")
         self.GEMINI_MODEL = _str("GEMINI_MODEL", "gemini-3.8-flash")
         self.LLM_ENABLED = _bool("LLM_ENABLED", True) and bool(self.llm_chain)
@@ -66,6 +66,8 @@ class Settings:
         self.MAX_TOOL_CALLS_PER_TURN = _int("MAX_TOOL_CALLS_PER_TURN", 12)
         self.DEMO_MODE = _bool("DEMO_MODE", True)
         self.DASHBOARD_PASSWORD = _str("DASHBOARD_PASSWORD", "")
+        # Locks the actions that change or spend the shared demo (reset, demo clock, evaluation run). Empty = open.
+        self.ADMIN_PASSWORD = _str("ADMIN_PASSWORD", "")
         # signs clinician approval links; random per run unless set (links then survive restarts)
         self.SECRET_KEY = _str("SECRET_KEY") or secrets.token_hex(32)
 

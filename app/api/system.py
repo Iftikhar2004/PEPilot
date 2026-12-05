@@ -18,7 +18,7 @@ from ..core.database import engine, get_session, init_db
 from ..models import COMPLETED, COURSE_ACTIVE, Case, Dose, Escalation, Facility, StockReply
 from ..safety.selftest import run_checks
 from ..services import scheduler
-from .deps import require_staff
+from .deps import require_admin, require_staff
 
 router = APIRouter(prefix="/api", dependencies=[Depends(require_staff)])
 
@@ -72,7 +72,7 @@ def metrics():
         "median_minutes_to_confirmed_stock": round(statistics.median(mins), 1) if mins else None,
         "doses_given": sum(1 for d in doses if d.status == "given"), "doses_total": len(doses),
         "doses_missed": sum(1 for d in doses if d.status == "missed"),
-        "active_cases": sum(1 for c in cases if c.status not in (COMPLETED,)),
+        "active_cases": sum(1 for c in cases if c.status not in (COMPLETED, "CLOSED")),
         "open_escalations": sum(1 for e in escs if e.status == "open"), "missed_reasons": reasons,
     }
 
@@ -108,7 +108,7 @@ class TimeJump(BaseModel):
     preset: str | None = None  # eve_before_next_dose | morning_of_next_dose | night_of_next_dose | reset
 
 
-@router.post("/demo/time")
+@router.post("/demo/time", dependencies=[Depends(require_admin)])
 async def time_machine(body: TimeJump):
     if not settings.DEMO_MODE:
         raise HTTPException(403, "Time Machine is only available in demo mode")
@@ -133,7 +133,7 @@ async def time_machine(body: TimeJump):
     return {"now": clock.now(), "offset_hours": clock.offset_hours()}
 
 
-@router.post("/demo/reset")
+@router.post("/demo/reset", dependencies=[Depends(require_admin)])
 def demo_reset():
     if not settings.DEMO_MODE:
         raise HTTPException(403, "only in demo mode")

@@ -18,7 +18,7 @@ what is allowed.** Each trigger (family message, hospital reply, timeout, clinic
 1. **Safety guards (code):** WHO first aid is sent instantly; danger signs → emergency message + blocking escalation;
    medical questions → forwarded to a clinician, never answered.
 2. **Plan and act (AI):** the model sees the case snapshot and *only the tools allowed in the current state*.
-3. **Fallback:** Groq `gpt-oss-120b` → `gpt-oss-20b` → `qwen3.8-27b` → Gemini `gemini-3.8-flash`; if all are busy, the
+3. **Fallback:** Groq `gpt-oss-120b` → `gpt-oss-20b` → Gemini `gemini-3.8-flash`; if all are busy, the
    step is handed to a person. Max 12 tool calls per turn.
 
 ## 3. Tools
