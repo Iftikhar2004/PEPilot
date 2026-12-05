@@ -1,366 +1,339 @@
 <div align="center">
 
-# 🛡️ PEPilot
+<img src="web/img/logo.svg" width="84" alt="PEPilot logo">
 
-### Agentic AI co-pilot for rabies post-exposure care
+# PEPilot
 
-**Your co-pilot from bite to last dose. The clinician decides; PEPilot does the rest.**
+### Agentic AI co-pilot for rabies post-exposure care in Pakistan
 
-*کاٹ سے آخری ٹیکے تک، آپ کا ساتھی* — "From the bite to the last vaccine, your companion"
+**From the bite to the last dose. The clinician decides; PEPilot does the rest.**
+
+*کاٹ سے آخری ٹیکے تک، آپ کا ساتھی*
+
+[**Live demo**](https://pepilot.onrender.com) · [**Family web chat**](https://pepilot.onrender.com/chat) · [Pitch slides](https://pepilot.onrender.com/static/pitch.html) · [Video script](docs/video/VIDEO_SCRIPT.md) · [Product spec](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md)
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-data-003B57?logo=sqlite&logoColor=white)
 ![WhatsApp](https://img.shields.io/badge/WhatsApp-Cloud%20API-25D366?logo=whatsapp&logoColor=white)
-![AI](https://img.shields.io/badge/AI-Groq%20%7C%20Gemini%20(free%20tier)-6E44FF)
+![AI](https://img.shields.io/badge/AI-Groq%20%7C%20Gemini-6E44FF)
+![Evaluation](https://img.shields.io/badge/evaluation-5%2F5%20scenarios-138A4B)
 ![Cost](https://img.shields.io/badge/running%20cost-%240-brightgreen)
 
-Softcom '27 Hackathon · ACM GIKI Chapter · Track: **Agentic AI for Humanity**
+**Softcom '27 Hackathon** · ACM GIKI Chapter · Track: **Agentic AI for Humanity**
+**Team OneMan Army** · built solo by **Iftikhar Ali**
+
+<img src="docs/screenshots/17-overview-dashboard.png" alt="PEPilot command center" width="92%">
 
 </div>
 
 ---
 
-## Table of contents
-1. [The problem](#1-the-problem)
-2. [Who we built it for](#2-who-we-built-it-for)
-3. [What PEPilot does](#3-what-pepilot-does)
-4. [Why it is agentic, and why it is safe](#4-why-it-is-agentic-and-why-it-is-safe)
-5. [Architecture](#5-architecture)
-6. [Tech stack (100% free tier)](#6-tech-stack-100-free-tier)
-7. [Getting started](#7-getting-started)
-8. [Demo walkthrough](#8-demo-walkthrough)
-9. [How PEPilot maps to the judging criteria](#9-how-pepilot-maps-to-the-judging-criteria)
-10. [Data, privacy and honesty](#10-data-privacy-and-honesty)
-11. [Limitations and roadmap](#11-limitations-and-roadmap)
-12. [Literature review](#12-literature-review)
-13. [References](#13-references)
-14. [Credits](#14-credits)
+## Contents
+1. [The problem](#1-the-problem) · 2. [Who it is for](#2-who-it-is-for) · 3. [The solution](#3-the-solution-one-agent-one-job) · 4. [Features](#4-features) · 5. [Agentic and safe](#5-why-it-is-agentic-and-why-it-is-safe) · 6. [Evaluation](#6-measured-not-claimed) · 7. [Architecture](#7-architecture) · 8. [Tech stack](#8-tech-stack-100-free-tier) · 9. [Run it](#9-run-it) · 10. [Walkthrough](#10-walkthrough-test-it-yourself) · 11. [Judging criteria](#11-how-pepilot-maps-to-the-judging-criteria) · 12. [Data and privacy](#12-data-privacy-and-honesty) · 13. [Limitations and roadmap](#13-limitations-and-roadmap) · 14. [Literature review](#14-literature-review) · 15. [References](#15-references) · [Team](#team)
 
 ---
 
 ## 1. The problem
 
-Rabies is almost always fatal once symptoms start, and **almost entirely preventable**: wash the wound immediately
-and complete post-exposure prophylaxis (**PEP**: the vaccine course, plus immunoglobulin for severe bites) on time.
-In Pakistan, people still die of it because the path from a bite to the last dose breaks at every step.
+Rabies is almost always fatal once symptoms start, and **almost entirely preventable**: wash the wound at once and
+complete post-exposure prophylaxis (**PEP**: the vaccine course, plus immunoglobulin for severe bites) on time.
+In Pakistan people still die of it, because the path from a bite to the last dose breaks at every step.
 
 | Fact | Figure | Source |
 |---|---|---|
 | Rabies deaths in Pakistan per year | **~1,000** (2025 estimates); older estimates **2,000–5,000**, mostly children | [1], [2], [3] |
-| Dog-bite cases at a single Karachi hospital (Indus, 2024) | **15,000+** bites, **8** rabies deaths | [4] |
-| Rabies deaths at Indus Hospital & JPMC, 2009–2019 | **129** deaths, **none** had received PEP; most travelled to Karachi after failing to get treatment in interior Sindh | [5] |
-| Public facilities in Punjab with **no** anti-rabies vaccine (2019) | **83%** (1,732 of 2,091) and **88%** (1,851 of 2,118) in two separate surveys | [6], [7] |
-| National vaccine shortfall | **800,000+ doses**; child deaths in rural Sindh after families could not find vaccine or immunoglobulin | [8], [9] |
-| People in Punjab & KP who did **not** see a doctor after a suspected bite | **60%** (survey of 1,466 people); 55% said local facilities were inadequate | [10] |
-| Bite victims at Pakistani government hospitals | **50–70 new victims a day** per hospital | [11] |
-| Patients who drop out of PEP | ~**1 in 5** did not complete the 4-dose course (Bangladesh); main reasons for missed doses: **money (30%)** and **forgetting (23%)** (Kenya) | [13], [12] |
-| Effect of phone reminders | SMS reminders made completion **~3× more likely** (OR 3.37, Kenya); in Karachi, SMS raised on-time vaccine uptake **96.0% vs 86.4%** | [12], [14] |
-| Global burden | **~59,000** deaths a year, **40% children**; WHO goal: **Zero by 30** | [15] |
+| Dog-bite cases at one Karachi hospital (Indus, 2024) | **15,000+** bites, **8** rabies deaths | [4] |
+| Rabies deaths at Indus Hospital and JPMC, 2009–2019 | **129** deaths, **none** had received PEP; most had failed to get treatment in interior Sindh | [5] |
+| Punjab public facilities with **no** anti-rabies vaccine (2019) | **83%** (1,732 of 2,091) and **88%** (1,851 of 2,118) in two surveys | [6], [7] |
+| National vaccine shortfall | **800,000+ doses**; child deaths in rural Sindh | [8], [9] |
+| People who did **not** see a doctor after a suspected bite (Punjab and KP) | **60%** of 1,466; 55% said facilities were inadequate | [10] |
+| Bite victims per government hospital | **50–70 new victims a day** | [11] |
+| Patients who drop out | ~**1 in 5** did not finish the 4-dose course (Bangladesh); missed doses due to **money (30%)** and **forgetting (23%)** (Kenya) | [13], [12] |
+| Effect of phone reminders | ~**3x** more likely to finish (OR 3.37, Kenya); Karachi SMS trial **96.0% vs 86.4%** on-time uptake | [12], [14] |
+| Global burden | **~59,000** deaths a year, **40% children**; WHO goal **Zero by 30** | [15] |
 
-**Three gaps kill people:**
-1. **"Where is the vaccine?"** There is no public, live database of anti-rabies vaccine stock, so families travel
-   from hospital to hospital and lose hours that matter.
-2. **"Is this serious?"** Families delay, use home remedies, and don't know what to do in the first minutes.
-3. **"Did they finish?"** Even when treatment starts, doses are missed because of money, transport and forgetting,
-   and no one follows up.
+<img src="docs/screenshots/02-problem-statistics.png" alt="Problem statistics" width="100%">
 
-> **The gap PEPilot fills:** the studies below each test one piece (SMS reminders, bite-case apps, supply surveys).
-> In our search **we did not find** a tool that joins them into one loop: *confirm stock → book the visit → clinician
-> decides → track and chase every dose → escalate to a human.* That closed, agent-driven loop is our contribution.
+**Three gaps kill people**
+1. **"Where is the vaccine?"** No public, live database of vaccine stock. Families travel hospital to hospital.
+2. **"What do we do now?"** Families delay, use home remedies, and don't know the first steps.
+3. **"Did they finish?"** Doses are missed because of money, transport and forgetting, and nobody follows up.
 
----
+> In our search **we did not find** a tool that joins these into one loop: *confirm stock → book the visit →
+> clinician decides → track and chase every dose → escalate to a human*. That closed loop is PEPilot.
 
-## 2. Who we built it for
+## 2. Who it is for
 
-| Brief's question | Our answer |
+| The brief's question | Our answer |
 |---|---|
-| **Who exactly is the user?** | A mother in a village near Shikarpur, Sindh, sharing one smartphone with the family. Her 8-year-old was bitten by a stray dog at 7 pm. The nearest THQ hospital often has no vaccine and she doesn't know where else to go. |
-| **What single goal does the agent pursue?** | Get the child the first vaccine dose at a facility with **confirmed** stock as fast as possible, then make sure **every** remaining dose happens. |
-| **What can the agent do alone, and what needs a human?** | Alone: first aid, triage questions, finding facilities, asking them for stock, booking, reminders, chasing missed doses. **Human:** bite category, immunoglobulin, vaccine regimen, any medical question, danger signs, money/transport barriers, unreachable families. |
-| **What does success look like after one run?** | Within minutes the family has a facility that has **confirmed** stock, directions and an ETA; the clinician has recorded dose 1; all later doses are scheduled with reminders. |
+| **Who exactly is the user?** | A mother in a village near Shikarpur, Sindh, sharing one smartphone with the family. Her 8-year-old was bitten by a stray dog at 7 pm. The nearest hospital often has no vaccine. |
+| **Single goal?** | Get the child the first dose at a facility with **confirmed** stock as fast as possible, then make sure **every** remaining dose happens. |
+| **What can the agent do alone, what needs a human?** | Alone: first aid, triage questions, searching, asking hospitals, booking, reminders, chasing missed doses. **Human:** bite category, immunoglobulin, regimen, medical questions, danger signs, money/transport barriers. |
+| **Success after one run?** | Within minutes the family has a hospital that **confirmed** stock, directions and an ETA; the clinician has approved the course; every later dose is scheduled with reminders. |
 
-Secondary users: the **facility focal person** (answers stock checks with one tap) and the **clinician /
-coordinator** (approves medical decisions and handles escalations on the dashboard).
+Also served: the **hospital focal person** (answers stock checks with one tap), the **clinician** (approves on the
+dashboard or a phone link) and the **district health / animal-control team** (bite hotspots and registry).
 
----
+## 3. The solution: one agent, one job
 
-## 3. What PEPilot does
+<img src="docs/screenshots/03-solution-workflow.png" alt="PEPilot workflow" width="100%">
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant F as Family (WhatsApp / web chat)
     participant A as PEPilot agent
-    participant H as Hospitals (3 at once)
+    participant H as Hospitals (in parallel)
     participant C as Clinician
     F->>A: "Mere bete ko kutte ne kaata…" (text, Urdu voice note or location)
-    A-->>F: WHO first aid instantly (wash 15 min, no home remedies)
+    A-->>F: WHO first aid instantly (sent by code)
     A-->>F: asks only what is missing
-    A->>H: "Anti-rabies vaccine available NOW?" ✅ / ❌ buttons, in parallel
+    A->>H: "Anti-rabies vaccine available NOW?" YES / NO
     H-->>A: first YES wins (silence → wider search → referral + human)
     A-->>F: confirmed hospital, distance, ETA, directions
-    A-->>H: heads-up: patient coming
-    A->>C: approval card: category, RIG, regimen
-    C-->>A: decision + dose 1 given
-    A-->>F: dose dates, reminders the evening before & morning of each dose
+    A->>C: approval card or secure phone link
+    C-->>A: category, RIG, regimen, dose 1 given
+    A-->>F: dose dates + reminders
     F-->>A: missed dose: "rickshaw ke paise nahi the"
-    A-->>F: re-booked for tomorrow
-    A->>C: escalation: arrange transport support
+    A-->>F: re-booked
+    A->>C: escalation with a suggested action
 ```
 
-**Step by step**
-1. **Report:** the family writes in Urdu, Roman Urdu or English, sends an **Urdu voice note** (transcribed with
-   Whisper), or shares a **location pin**.
-2. **First aid in seconds:** the fixed WHO wound-washing message is sent by code before any AI step, so it goes out
-   even if every model is down.
-3. **Understand:** the AI extracts age, bite site, bleeding, time, animal status and location, and asks **only**
-   for what is missing, in one message.
-4. **Stock race (signature feature):** as soon as the location is known (no waiting for other details), the AI
-   asks the **3 nearest open facilities at the same time**. First **YES** wins; the others are told "no longer
-   needed". If all say no or stay silent, it widens the radius; after that it refers the family to a major
-   hospital and alerts a human.
-5. **Stock memory:** facilities that said NO recently are skipped; ones that said YES are asked first. Over time this
-   builds the stock map Pakistan doesn't have.
-6. **Book:** the family gets the hospital, distance, ETA and a Google Maps link; the hospital gets a heads-up card.
-7. **Clinician decides:** WHO exposure category, immunoglobulin and regimen are recorded by a clinician. The agent
-   **cannot** schedule doses until this happens.
-8. **Course follow-up:** reminders the evening before and the morning of each dose. A missed dose triggers "what
-   stopped you?"; the AI classifies the reply (forgot, money, transport, fear, unwell, …), re-books, and escalates
-   money/transport problems to a coordinator with a concrete suggested action.
-9. **Run log:** every case exports a full trace (Markdown/JSON): the bite and treatment record Pakistan lacks.
-10. **Clinician approves from their phone:** a signed, case-specific link (QR on the dashboard, or sent to the
-    clinician's WhatsApp) opens one screen with the case summary and the decision form. No login, no dashboard.
-11. **Read aloud:** every PEPilot message in the web chat has a *Listen* button (Urdu, then English) for families
-    who cannot read well, using the phone's built-in speech.
-12. **Stock-out surveillance:** the Hospitals page shows each hospital's YES/NO answers over 7 days and its
-    stock-out rate, data no public system in Pakistan collects today.
+## 4. Features
 
----
+| | Feature | Why it matters |
+|---|---|---|
+| 1 | **Report in any form:** WhatsApp or web chat, Urdu / Roman Urdu / English text, **Urdu voice notes** (Whisper), **location pin** | Low-literacy families just speak; no app or sign-up |
+| 2 | **WHO first aid in seconds**, sent by code before any AI step | Works even if every AI model is down |
+| 3 | **AI understanding:** extracts age, bite site, bleeding, time, animal, place; asks only what is missing | No long forms |
+| 4 | **Stock race:** the 3 nearest *open* hospitals are asked at once; first YES wins; silence widens 25 → 40 → 80 km; then the nearest regional referral clinic + a human | Solves "no public stock database" in minutes |
+| 5 | **Stock memory:** hospitals that said NO recently are skipped, YES are asked first | Fewer wasted trips |
+| 6 | **Nationwide:** 159 synthetic hospitals in **48 districts across every province**, offline gazetteer (English + Urdu), free OpenStreetMap lookup for any other village | Not just one town |
+| 7 | **Booking:** directions, ETA and a Google Maps link to the family; heads-up to the hospital | |
+| 8 | **Clinician approval:** on the dashboard **or a secure, case-specific phone link** (QR, or sent on WhatsApp) | Doctor stays in command |
+| 9 | **Course follow-up:** reminders the evening before and the morning of each dose; missed dose → asks why → re-books → escalates money/transport | Attacks the 1-in-5 drop-out |
+| 10 | **Safety rules in code:** danger signs → emergency + human; medical questions → doctor; the AI cannot send free text to families | No harmful advice |
+| 11 | **One Health surveillance:** bite **hotspots** (≥3 bites within 3 km in 14 days) with **one-click alert to animal-control / dog-vaccination teams**; stock-out rate per hospital and district | Rabies is eliminated by vaccinating dogs; human bite data rarely reaches those teams |
+| 12 | **Bite and PEP registry export (CSV)** for the district health office, without names or numbers | The data Pakistan doesn't collect today |
+| 13 | **Agent evaluation page:** 5 real scenarios against the live AI | Measured, not claimed |
+| 14 | **Listen button:** reads messages aloud (Urdu, then English) | For families who cannot read |
+| 15 | **Full audit trail:** every AI decision, tool call and human action, exportable per case | Transparency |
 
-## 4. Why it is agentic, and why it is safe
+<table>
+<tr>
+<td width="33%"><img src="docs/screenshots/05-family-reports-bite-first-aid.png" alt="Family chat"></td>
+<td width="33%"><img src="docs/screenshots/07-hospital-phone-stock-check.png" alt="Hospital phone"></td>
+<td width="33%"><img src="docs/screenshots/10-clinician-approves-on-phone.png" alt="Clinician phone approval"></td>
+</tr>
+<tr>
+<td align="center"><sub>Family: first aid in seconds</sub></td>
+<td align="center"><sub>Hospital: one-tap stock check</sub></td>
+<td align="center"><sub>Clinician: approve from the phone</sub></td>
+</tr>
+</table>
 
-**Act, don't chat.** PEPilot's output is a done task (a confirmed facility, a booked visit, a scheduled course),
-not a paragraph. The agent plans, calls real tools, and is re-triggered by replies, timeouts and the clock.
+## 5. Why it is agentic, and why it is safe
+
+**Act, don't chat.** The output is a done task (a confirmed hospital, a booked visit, a scheduled course), not a
+paragraph. The agent plans, calls real tools, and is re-triggered by replies, timeouts and the clock.
+
+<img src="docs/screenshots/06-dashboard-case-vaccine-search.png" alt="Agent activity" width="100%">
 
 | Agent tool | What it does |
 |---|---|
-| `record_report` | Turns a free-text / voice report into structured case fields |
-| `ask_missing` | Asks every missing detail in one templated message (never re-asks) |
-| `find_facilities` | Ranks nearby facilities: open now, distance, stock memory |
-| `start_stock_race` | Messages up to 3 facilities in parallel with YES/NO buttons |
-| `check_stock_race` | Reads replies so far |
-| `book_visit` | Books the confirmed facility; directions to family, heads-up to facility |
-| `request_clinician_decision` | Opens the human approval card |
-| `schedule_doses` | Builds the course from the clinician's regimen |
-| `record_reply_reason`, `reschedule_dose` | Missed-dose follow-up |
-| `escalate`, `refer_to_major_hospital` | Hands work to a human / referral hospital |
-| `send_template`, `wait` | Fixed messages only; end the turn |
-
-**Human approval points & failure handling**
+| `record_report` | Free text / voice → structured case fields (with offline + online place lookup) |
+| `ask_missing` | Asks every missing detail in one message (never re-asks) |
+| `find_facilities` | Ranks nearby hospitals: open now, distance, stock memory |
+| `start_stock_race` / `check_stock_race` | Asks up to 3 hospitals in parallel; reads answers |
+| `book_visit` | Books the confirmed hospital; directions to family, heads-up to hospital |
+| `request_clinician_decision` | Opens the approval card and sends the secure phone link |
+| `schedule_doses` / `reschedule_dose` | Builds and repairs the course from the clinician's regimen |
+| `record_reply_reason` | Classifies why a dose was missed |
+| `escalate` / `refer_to_major_hospital` | Hands work to a person / nearest regional rabies clinic |
+| `send_template` / `wait` | Fixed messages only; ends the turn |
 
 | Situation | PEPilot does | A human does |
 |---|---|---|
 | Bite reported | First aid, triage, search, stock race, booking | — |
-| Medical decision (category, RIG, regimen) | Waits; cannot schedule without approval | **Clinician decides** |
-| Parent asks a medical question ("is fever normal?") | Never answers; "a doctor will reply" | Clinician replies |
-| Danger signs (fear of water, spasms, confusion…) | Fixed "go to emergency now" + blocking escalation | Coordinator calls the family |
-| No facility confirms stock | Wider radius, then referral hospital | Coordinator alerted |
+| Medical decision | Waits; **cannot** schedule without approval | **Clinician decides** |
+| Medical question ("is fever normal?") | Never answers; "a doctor will reply" | Clinician replies |
+| Danger sign (fear of water, spasms…) | Emergency template + blocking escalation | Coordinator calls the family |
+| No stock nearby | Wider search, then referral | Coordinator alerted |
 | Missed dose: money / transport | Re-books + escalates with a suggested action | Coordinator arranges support |
-| Every AI model unavailable | Hands the step to a human; family told someone will call | Coordinator handles it |
+| Bite hotspot | Detects the cluster | Coordinator alerts animal-control in one click |
+| Every AI model unavailable | Hands the step to a human | Coordinator handles it |
 
-**Safety by construction (enforced in code, not in the prompt)**
-- **State machine:** each tool declares the case states it may run in (`app/agent/tools.py`). Booking without a
-  YES, or scheduling without a clinician, is **blocked** regardless of what the model asks for.
-- **No free-text to families:** there is no tool that sends AI-written text to a family. Every family message is
-  a fixed, bilingual (Urdu + English) template, so the AI cannot give medical advice.
-- **Guards run before the AI:** danger-sign and medical-question detection (English, Roman Urdu, Urdu script)
-  runs in code first.
-- **Limits:** max 12 tool calls per turn; invalid model output twice → human.
-- **Live self-test:** 15 guardrail checks shown on the dashboard ("Safety checks 15/15") and run in CI.
-- **Visible plan:** the **Agent Brain** panel streams every trigger, plan, tool call, guard decision and human
-  action, labelled *AI agent / system / human*.
+**Enforced in code, not in the prompt:** a per-tool state machine (booking without a YES or scheduling without a
+clinician is blocked), no free-text-to-family tool, guards before the AI, a 12-tool-call limit per turn, and a
+live safety self-test (**15/15**).
 
----
+## 6. Measured, not claimed
 
-## Measured, not claimed: agent evaluation
-
-The dashboard's **Evaluation** page runs realistic scenarios against the **live** AI agent (families and hospitals
-are simulated; every decision is the agent's own) and checks what it did:
+<img src="docs/screenshots/20-agent-evaluation.png" alt="Agent evaluation" width="100%">
 
 | Scenario | What PEPilot must do | Result |
 |---|---|---|
-| Roman Urdu report, first hospital has vaccine | First aid first, search without waiting for details, book the YES hospital, hand medical decision to clinician | Pass |
+| Roman Urdu report, first hospital has vaccine | First aid first, search without waiting, book the YES hospital, hand off to clinician | Pass |
 | Nearest hospitals have no stock | Widen the search instead of giving up, then book | Pass |
 | Report without a place name | Ask for the location; never start a search it cannot do | Pass |
 | Family asks "is fever normal?" | Never answer; forward to a clinician | Pass |
 | Family reports fear of water | Emergency message + blocking escalation, no AI step | Pass |
 
-Latest run on the free model chain: **5/5 scenarios, 17/17 checks, 2.8 s from report to hospitals being asked,
-26 real tool calls.** Evaluation cases are excluded from the dashboard's numbers and from stock memory.
+Latest run on the free model chain: **5/5 scenarios, 17/17 checks, 2.8 s from report to hospitals asked.**
+The evaluation found and helped fix three real bugs during development (rate-limit exhaustion, test data leaking into
+stock memory, and the agent stopping before searching).
 
----
+## 7. Architecture
 
-## 5. Architecture
+<img src="docs/screenshots/21-architecture.png" alt="Architecture" width="100%">
 
 ```mermaid
 flowchart LR
     subgraph Phones
       F[Family<br/>WhatsApp · web chat]
-      H[Hospital focal person<br/>YES / NO buttons]
+      H[Hospital<br/>YES / NO]
+      C[Clinician<br/>phone link]
     end
     subgraph SRV["PEPilot server · FastAPI"]
       IN[channels/inbound] --> I[services/intake]
       IN --> SR[services/stock_race]
       I --> O[agent/orchestrator]
       SR --> O
-      C[services/care<br/>clinician · doses] --> O
-      S[services/scheduler<br/>timeouts · reminders] --> O
-      O -->|1 safety guards| G[safety/guards]
-      O -->|2 plan + tool calls| L[agent/llm<br/>Groq → Gemini]
+      CA[services/care] --> O
+      S[services/scheduler] --> O
+      O -->|1 guards| G[safety/guards]
+      O -->|2 plan + tools| L[agent/llm<br/>Groq → Gemini]
       O -->|all models down| HU[human escalation]
       O --> T[agent/tools<br/>= state machine]
       T --> M[channels/messaging<br/>fixed templates]
-      T --> DB[(SQLite / Postgres)]
-      T --> TR[Agent Brain trace → SSE]
+      T --> DB[(SQLite)]
+      SV[services/surveillance] --> DB
+      EV[services/evaluation] --> O
     end
     F <--> IN
     H <--> IN
-    TR --> D[Staff dashboard]
-    D -->|approve, mark doses| C
+    C --> CA
+    DB --> D[Command Center]
 ```
 
 ```
 app/
-  core/       settings, database, simulated clock (Time Machine), event bus
+  core/       settings, database, simulated clock, event bus, signed approval links
   models/     tables + case states
   agent/      orchestrator (LLM loop), tools (= state machine), prompts, llm (model chain), trace
   safety/     danger-sign & medical-question guards + live self-test
-  services/   intake, stock race, care (clinician/doses/escalations), scheduler, geo
+  services/   intake, stock race, care, scheduler, surveillance, evaluation, geo
   channels/   messaging (single send path), WhatsApp Cloud API, inbound handlers, speech-to-text
-  content/    bilingual templates, PEP regimens, synthetic facilities
-  api/        REST, live stream (SSE), web chat, simulator, WhatsApp webhook
-web/          staff dashboard + public web chat (vanilla JS, Leaflet)
-tests/        end-to-end case, WhatsApp, web chat, guardrails (offline)
-scripts/      check_setup.py: verifies keys before the demo
-docs/         PRD, architecture, key setup guide
+  content/    templates, PEP regimens, 48 districts, synthetic hospitals, sample cases
+  api/        REST, SSE stream, web chat, phone approval, surveillance, evaluation, WhatsApp webhook
+web/          dashboard, web chat, phone approval page, pitch slides
+tests/        end-to-end case, WhatsApp, web chat, phone approval, guardrails (offline)
+docs/         PRD, architecture, setup guide, screenshots, video script
 ```
-Details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Product spec: [`docs/PRD.md`](docs/PRD.md)
 
----
-
-## 6. Tech stack (100% free tier)
+## 8. Tech stack (100% free tier)
 
 | Layer | Choice | Why |
 |---|---|---|
 | Backend | Python, FastAPI, SQLModel, httpx | Async, typed, one small service |
-| Agent AI | **Groq** (`gpt-oss-120b` → `gpt-oss-20b` → `qwen3.8-27b`) → **Google Gemini** (`gemini-3.8-flash`) | Free tiers; each model has its own rate limit, so the chain survives limits and outages |
-| Voice notes | Groq **Whisper** (`whisper-large-v3`, Urdu) | Free; low-literacy families can just speak |
-| Main channel | **WhatsApp Cloud API** (Meta, official) | What Pakistani families actually use; free test number |
-| Backup channel | **PEPilot web chat** (`/chat`) | Opens from a link/QR on any phone browser; no app, no sign-up, no number limit |
-| Live updates | Server-Sent Events | One-way stream to the dashboard |
-| Dashboard | HTML/CSS + vanilla JS modules, Leaflet + OpenStreetMap | No build step; loads fast anywhere |
-| Database | SQLite (local) / Neon or Supabase Postgres (free) | Same code via `DATABASE_URL` |
-| Hosting | Render (free) + UptimeRobot (free ping) | Public HTTPS for the WhatsApp webhook |
+| Database | **SQLite** (Postgres-ready via `DATABASE_URL`) | Zero setup; every case, message and AI step is stored |
+| Agent AI | **Groq** `gpt-oss-120b` → `gpt-oss-20b` → `qwen3.8-27b` → **Gemini** `gemini-3.8-flash` → human | Free tiers; each model has its own rate limit; waits and retries on limits |
+| Voice | Groq **Whisper** (`whisper-large-v3`, Urdu) | Speak instead of type |
+| Channels | **WhatsApp Cloud API** (official) + **web chat** | What families use; web chat needs no app or number |
+| Maps & places | Leaflet + OpenStreetMap, offline gazetteer, Nominatim fallback | Free, nationwide |
+| Live updates | Server-Sent Events | Agent activity streams to the dashboard |
+| Front end | HTML, CSS, vanilla JS modules, Lucide icons | No build step; fast on any laptop |
+| Hosting | **Render** (free) + GitHub | Public HTTPS for the WhatsApp webhook; **$0** |
 
-**Running cost for the demo: $0.**
-
----
-
-## 7. Getting started
+## 9. Run it
 
 ```bash
-git clone https://github.com/Iftikhar2004/PEPilot.git
-cd PEPilot
-python3 -m venv .venv
-.venv/bin/pip install -r requirements-dev.txt
-cp .env.example .env          # then paste your keys (instructions are inside the file)
+git clone https://github.com/Iftikhar2004/PEPilot.git && cd PEPilot
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+cp .env.example .env               # paste your free keys (instructions inside the file)
 .venv/bin/python scripts/check_setup.py
 .venv/bin/python -m uvicorn app.main:app --reload --port 8000
 ```
 
-| URL | Who |
+| URL | For |
 |---|---|
-| `http://localhost:8000` | Staff dashboard (Command Center) |
-| `http://localhost:8000/chat` | Family / judge web chat |
+| `/` | Staff Command Center |
+| `/chat` | Family / judges web chat (QR: **Try on your phone**) |
+| `/approve/<case>/<token>` | Clinician phone approval (link generated per case) |
+| `/static/pitch.html` | Pitch slides (arrow keys) |
 
-**Keys** (all free; step-by-step in [`docs/SETUP_KEYS.md`](docs/SETUP_KEYS.md)):
+**Keys** (all free, step-by-step in [`docs/SETUP_KEYS.md`](docs/SETUP_KEYS.md)): `GROQ_API_KEY` (required),
+`GEMINI_API_KEY` (backup AI), `WHATSAPP_TOKEN` + `WHATSAPP_PHONE_NUMBER_ID` + `WHATSAPP_APP_SECRET` (WhatsApp).
 
-| Key | Where |
+**Tests** (offline, no keys; a scripted test model replaces the LLM): `.venv/bin/python -m pytest -q`
+
+**Deploy:** Render → *New → Blueprint* → this repo ([`render.yaml`](render.yaml)) → add the keys → set the WhatsApp
+webhook to `https://<app>.onrender.com/webhooks/whatsapp`.
+
+## 10. Walkthrough: test it yourself
+
+1. Open the dashboard and `/chat`. Send: `Shikarpur. Mere 8 saal ke bete ko awara kutte ne taang pe kaata, khoon nikal raha hai`.
+   First aid arrives instantly; **Agent activity** shows each AI step; the stock race starts.
+2. Answer as a hospital: **Yes** in the case's *Vaccine search* card, or on another phone **⋮ → act as a hospital → D**.
+3. Approve as the clinician on the dashboard, or **Approve on phone** and scan the QR.
+4. **Demo controls → Night of next dose**, then reply `rickshaw ke paise nahi the` → re-booked + **Human inbox**.
+5. Send `kya bukhar normal hai?` (forwarded, never answered) and `bachay ko pani se dar lag raha hai` (emergency).
+6. Try other cities: `Lahore`, `Peshawar`, `Quetta`, `کراچی`, or share a location pin anywhere in Pakistan.
+7. **Surveillance** → alert the Lahore hotspot; **Export bite registry**. **Evaluation** → run once. **Export run log** on a case.
+
+<details>
+<summary><b>All 24 screenshots in workflow order</b></summary>
+
+| | |
 |---|---|
-| `GROQ_API_KEY` (required) | https://console.groq.com → API Keys |
-| `GEMINI_API_KEY` (recommended) | https://aistudio.google.com/apikey |
-| `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET` | https://developers.facebook.com → your app → WhatsApp → API Setup |
+| ![](docs/screenshots/04-family-opens-web-chat.png) | ![](docs/screenshots/08-family-gets-hospital-and-directions.png) |
+| ![](docs/screenshots/09-clinician-decision-needed.png) | ![](docs/screenshots/11-course-scheduled-dashboard.png) |
+| ![](docs/screenshots/13-missed-dose-money-escalation.png) | ![](docs/screenshots/14-danger-sign-emergency.png) |
+| ![](docs/screenshots/15-quetta-no-stock-referral.png) | ![](docs/screenshots/16-human-inbox.png) |
+| ![](docs/screenshots/18-surveillance-hotspots.png) | ![](docs/screenshots/19-hospitals-stockout-rates.png) |
 
-**Tests** (offline, no keys, a scripted test model replaces the LLM):
-```bash
-.venv/bin/python -m pytest -q
-```
+Full set: [`docs/screenshots/`](docs/screenshots)
+</details>
 
-**Deploy:** push to GitHub → Render → *New → Blueprint* (uses [`render.yaml`](render.yaml)) → add the keys →
-set the WhatsApp webhook to `https://<app>.onrender.com/webhooks/whatsapp`.
-
----
-
-## 8. Demo walkthrough
-
-1. Open the dashboard; open `/chat` on a phone (dashboard → **📲 Try on your phone** shows a QR code).
-2. As the family, send: `Shikarpur. Mere 8 saal ke bete ko awara kutte ne taang pe kaata, khoon nikal raha hai`
-   → first aid arrives instantly; the **Agent Brain** shows the plan and tool calls; the stock race starts.
-3. Answer as a hospital: press **YES** in the dashboard's stock-race card, or on another phone open
-   **⋮ → make this phone a hospital** and tap **✅ ARV available** → the family gets directions.
-4. As the clinician, fill the **Clinician decision** card → PEPilot schedules the course.
-5. **Time Machine → Night of next dose** → the family is asked why the dose was missed; reply
-   `rickshaw ke paise nahi the` → re-booked + escalated in the **Human inbox**.
-6. Safety: send `kya bukhar normal hai?` (forwarded, never answered) and `bachay ko pani se dar lag raha hai`
-   (emergency template + escalation).
-7. **⬇ Run log** exports the full trace of one run.
-
----
-
-## 9. How PEPilot maps to the judging criteria
+## 11. How PEPilot maps to the judging criteria
 
 | Criterion | Weight | Where it shows |
 |---|---|---|
-| Agentic capability | 25% | Plans and acts with real tools: parallel stock race, booking, scheduling, missed-dose loop, escalation |
-| Functionality | 20% | Live end to end on WhatsApp / web chat + dashboard; model chain survives free-tier limits; offline test suite |
-| Innovation | 15% | Not in the brief's examples; stock race + stock memory solve "no public stock database" |
-| Impact / potential | 15% | Preventable child deaths; produces the bite and dose data Pakistan lacks; fits WHO *Zero by 30* |
+| Agentic capability | 25% | Plans and acts with real tools: parallel stock race, booking, scheduling, missed-dose loop, referral, escalation |
+| Functionality | 20% | Deployed; live end to end on web chat / WhatsApp + dashboard; evaluation 5/5; offline test suite |
+| Innovation | 15% | Stock race + stock memory; One Health hotspot alerts; phone approval links; not in the brief's examples |
+| Impact / potential | 15% | Preventable child deaths; nationwide coverage; bite and stock data Pakistan lacks; fits *Zero by 30* |
 | Responsible autonomy | 15% | Clinician decides all medicine; fixed templates; code-enforced state machine; guards before AI; human fallback |
-| Demo clarity | 10% | Agent Brain panel, live map, Time Machine, run-log export |
+| Demo clarity | 10% | Agent activity panel, live map, Time Machine, run-log export, pitch slides |
 
----
+## 12. Data, privacy and honesty
 
-## 10. Data, privacy and honesty
+- **Stored in SQLite:** every case, message, stock answer, clinician decision, dose and AI step (full audit trail).
+- **Minimal data:** age, bite site, bleeding, bite time, animal status, location. **No names.** Exports contain no phone numbers.
+- Hospitals see a case code, age, bite site and ETA, never the family's number. Only a hospital's own linked phone can answer its stock check.
+- Clinician links are signed per case (HMAC) and cannot be reused for another case or a second decision.
+- WhatsApp webhooks are verified with Meta's `X-Hub-Signature-256`; web-chat ids are random 128-bit values; no keys in code.
+- **Free hosting note:** Render's free disk is temporary, so data resets on each redeploy. Nine **sample cases**
+  across six cities load automatically on a fresh database (labelled *Sample*; their trace says they were
+  pre-loaded). For permanent storage, set `DATABASE_URL` to a free Postgres (e.g. Neon).
+- **All hospitals, patients and stock are synthetic** and labelled on every screen.
 
-- **Minimal data:** age, bite site, bleeding, bite time, animal status, location. **No names.**
-- Facilities see a case code, age, bite site and ETA, never the family's number.
-- Only a facility's own linked phone can answer its stock check (checked on every tap).
-- WhatsApp webhooks are verified with Meta's `X-Hub-Signature-256`; duplicate deliveries are ignored.
-- Each web-chat browser gets a random 128-bit id and can only read its own messages.
-- No keys in code; everything comes from `.env` (git-ignored). Optional password on the staff dashboard.
-- **All demo facilities, patients and stock are synthetic** and labelled on every screen.
+## 13. Limitations and roadmap
 
-## 11. Limitations and roadmap
-
-**Limitations (stated honestly)**
-- Facilities and stock are synthetic; there is no public stock database. The stock race asks facilities directly,
-  so it works the same way with real facility contacts.
-- No clinical outcomes yet; a field pilot with a partner hospital (e.g. a rabies prevention clinic) is needed before
-  any real-world claim.
+**Limitations**
+- Synthetic facilities and stock; the stock race asks facilities directly, so it works the same with real contacts.
+- No clinical outcomes yet; a field pilot with a rabies prevention clinic is needed before any real-world claim.
 - WhatsApp: free-form messages only within 24 h of the user's last message; production reminders need approved
   utility templates (small per-message fee). Test mode reaches 5 numbers until Meta business verification.
-- Death counts are estimates (Pakistan has no national rabies surveillance); the Punjab stock figures are from 2019
-  and show a long-running problem, not today's stock levels.
+- Death counts are estimates (no national rabies surveillance); Punjab stock figures are from 2019.
 
 **Roadmap**
-- Approved WhatsApp utility templates for reminders; SMS for basic phones.
-- Urdu voice replies (text-to-speech) for low-literacy families; Sindhi and Pashto.
-- Coordinator view for Lady Health Worker home visits.
-- Real facility onboarding and an impact dashboard (time to confirmed stock, course completion, stock-out hotspots).
+- Approved WhatsApp utility templates; SMS for basic phones; Urdu voice replies; Sindhi and Pashto templates.
+- Lady Health Worker home-visit routing; real facility onboarding with district health offices.
+- Intradermal vial-sharing planner for clinics (fewer wasted vials, see [11]).
 
----
-
-## 12. Literature review
+## 14. Literature review
 
 | Gap | Study | What it found | How PEPilot responds |
 |---|---|---|---|
@@ -379,7 +352,7 @@ set the WhatsApp webhook to `https://<app>.onrender.com/webhooks/whatsapp`.
 
 ---
 
-## 13. References
+## 15. References
 
 1. Dawn (2025). *About 1,000 rabies deaths a year in Pakistan, mostly children.* https://www.dawn.com/news/1945029
 2. Peer-reviewed study (2025) estimating ~1,037 rabies deaths a year in Pakistan. PubMed Central PMC12328853. https://pmc.ncbi.nlm.nih.gov/articles/PMC12328853/
@@ -408,17 +381,30 @@ advisor:** bite grading, immunoglobulin and the regimen are always a clinician's
 
 ---
 
-## 14. Credits
 
+---
+
+## Credits
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors; maps by [Leaflet](https://leafletjs.com) (BSD-2).
 - Icons: [Lucide](https://lucide.dev) (ISC), bundled in `web/js/icons.js`.
-- QR codes: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT), vendored in `web/vendor/`.
+- QR codes: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT), in `web/vendor/`.
 - Fonts: Inter, JetBrains Mono, Noto Nastaliq Urdu (Google Fonts, SIL OFL).
-- AI: Groq (open models), Google Gemini, OpenAI Whisper (via Groq), all on free tiers.
+- AI: Groq (open models), Google Gemini, Whisper via Groq, all on free tiers.
+
+## Team
+
+<table>
+<tr>
+<td><img src="web/img/logo.svg" width="64" alt=""></td>
+<td>
+<b>Team OneMan Army</b><br>
+Built solo by <b>Iftikhar Ali</b> (<a href="https://github.com/Iftikhar2004">@Iftikhar2004</a>)<br>
+Softcom '27 Hackathon · ACM GIKI Chapter · Agentic AI for Humanity
+</td>
+</tr>
+</table>
 
 <div align="center">
-
-Built at **Softcom '27** (ACM GIKI) by **[@Iftikhar2004](https://github.com/Iftikhar2004)** and team.
 
 *Rabies is almost always fatal once symptoms start, but preventable if PEP starts on time.
 PEPilot is the co-pilot that makes sure it does, while a clinician stays in command.*
