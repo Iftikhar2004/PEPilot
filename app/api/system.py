@@ -10,7 +10,8 @@ from sqlmodel import SQLModel, select
 
 from ..agent import llm
 from ..agent.tools import REGIMENS
-from ..content.seed import DEMO_BITE_LOCATION, seed_facilities
+from ..content.samples import seed_samples
+from ..content.seed import DEMO_BITE_LOCATION, PAKISTAN_CENTER, seed_facilities
 from ..core import clock, events
 from ..core.config import settings
 from ..core.database import engine, get_session, init_db
@@ -30,7 +31,7 @@ def status():
                 "chain": [f"{a['provider']}/{a['model']}" for a in settings.llm_chain]},
         "whatsapp": {"enabled": settings.whatsapp_enabled},
         "voice_notes": bool(settings.GROQ_API_KEY), "stock_timeout_sec": settings.STOCK_REPLY_TIMEOUT_SEC,
-        "demo_bite_location": DEMO_BITE_LOCATION, "regimens": list(REGIMENS.values()),
+        "demo_bite_location": DEMO_BITE_LOCATION, "pakistan_center": PAKISTAN_CENTER, "regimens": list(REGIMENS.values()),
     }
 
 
@@ -141,6 +142,7 @@ def demo_reset():
     SQLModel.metadata.drop_all(engine)
     init_db()
     seed_facilities()
+    seed_samples()
     with get_session() as s:
         for f in s.exec(select(Facility)).all():
             if f.code in links:

@@ -12,7 +12,8 @@ from ..models import AgentEvent, Case, ClinicianDecision, Dose, Escalation, Faci
 
 def case_brief(c: Case) -> dict:
     return {"id": c.id, "code": c.code, "status": c.status, "created_at": c.created_at, "channel": c.channel,
-            "patient_age": c.patient_age, "bite_site": c.bite_site, "lat": c.lat, "lng": c.lng}
+            "patient_age": c.patient_age, "bite_site": c.bite_site, "lat": c.lat, "lng": c.lng,
+            "sample": c.chat_id.startswith("sample-")}
 
 
 def case_row(c: Case) -> dict:

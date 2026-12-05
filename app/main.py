@@ -9,8 +9,9 @@ from fastapi import Depends, FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .api import approve, cases, chat, evaluation, simulator, system, webhooks
+from .api import approve, cases, chat, evaluation, simulator, surveillance, system, webhooks
 from .api.deps import require_staff
+from .content.samples import seed_samples
 from .content.seed import seed_facilities
 from .core.config import settings
 from .core.database import init_db
@@ -25,6 +26,8 @@ WEB = Path(__file__).resolve().parents[1] / "web"
 async def lifespan(app: FastAPI):
     init_db()
     seed_facilities()
+    if settings.DEMO_MODE:
+        seed_samples()
     tasks = [asyncio.create_task(ticker_forever())]
     chain = " → ".join(f"{a['provider']}/{a['model']}" for a in settings.llm_chain) or "NONE (add GROQ_API_KEY to .env)"
     log.info("PEPilot ready | AI models: %s | WhatsApp: %s | Web chat: /chat", chain,
@@ -42,6 +45,7 @@ app.include_router(webhooks.router)
 app.include_router(chat.router)
 app.include_router(approve.router)
 app.include_router(evaluation.router)
+app.include_router(surveillance.router)
 app.mount("/static", StaticFiles(directory=WEB), name="static")
 
 
