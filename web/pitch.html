@@ -6,178 +6,244 @@
   <title>PEPilot · Pitch</title>
   <link rel="icon" href="/static/img/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&family=Atkinson+Hyperlegible+Mono:wght@600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/theme.css">
   <style>
-    body { background: #f4f7f6; }
-    .slide { width: 1600px; height: 900px; padding: 70px 90px; display: none; flex-direction: column; position: relative; overflow: hidden;
-      background: radial-gradient(900px 500px at 100% 0%, #dff1ef 0%, transparent 60%), #fbfcfc; }
+    html, body { height: 100%; }
+    body { background: #1d2a26; overflow: hidden; display: grid; place-items: center; }
+    /* every slide is drawn at 1600x900 and scaled to fit the screen or projector */
+    .deck { width: 1600px; height: 900px; transform-origin: center; position: relative; }
+    .slide { position: absolute; inset: 0; padding: 72px 96px; display: none; flex-direction: column; background: var(--bg); overflow: hidden; }
     .slide.show { display: flex; }
-    .kicker { font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--brand-2); }
-    h1 { font-size: 64px; line-height: 1.05; margin: 14px 0 12px; letter-spacing: -.03em; }
-    h2 { font-size: 46px; margin: 10px 0 28px; letter-spacing: -.02em; }
-    .lead { font-size: 24px; color: var(--ink-2); max-width: 1100px; line-height: 1.45; }
-    .foot { position: absolute; left: 90px; right: 90px; bottom: 40px; display: flex; justify-content: space-between; color: var(--muted); font-size: 15px; }
-    .brand { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 22px; }
-    .grid { display: grid; gap: 18px; }
-    .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); } .g2 { grid-template-columns: 1fr 1fr; }
-    .stat { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 24px 26px; box-shadow: var(--shadow); }
-    .stat > b { display: block; font-size: 44px; letter-spacing: -.02em; color: var(--brand); line-height: 1.1; }
-    .stat > b.red { color: var(--red); }
-    .stat p { margin: 8px 0 10px; font-size: 18px; color: var(--ink-2); line-height: 1.4; }
-    .stat small { color: var(--muted); font-size: 13.5px; }
-    .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-    .step { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 20px 22px; box-shadow: var(--shadow); }
-    .step .n { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; background: linear-gradient(180deg, #13899a, #0b5c6b); margin-bottom: 10px; }
-    .step b { font-size: 19px; } .step p { margin: 6px 0 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.45; }
-    .step.human .n { background: linear-gradient(180deg, #e266a3, #b0306f); }
-    .arch { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 22px; align-items: stretch; }
+    .label { font-size: 20px; font-weight: 700; color: var(--brand); }
+    h1 { font-size: 84px; line-height: 1.02; margin: 14px 0 18px; letter-spacing: -.03em; font-weight: 800; }
+    h2 { font-size: 52px; line-height: 1.08; margin: 10px 0 34px; letter-spacing: -.02em; font-weight: 800; max-width: 1300px; }
+    .lead { font-size: 26px; color: var(--ink-2); max-width: 760px; line-height: 1.45; margin: 0; }
+    .ur { font-family: var(--urdu); direction: rtl; text-align: left; font-size: 30px; line-height: 2.1; color: var(--brand); margin: 10px 0 0; }
+    .foot { position: absolute; left: 96px; right: 96px; bottom: 36px; display: flex; justify-content: space-between; gap: 20px; color: var(--muted); font-size: 16px; border-top: 1px solid var(--line-2); padding-top: 14px; }
+    .brand { display: flex; align-items: center; gap: 14px; font-weight: 800; font-size: 24px; }
+    .brand img { border-radius: 13px; }
+    .pager { position: fixed; right: 18px; bottom: 14px; color: #9fb2ac; font: 600 14px var(--sans); }
+
+    /* title */
+    .title-grid { display: grid; grid-template-columns: 1fr 640px; gap: 70px; align-items: center; margin-top: 60px; }
+    .title-grid .vax { transform: rotate(1.5deg); }
+    .title-grid .vax-title { font-size: 18px; }
+    .title-grid .vax-meta, .title-grid .vax-date { font-size: 15px; }
+    .title-grid .vax-day { font-size: 17px; }
+
+    /* numbers: one sheet, hairline cells */
+    .sheet { display: grid; background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+    .sheet.c4 { grid-template-columns: repeat(4, 1fr); }
+    .sheet.c3 { grid-template-columns: repeat(3, 1fr); }
+    .cell { padding: 26px 28px; border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
+    .sheet.c4 .cell:nth-child(4n+1), .sheet.c3 .cell:nth-child(3n+1) { border-left: 0; }
+    .sheet.c4 .cell:nth-child(-n+4), .sheet.c3 .cell:nth-child(-n+3) { border-top: 0; }
+    .cell b { display: block; font-size: 50px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; color: var(--brand); }
+    .cell b.red { color: var(--red); }
+    .cell p { margin: 10px 0 8px; font-size: 19px; color: var(--ink-2); line-height: 1.4; }
+    .cell small { color: var(--muted); font-size: 14px; }
+
+    /* one case, measured: a real timeline */
+    .timeline { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); position: relative; }
+    .timeline::before { content: ""; position: absolute; left: 24px; right: 24px; top: 23px; height: 3px; background: var(--brand); opacity: .25; }
+    .timeline li { position: relative; padding-right: 18px; }
+    .timeline .dot { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; font-weight: 800; font-size: 18px; position: relative; }
+    .timeline li.human .dot { background: var(--stamp); }
+    .timeline .when { margin-top: 16px; font: 800 22px var(--sans); color: var(--brand-ink); }
+    .timeline li.human .when { color: var(--stamp); }
+    .timeline b { display: block; margin-top: 6px; font-size: 20px; }
+    .timeline p { margin: 6px 0 0; font-size: 16px; color: var(--ink-2); line-height: 1.45; }
+    .quote { margin-top: 40px; padding: 22px 26px; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: 12px; font-size: 21px; color: var(--ink-2); line-height: 1.5; max-width: 1300px; }
+
+    /* architecture */
+    .arch { display: grid; grid-template-columns: 330px 1fr 330px; gap: 22px; }
     .col { display: flex; flex-direction: column; gap: 14px; }
-    .box { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; box-shadow: var(--shadow); font-size: 16px; }
-    .box b { display: block; font-size: 18px; margin-bottom: 4px; }
-    .box.core { background: linear-gradient(160deg, #0a3f49, #0b5c6b); color: #e3f3f4; border: 0; }
+    .box { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; font-size: 17px; color: var(--ink-2); line-height: 1.45; }
+    .box b { display: block; font-size: 19px; margin-bottom: 4px; color: var(--ink); }
+    .box.safe { border: 1.5px solid #efc4c0; background: #fffbfa; }
+    .box.ai { border: 1.5px solid #cfd4f0; background: #f7f8fe; }
+    .box.core { background: var(--brand); border-color: var(--brand); color: #d9ece6; }
     .box.core b { color: #fff; }
-    .box.safe { border-color: #f1cdca; background: #fff8f7; }
-    .box.ai { border-color: #d9d0fa; background: #f8f6ff; }
-    .tbl { width: 100%; border-collapse: collapse; font-size: 18px; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
-    .tbl th, .tbl td { text-align: left; padding: 14px 20px; border-bottom: 1px solid #eef3f1; }
-    .tbl th { background: #f6faf9; color: var(--muted); font-size: 14px; }
-    .urdu { font-size: 30px; text-align: left; direction: rtl; color: var(--brand); }
-    .badge { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: 17px; font-weight: 600; box-shadow: var(--shadow-sm); }
+    .box.fall { border: 1.5px dashed var(--brand); background: var(--stock); }
+
+    .tbl { width: 100%; border-collapse: collapse; font-size: 20px; background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+    .tbl th, .tbl td { text-align: left; padding: 16px 22px; border-bottom: 1px solid #edf1ef; }
+    .tbl tr:last-child td { border-bottom: 0; }
+    .tbl th { background: #f8faf9; color: var(--muted); font-size: 16px; }
+    .tbl td:first-child { font-weight: 700; }
+
+    .pills { display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
+    .pill { padding: 12px 18px; border-radius: 999px; background: #fff; border: 1px solid var(--line-2); font-size: 19px; font-weight: 700; }
   </style>
 </head>
 <body>
+  <div class="deck" id="deck">
+
   <!-- 1. Title -->
   <section class="slide" id="title">
-    <div class="brand"><img src="/static/img/logo.svg" width="56" height="56" alt="">PEPilot</div>
-    <div style="margin-top:120px">
-      <div class="kicker">Softcom '27 · Agentic AI for Humanity</div>
-      <h1>Your co-pilot from bite<br>to last dose</h1>
-      <p class="lead">An agentic AI that gets a dog-bite victim to a hospital that <b>confirms</b> it has rabies vaccine, and makes sure every dose is taken, while a clinician makes every medical decision.</p>
-      <p class="urdu" style="direction:rtl;text-align:right;max-width:1100px">کاٹ سے آخری ٹیکے تک، آپ کا ساتھی</p>
+    <div class="brand"><img src="/static/img/logo.svg" width="52" height="52" alt="">PEPilot</div>
+    <div class="title-grid">
+      <div>
+        <div class="label">Softcom '27 · Agentic AI for Humanity</div>
+        <h1>From the bite to the last dose.</h1>
+        <p class="lead">An AI agent that gets a dog-bite victim to a hospital that has confirmed it has rabies vaccine, and follows up on every dose. A clinician makes every medical decision.</p>
+        <p class="ur">کاٹ سے آخری ٹیکے تک، آپ کا ساتھی</p>
+      </div>
+      <div class="vax">
+        <div class="vax-head"><div class="vax-title">Anti-rabies vaccination card<span class="urdu">ریبیز ویکسین کارڈ</span></div><span class="vax-code">PEP-0012</span></div>
+        <div class="vax-meta"><span>Patient <b>8 years, leg</b></span><span>WHO category <b>III</b></span><span>Hospital <b>DHQ Shikarpur</b></span></div>
+        <div class="vax-doses" style="--n:4">
+          <div class="vax-dose"><div class="vax-day">Day 0</div><div class="vax-slot"><div class="stamp" style="--tilt:-9deg"><div>Given<small>05 Dec</small></div></div></div><div class="vax-date">Dose recorded</div></div>
+          <div class="vax-dose"><div class="vax-day">Day 3</div><div class="vax-slot"><div class="stamp" style="--tilt:6deg"><div>Given<small>08 Dec</small></div></div></div><div class="vax-date">Dose recorded</div></div>
+          <div class="vax-dose"><div class="vax-day">Day 7</div><div class="vax-slot"><div class="due-box next"><div>Next<b>12 Dec</b>Sat</div></div></div><div class="vax-date">Reminder the night before</div></div>
+          <div class="vax-dose"><div class="vax-day">Day 14</div><div class="vax-slot"><div class="due-box"><div>Due<b>19 Dec</b>Sat</div></div></div><div class="vax-date">Not yet given</div></div>
+        </div>
+      </div>
     </div>
-    <div class="foot"><span>Team <b>OneMan Army</b> · Built solo by <b>Iftikhar Ali</b></span><span>github.com/Iftikhar2004/PEPilot · pepilot.onrender.com</span></div>
+    <div class="foot"><span>Team OneMan Army · built solo by Iftikhar Ali</span><span>pepilot.onrender.com · github.com/Iftikhar2004/PEPilot</span></div>
   </section>
 
   <!-- 2. Problem -->
   <section class="slide" id="problem">
-    <div class="kicker">The problem</div>
-    <h2>Rabies is 100% preventable. Pakistan's children still die of it.</h2>
-    <div class="grid g4">
-      <div class="stat"><b class="red">1,000–5,000</b><p>rabies deaths a year in Pakistan, mostly children</p><small>Dawn 2025; PMC 2025; Dawn (older estimate)</small></div>
-      <div class="stat"><b class="red">129 / 129</b><p>rabies deaths at two Karachi hospitals had <b>never</b> received PEP</p><small>Salahuddin et al., 2023, Trans R Soc Trop Med Hyg</small></div>
-      <div class="stat"><b class="red">83–88%</b><p>of Punjab public facilities had <b>no</b> anti-rabies vaccine (2019)</p><small>Dawn, Dec 2019 and 2019 surveys</small></div>
-      <div class="stat"><b class="red">800,000+</b><p>dose national vaccine shortfall; children died in rural Sindh</p><small>Siddiqui et al., 2021, J Med Virol</small></div>
-      <div class="stat"><b>60%</b><p>of people did not see a doctor after a suspected bite</p><small>Ahmed et al., 2020, BMC Public Health</small></div>
-      <div class="stat"><b>1 in 5</b><p>patients do not finish the vaccine course</p><small>Tamanna et al., 2023, PLOS Glob Public Health</small></div>
-      <div class="stat"><b>3×</b><p>more likely to finish when reminded by phone (OR 3.37)</p><small>Chuchu et al., 2023, Vaccines</small></div>
-      <div class="stat"><b>59,000</b><p>deaths worldwide each year, 40% children. WHO goal: Zero by 30</p><small>WHO, FAO & WOAH, 2018</small></div>
+    <div class="label">The problem</div>
+    <h2>Rabies is almost entirely preventable. Pakistan's children still die of it.</h2>
+    <div class="sheet c4">
+      <div class="cell"><b class="red">1,000–5,000</b><p>rabies deaths a year in Pakistan, mostly children</p><small>Dawn 2025; PMC 2025; older estimates</small></div>
+      <div class="cell"><b class="red">129 of 129</b><p>rabies deaths at two Karachi hospitals had never received PEP</p><small>Salahuddin et al., 2023</small></div>
+      <div class="cell"><b class="red">83–88%</b><p>of Punjab public facilities had no anti-rabies vaccine (2019)</p><small>Dawn 2019; 2019 surveys</small></div>
+      <div class="cell"><b class="red">800,000+</b><p>dose national vaccine shortfall</p><small>Siddiqui et al., 2021</small></div>
+      <div class="cell"><b>60%</b><p>of people did not see a doctor after a suspected bite</p><small>Ahmed et al., 2020</small></div>
+      <div class="cell"><b>1 in 5</b><p>patients do not finish the vaccine course</p><small>Tamanna et al., 2023</small></div>
+      <div class="cell"><b>3×</b><p>more likely to finish when reminded by phone</p><small>Chuchu et al., 2023</small></div>
+      <div class="cell"><b>59,000</b><p>deaths worldwide a year, 40% children. WHO goal: Zero by 30</p><small>WHO, FAO and WOAH, 2018</small></div>
     </div>
-    <div class="foot"><span>No public database of vaccine stock · No tool joins "find vaccine → treat → finish every dose"</span><span>All sources in the README</span></div>
+    <div class="foot"><span>Three gaps: where is the vaccine, what do we do now, did they finish</span><span>All sources in the README</span></div>
   </section>
 
-  <!-- 3. Workflow -->
-  <section class="slide" id="workflow">
-    <div class="kicker">The solution</div>
-    <h2>One agent. One job: bite to last dose.</h2>
-    <div class="flow">
-      <div class="step"><div class="n">1</div><b>Report</b><p>WhatsApp or web chat: Urdu, Roman Urdu, English, voice note or location</p></div>
-      <div class="step"><div class="n">2</div><b>First aid in seconds</b><p>WHO wound-washing message, sent by code even if AI is down</p></div>
-      <div class="step"><div class="n">3</div><b>Understand</b><p>AI extracts age, bite site, bleeding, place; asks only what is missing</p></div>
-      <div class="step"><div class="n">4</div><b>Vaccine race</b><p>Asks 3 nearest open hospitals at once. First YES wins; silence widens the search</p></div>
-      <div class="step"><div class="n">5</div><b>Book</b><p>Family gets hospital, distance, ETA, map link. Hospital is told a patient is coming</p></div>
-      <div class="step human"><div class="n">6</div><b>Clinician decides</b><p>Category, immunoglobulin, regimen: on the dashboard or a secure phone link</p></div>
-      <div class="step"><div class="n">7</div><b>Every dose</b><p>Reminders; missed dose: asks why, re-books, escalates money/transport to a person</p></div>
-      <div class="step"><div class="n">8</div><b>One Health data</b><p>Bite hotspots alert dog-vaccination teams; stock-out map; exportable registry</p></div>
-    </div>
-    <div class="foot"><span>Danger signs and medical questions always go to humans · the AI never gives medical advice</span><span>PEPilot</span></div>
+  <!-- 3. One case, measured -->
+  <section class="slide" id="journey">
+    <div class="label">One case, start to finish</div>
+    <h2>A mother in Shikarpur writes at 7 pm. Here is what happens.</h2>
+    <ol class="timeline">
+      <li><span class="dot">1</span><div class="when">0.1 s</div><b>First aid</b><p>Wash the wound 15 minutes. Sent by code, before any AI step.</p></li>
+      <li><span class="dot">2</span><div class="when">~3 s</div><b>Hospitals asked</b><p>The 3 nearest open hospitals, at the same time.</p></li>
+      <li><span class="dot">3</span><div class="when">first yes</div><b>Booked</b><p>Hospital, distance, ETA and a map link. The hospital is told who is coming.</p></li>
+      <li class="human"><span class="dot">4</span><div class="when">doctor</div><b>Clinician decides</b><p>Category, immunoglobulin, schedule. On the dashboard or a phone link.</p></li>
+      <li><span class="dot">5</span><div class="when">day 3, 7…</div><b>Reminders</b><p>The evening before and the morning of every dose.</p></li>
+      <li><span class="dot">6</span><div class="when">missed</div><b>Asks why</b><p>"Rickshaw ke paise nahi the": rebooked for tomorrow.</p></li>
+      <li class="human"><span class="dot">7</span><div class="when">person</div><b>Human steps in</b><p>Money or transport problems always reach a coordinator.</p></li>
+    </ol>
+    <div class="quote">Timings measured on the running system. Families write in Urdu, Roman Urdu or English, send a voice note, or share a location pin. No app, no sign-up.</div>
+    <div class="foot"><span>Blue steps are human decisions · the AI never gives medical advice</span><span>PEPilot</span></div>
   </section>
 
   <!-- 4. Architecture -->
   <section class="slide" id="architecture">
-    <div class="kicker">Architecture</div>
-    <h2>The AI decides what to do. Code decides what is allowed.</h2>
+    <div class="label">How it is built</div>
+    <h2>The AI decides what to do next. Code decides what is allowed.</h2>
     <div class="arch">
       <div class="col">
-        <div class="box"><b>Family</b>WhatsApp Cloud API · web chat (no install) · Urdu voice notes</div>
-        <div class="box"><b>Hospital phone</b>One-tap YES / NO stock check</div>
-        <div class="box"><b>Clinician</b>Dashboard or secure phone link</div>
+        <div class="box"><b>Family</b>WhatsApp Cloud API or web chat · Urdu voice notes · location pins</div>
+        <div class="box"><b>Hospital phone</b>One-tap yes or no to "Do you have vaccine now?"</div>
+        <div class="box"><b>Clinician</b>Dashboard or a signed, single-use phone link</div>
       </div>
       <div class="col">
-        <div class="box safe"><b>1 · Safety guards (code)</b>First aid instantly · danger signs → emergency + human · medical questions → doctor</div>
-        <div class="box ai"><b>2 · AI agent (LLM with tools)</b>Groq gpt-oss-120b → gpt-oss-20b → qwen3.8 → Gemini 3.8 Flash → human</div>
-        <div class="box core"><b>3 · Tools = state machine</b>record_report · find_facilities · start_stock_race · book_visit · request_clinician_decision · schedule_doses · reschedule_dose · escalate · refer · fixed templates only</div>
-        <div class="box"><b>Services</b>Stock race · scheduler (reminders, timeouts, missed doses) · surveillance · evaluation</div>
+        <div class="box safe"><b>1 · Safety guards, in code</b>First aid instantly · danger signs → emergency + Rescue 1122 + a person · medical questions → doctor, never the AI</div>
+        <div class="box ai"><b>2 · AI agent with tools</b>Groq gpt-oss-120b → gpt-oss-20b → Gemini Flash. Plans, calls tools, re-plans when a hospital says no.</div>
+        <div class="box core"><b>3 · Tools are a state machine</b>find_facilities · start_stock_race · book_visit · request_clinician_decision · schedule_doses · reschedule_dose · escalate · refer. Fixed message templates only.</div>
+        <div class="box fall"><b>4 · Still works when the AI is down</b>If every model is busy, code takes the fixed next step (search, book, schedule) and alerts a person.</div>
       </div>
       <div class="col">
-        <div class="box"><b>Command Center</b>Live overview, case pages, agent activity, human inbox</div>
-        <div class="box"><b>Data</b>SQLite (SQLModel) · full trace of every AI step · CSV bite registry</div>
-        <div class="box"><b>Proof</b>Evaluation 5/5 · 17/17 checks · Safety 15/15 · automated tests</div>
+        <div class="box"><b>Command center</b>Live cases, agent activity, human inbox, stock map</div>
+        <div class="box"><b>One Health data</b>Bite hotspots alert dog-vaccination teams · stock-out rates · CSV registry without names</div>
+        <div class="box"><b>Audit trail</b>Every AI step, tool call and human action, exportable per case</div>
       </div>
     </div>
-    <div class="foot"><span>One agent, not ten · every action logged and visible</span><span>PEPilot</span></div>
+    <div class="foot"><span>One agent, one job · every action logged and visible</span><span>PEPilot</span></div>
   </section>
 
-  <!-- 5. Tech stack -->
+  <!-- 5. Results -->
+  <section class="slide" id="results">
+    <div class="label">Measured, not claimed</div>
+    <h2>Tested end to end on the live AI, the way a family and a hospital use it.</h2>
+    <div class="sheet c4">
+      <div class="cell"><b>0.1 s</b><p>from a family's message to first-aid instructions</p></div>
+      <div class="cell"><b>~3 s</b><p>from the report to hospitals being asked for vaccine</p></div>
+      <div class="cell"><b>48 / 49</b><p>live end-to-end checks: family chat, hospital phone, doctor's phone link, reminders, safety</p></div>
+      <div class="cell"><b>15 / 15</b><p>safety rules passing, shown live on the dashboard</p></div>
+      <div class="cell"><b>159</b><p>synthetic hospitals in 48 districts, every province</p></div>
+      <div class="cell"><b>0</b><p>medical decisions made by the AI</p></div>
+      <div class="cell"><b>1 tap</b><p>for a hospital to answer a stock check</p></div>
+      <div class="cell"><b>$0</b><p>running cost on free tiers</p></div>
+    </div>
+    <div class="foot"><span>Hospitals and stock are synthetic · a district pilot with a rabies clinic is the next step</span><span>PEPilot</span></div>
+  </section>
+
+  <!-- 6. Stack -->
   <section class="slide" id="stack">
-    <div class="kicker">Tech stack · 100% free tier</div>
-    <h2>Built lean, so it can run in Pakistan for free.</h2>
+    <div class="label">Tech stack</div>
+    <h2>Built lean, so a district can run it for free.</h2>
     <table class="tbl">
       <tr><th>Layer</th><th>Choice</th><th>Why</th></tr>
-      <tr><td>Backend</td><td>Python · FastAPI · SQLModel · SQLite</td><td>Async, typed, one small service; easy to move to Postgres</td></tr>
-      <tr><td>AI agent</td><td>Groq (gpt-oss, qwen) → Google Gemini</td><td>Free tiers; model chain survives rate limits; then a human</td></tr>
-      <tr><td>Voice</td><td>Whisper on Groq (Urdu)</td><td>Low-literacy families can just speak</td></tr>
-      <tr><td>Channels</td><td>WhatsApp Cloud API · web chat</td><td>What Pakistani families use; web chat needs no app or number</td></tr>
+      <tr><td>Backend</td><td>Python · FastAPI · SQLModel · SQLite or Postgres</td><td>One small async service; Neon Postgres keeps data across deploys</td></tr>
+      <tr><td>AI agent</td><td>Groq gpt-oss → Google Gemini → a person</td><td>A chain that survives rate limits, then hands over safely</td></tr>
+      <tr><td>Voice</td><td>Whisper on Groq</td><td>Families who cannot read just speak Urdu</td></tr>
+      <tr><td>Channels</td><td>WhatsApp Cloud API · web chat</td><td>What families already use; the web chat needs no app or number</td></tr>
       <tr><td>Dashboard</td><td>HTML · CSS · JavaScript · Leaflet + OpenStreetMap</td><td>No build step, fast on any laptop, free maps</td></tr>
-      <tr><td>Hosting</td><td>Render (free) · GitHub</td><td>Public HTTPS for WhatsApp; running cost $0</td></tr>
+      <tr><td>Hosting</td><td>Render · GitHub</td><td>Public HTTPS for WhatsApp</td></tr>
     </table>
-    <div class="foot"><span>Everything is documented in the repository: README, PRD, architecture, setup guide</span><span>PEPilot</span></div>
+    <div class="foot"><span>README, product spec, architecture and setup guide in the repository</span><span>PEPilot</span></div>
   </section>
 
-  <!-- 6. Results -->
-  <section class="slide" id="results">
-    <div class="kicker">Measured, not claimed</div>
-    <h2>The agent is tested against real scenarios.</h2>
-    <div class="grid g4">
-      <div class="stat"><b>5 / 5</b><p>evaluation scenarios passed on the live AI</p></div>
-      <div class="stat"><b>17 / 17</b><p>expected actions checked and passed</p></div>
-      <div class="stat"><b>2.8 s</b><p>from a family's report to hospitals being asked</p></div>
-      <div class="stat"><b>15 / 15</b><p>safety rules passing, live on the dashboard</p></div>
+  <!-- 7. Next -->
+  <section class="slide" id="next">
+    <div class="label">From demo to real use</div>
+    <h2>Every hospital is a phone number. Every family already has WhatsApp.</h2>
+    <div class="sheet c3">
+      <div class="cell"><b>1</b><p><strong>Pilot one district</strong> (Shikarpur or Larkana) with the district health office and a rabies clinic. Measure time to vaccine and course completion against today.</p></div>
+      <div class="cell"><b>2</b><p><strong>One public WhatsApp number</strong> after Meta business verification and approved reminder templates.</p></div>
+      <div class="cell"><b>3</b><p><strong>Community care:</strong> Lady Health Worker visits for missed doses, fare support, and hotspot data to dog-vaccination teams.</p></div>
     </div>
-    <div class="grid g3" style="margin-top:18px">
-      <div class="stat"><b>159</b><p>synthetic hospitals across 48 districts, every province</p></div>
-      <div class="stat"><b>$0</b><p>running cost on free tiers</p></div>
-      <div class="stat"><b>0</b><p>medical decisions made by the AI</p></div>
-    </div>
-    <div class="foot"><span>Demo hospitals and stock are synthetic · a field pilot with a rabies clinic is the next step</span><span>PEPilot</span></div>
+    <div class="foot"><span>Aligned with WHO's Zero by 30</span><span>PEPilot</span></div>
   </section>
 
-  <!-- 7. Team -->
+  <!-- 8. Team -->
   <section class="slide" id="team">
-    <div class="brand"><img src="/static/img/logo.svg" width="56" height="56" alt="">PEPilot</div>
-    <div style="margin-top:140px">
-      <div class="kicker">Team OneMan Army</div>
-      <h1>Built solo by Iftikhar Ali</h1>
-      <p class="lead">Rabies is almost always fatal once symptoms start, but preventable if PEP starts on time. PEPilot is the co-pilot that makes sure it does, while a clinician stays in command.</p>
-      <div style="display:flex;gap:12px;margin-top:26px;flex-wrap:wrap">
-        <span class="badge">pepilot.onrender.com</span><span class="badge">github.com/Iftikhar2004/PEPilot</span><span class="badge">Softcom '27 · ACM GIKI</span>
-      </div>
+    <div class="brand"><img src="/static/img/logo.svg" width="52" height="52" alt="">PEPilot</div>
+    <div style="margin-top:150px">
+      <div class="label">Team OneMan Army</div>
+      <h1>Built solo by Iftikhar Ali.</h1>
+      <p class="lead" style="max-width:1100px">Rabies is almost always fatal once symptoms start, and preventable if treatment starts on time. PEPilot makes sure it does, while a clinician stays in command.</p>
+      <div class="pills"><span class="pill">pepilot.onrender.com</span><span class="pill">github.com/Iftikhar2004/PEPilot</span><span class="pill">Softcom '27 · ACM GIKI</span></div>
     </div>
   </section>
+
+  </div>
+  <div class="pager" id="pager"></div>
 
   <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    const ids = slides.map((s) => s.id);
+    const deck = document.getElementById("deck");
+    const fit = () => { deck.style.transform = `scale(${Math.min(innerWidth / 1600, innerHeight / 900)})`; };
     const show = () => {
-      const id = location.hash.slice(1) || "title";
-      document.querySelectorAll(".slide").forEach((s) => s.classList.toggle("show", s.id === id));
+      const id = ids.includes(location.hash.slice(1)) ? location.hash.slice(1) : ids[0];
+      slides.forEach((s) => s.classList.toggle("show", s.id === id));
+      document.getElementById("pager").textContent = `${ids.indexOf(id) + 1} / ${ids.length}`;
+    };
+    const go = (d) => {
+      const i = Math.max(0, ids.indexOf(location.hash.slice(1)));
+      location.hash = ids[Math.min(Math.max(i + d, 0), ids.length - 1)];
     };
     addEventListener("hashchange", show);
+    addEventListener("resize", fit);
     addEventListener("keydown", (e) => {
-      const ids = [...document.querySelectorAll(".slide")].map((s) => s.id);
-      const i = ids.indexOf(location.hash.slice(1) || "title");
-      if (e.key === "ArrowRight") location.hash = ids[Math.min(i + 1, ids.length - 1)];
-      if (e.key === "ArrowLeft") location.hash = ids[Math.max(i - 1, 0)];
+      if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(1); }
+      if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(-1); }
     });
-    show();
+    addEventListener("click", (e) => { if (!e.target.closest("a")) go(e.clientX > innerWidth / 3 ? 1 : -1); });
+    fit(); show();
   </script>
 </body>
 </html>

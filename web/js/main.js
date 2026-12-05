@@ -5,7 +5,7 @@ import { renderCase, tickCountdowns } from "./casepanel.js";
 import { hydrateIcons } from "./icons.js";
 import { makeMap } from "./map.js";
 import { renderChat, renderQuick } from "./phone.js";
-import { $, avatar, CHANNEL, clean, dayTime, h, icon, pretty, statusTag, time, toast } from "./ui.js";
+import { $, avatar, CHANNEL, clean, dayTime, h, icon, pretty, statusTag, time, toast, vaxMini } from "./ui.js";
 import qrcode from "../vendor/qrcode.mjs";
 
 const state = { view: "overview", caseId: null, status: null, facilities: [], cases: [], escs: [], detail: null, offsetMs: 0, maps: {} };
@@ -48,11 +48,11 @@ function renderSidebar() {
 }
 
 // ---------------------------------------------------------------- overview
-function kpi(label, value, foot, footCls, visual) {
-  return h("div", { class: "card kpi" },
-    h("div", {}, h("div", { class: "k-label" }, label), h("div", { class: "k-value" }, value ?? "—"),
-      h("div", { class: `k-foot ${footCls || ""}` }, foot)),
-    visual);
+// One cell of the KPI strip. The 5th argument (an old decorative visual) is accepted and ignored.
+function kpi(label, value, foot, footCls) {
+  return h("div", { class: "kpi" },
+    h("div", { class: "k-label" }, label), h("div", { class: "k-value" }, value ?? "—"),
+    h("div", { class: `k-foot ${footCls || ""}` }, foot));
 }
 
 function ring(pct, color) {
@@ -63,22 +63,18 @@ function ring(pct, color) {
 }
 
 function renderOverview(m) {
-  const active = state.cases.filter((c) => c.status !== "COMPLETED");
+  const active = state.cases.filter((c) => !["COMPLETED", "CLOSED"].includes(c.status));
   $("#overviewSub").textContent = `${active.length} active ${active.length === 1 ? "case" : "cases"} · updated live`;
 
   const mins = m.median_minutes_to_confirmed_stock;
   const speed = mins == null ? null : mins < 1 ? `${Math.round(mins * 60)}s` : `${mins} min`;
-  const bars = h("div", { class: "bars" }, ...state.cases.slice(0, 8).reverse().map((c) => {
-    const b = h("i"); b.style.height = `${Math.max(12, c.progress)}%`; return b;
-  }));
   const dosePct = m.doses_total ? (m.doses_given / m.doses_total) * 100 : 0;
   const waitingClinician = state.cases.filter((c) => c.status === "AWAITING_CLINICIAN").length;
   $("#kpis").replaceChildren(
-    kpi("Active cases", active.length, waitingClinician ? `${waitingClinician} waiting for clinician` : "All moving", waitingClinician ? "bad" : "good", bars),
-    kpi("Time to confirmed vaccine", speed, "Median, first YES wins", "", avatar("brand", "timer", { size: "lg" })),
-    kpi("Doses given", `${m.doses_given}/${m.doses_total}`, m.doses_missed ? `${m.doses_missed} missed` : "None missed", m.doses_missed ? "bad" : "good", ring(dosePct)),
-    kpi("Need a person", m.open_escalations, m.open_escalations ? "Review in Human inbox" : "All clear", m.open_escalations ? "bad" : "good",
-      avatar(m.open_escalations ? "clinician" : "hospital", m.open_escalations ? "hand-helping" : "circle-check", { size: "lg" })));
+    kpi("Active cases", active.length, waitingClinician ? `${waitingClinician} waiting for a clinician` : "All moving", waitingClinician ? "bad" : "good"),
+    kpi("Time to confirmed vaccine", speed, "Median, first hospital to say yes"),
+    kpi("Doses given", `${m.doses_given}/${m.doses_total}`, m.doses_missed ? `${m.doses_missed} missed` : "None missed", m.doses_missed ? "bad" : "good"),
+    kpi("Need a person", m.open_escalations, m.open_escalations ? "Review in the human inbox" : "All clear", m.open_escalations ? "bad" : "good"));
 
   renderBanner();
 
@@ -88,8 +84,7 @@ function renderOverview(m) {
       h("div", {}, h("div", { class: "code" }, c.code, c.sample ? h("span", { class: "sample-chip", title: "Pre-loaded sample case (synthetic)" }, "Sample") : null),
         h("div", { class: "meta" }, [c.patient_age != null ? `${c.patient_age} years` : "Age unknown", c.bite_site].filter(Boolean).join(" · "))))),
     h("td", {}, statusTag(c.status)),
-    h("td", {}, h("div", { class: "progress" }, h("div", { class: "track" }, (() => { const f = h("div", { class: "fill" }); f.style.width = `${c.progress}%`; return f; })()),
-      h("span", { class: "pct" }, `${c.progress}%`))),
+    h("td", {}, vaxMini(c.doses_given, c.doses_total, c.status === "AWAITING_CLINICIAN" ? "Waiting for doctor" : "Not scheduled")),
     h("td", {}, c.facility ? shortName(c.facility) : h("span", { class: "muted" }, "Searching")),
     h("td", {}, c.next_dose ? [h("span", {}, `Day ${c.next_dose.day}`), h("span", { class: "cell-sub" }, dayTime(c.next_dose.due_at))]
       : h("span", { class: "muted" }, c.status === "COMPLETED" ? "Course complete" : "—")))));
@@ -103,7 +98,7 @@ function renderOverview(m) {
   donut.style.setProperty("--m", m.doses_total ? (missed / m.doses_total) * 100 : 0);
   const item = (color, label, n) => h("li", {}, h("span", { class: "sw", style: `background:${color}` }), label, h("b", {}, n));
   $("#dosesDonut").replaceChildren(donut, h("ul", { class: "legend" },
-    item("var(--green)", "Given", m.doses_given), item("var(--red)", "Missed", missed), item("#cfdad6", "Upcoming", remaining)));
+    item("var(--stamp)", "Given", m.doses_given), item("var(--red)", "Missed", missed), item("#cdd5d2", "Upcoming", remaining)));
 
   state.maps.overviewMap?.render(state.facilities);
 }
@@ -130,7 +125,7 @@ function renderInbox() {
   const open = state.escs.filter((e) => e.status === "open");
   $("#inboxTable tbody").replaceChildren(...open.map((e) => h("tr", {},
     h("td", {}, h("a", { href: `#case/${e.case_id}`, class: "mono" }, e.case_code)),
-    h("td", {}, h("span", { class: "chip red" }, pretty(e.reason_code))),
+    h("td", {}, h("span", { class: "chip red" }, e.reason_code === "llm_unavailable" ? "AI was busy" : ((s) => s.charAt(0).toUpperCase() + s.slice(1))(pretty(e.reason_code)))),
     h("td", {}, e.suggested_action),
     h("td", { class: "muted" }, time(e.created_at)),
     h("td", {}, h("button", { class: "btn sm", onclick: () => act(() => api.resolve(e.id), "Marked as resolved") }, icon("check", { size: 13 }), "Resolve")))));

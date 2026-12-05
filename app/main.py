@@ -5,7 +5,7 @@ import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -47,6 +47,16 @@ app.include_router(approve.router)
 app.include_router(evaluation.router)
 app.include_router(surveillance.router)
 app.mount("/static", StaticFiles(directory=WEB), name="static")
+
+
+@app.middleware("http")
+async def revalidate_pages(request: Request, call_next):
+    """Pages and their JS modules must always be revalidated: without this, browsers may reuse a cached old module
+    next to a new one after a deploy, and the page silently fails to load. Unchanged files still return 304."""
+    response = await call_next(request)
+    if request.method == "GET" and not request.url.path.startswith("/api/"):
+        response.headers.setdefault("Cache-Control", "no-cache")
+    return response
 
 
 @app.get("/", include_in_schema=False)

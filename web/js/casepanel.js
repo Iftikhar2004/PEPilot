@@ -1,5 +1,5 @@
 // Case view: progress steps, then only the cards that matter for the current state.
-import { avatar, CHANNEL, clean, dayTime, h, icon, pretty, statusTag, time } from "./ui.js";
+import { avatar, CHANNEL, clean, h, icon, pretty, statusTag, time, vaxCard } from "./ui.js";
 
 const STEPS = [
   ["Report", "message-square-text"], ["First aid", "bandage"], ["Find vaccine", "radar"], ["Booked", "navigation"],
@@ -98,18 +98,25 @@ function decisionCard(d, ctx) {
     h("span", { class: "chip violet" }, "Your action")), form);
 }
 
+// Stamps animate only when a dose turns "given" while this case is on screen, never on a plain refresh.
+const seenGiven = { caseId: null, ids: new Set() };
+
 function courseCard(d, ctx) {
   if (!d.doses.length) return null;
-  const st = { given: ["circle-check", "green", "Given"], missed: ["circle-x", "red", "Missed"], scheduled: ["hourglass", "amber", "Upcoming"] };
-  return h("div", { class: "card" },
-    head("Vaccine course", d.decision ? `${d.decision.regimen} · Category ${d.decision.category}` : null),
-    h("div", { class: "doses" }, d.doses.map((x) => {
-      const [ic, cls, label] = st[x.status] || st.scheduled;
-      return h("div", { class: `dose ${x.status}` },
-        h("div", { class: "d-top" }, `Day ${x.day}`, h("span", { class: `chip ${cls}` }, label)),
-        h("div", { class: "d-when" }, dayTime(x.due_at), x.missed_reason ? ` · ${pretty(x.missed_reason)}` : ""),
-        x.status !== "given" ? h("button", { class: "btn sm", onclick: () => ctx.onDoseGiven(x.id) }, icon(ic === "circle-x" ? "check" : "check", { size: 13 }), "Mark given") : null);
-    })));
+  const given = d.doses.filter((x) => x.status === "given").map((x) => x.id);
+  const fresh = new Set();
+  if (seenGiven.caseId === d.id) for (const id of given) if (!seenGiven.ids.has(id)) fresh.add(id);
+  seenGiven.caseId = d.id;
+  seenGiven.ids = new Set(given);
+  const meta = [
+    ["Patient", [d.patient_age != null ? `${d.patient_age} years` : null, d.bite_site].filter(Boolean).join(", ") || "Not known"],
+    d.decision ? ["WHO category", d.decision.category] : null,
+    d.decision ? ["Immunoglobulin", d.decision.rig_given ? "Given" : "Not given"] : null,
+    d.facility ? ["Hospital", shortName(d.facility.name)] : null,
+  ].filter(Boolean);
+  return h("div", { class: "card course-card" },
+    head("Vaccine course", d.decision ? d.decision.regimen : null),
+    h("div", { class: "body" }, vaxCard({ code: d.code, meta, doses: d.doses, fresh, onGiven: ctx.onDoseGiven })));
 }
 
 function escalationsCard(d, ctx) {
@@ -117,7 +124,7 @@ function escalationsCard(d, ctx) {
   if (!open.length) return null;
   return h("div", { class: "card alert" }, head("Needs a person", "The agent handed these steps to a human"),
     ...open.map((e) => h("div", { class: "row-item" }, avatar("human", "hand-helping", { size: "sm" }),
-      h("div", { class: "grow" }, h("div", { class: "r-title" }, pretty(e.reason_code)), h("div", { class: "r-sub" }, e.suggested_action)),
+      h("div", { class: "grow" }, h("div", { class: "r-title" }, e.reason_code === "llm_unavailable" ? "AI was busy" : pretty(e.reason_code)), h("div", { class: "r-sub" }, e.suggested_action)),
       h("button", { class: "btn sm", onclick: () => ctx.onResolve(e.id) }, icon("check", { size: 13 }), "Resolve"))));
 }
 
@@ -133,9 +140,9 @@ export function renderCase(d, ctx) {
   document.getElementById("caseMain").replaceChildren(...[
     decisionCard(d, ctx),
     escalationsCard(d, ctx),
-    ...d.races.slice().reverse().map((r) => raceCard(r, byId, ctx)),
-    bookingCard(d),
     courseCard(d, ctx),
+    bookingCard(d),
+    ...d.races.slice().reverse().map((r) => raceCard(r, byId, ctx)),
     reportCard(d),
   ].filter(Boolean));
 }

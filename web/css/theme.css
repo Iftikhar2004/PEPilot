@@ -1,110 +1,113 @@
-/* PEPilot design system: clean white, teal-green brand, subtle gloss on controls. */
+/* PEPilot design system.
+   Clinical, calm, public-health green. One signature element: the anti-rabies vaccination card
+   (green-printed card stock, rubber-stamped doses), shared by the start page, the dashboard and the phone approval. */
 :root {
-  --bg: #f4f7f6;
+  --bg: #f2f4f3;
   --card: #ffffff;
-  --ink: #0f2420;
-  --ink-2: #33473f;
-  --muted: #6b7f78;
-  --faint: #9aaba5;
-  --line: #e5ecea;
-  --line-2: #d6e0dd;
+  --ink: #15201d;
+  --ink-2: #3b4945;
+  --muted: #5f6d69;
+  --faint: #929e9a;
+  --line: #e1e6e4;
+  --line-2: #cdd5d2;
 
-  --brand: #0b5c6b;      /* original PEPilot teal */
-  --brand-2: #0e7c8c;
-  --brand-soft: #e6f3f4;
-  --green: #138a4b;
-  --green-soft: #e4f5eb;
-  --red: #c4302b;
-  --red-soft: #fdecea;
-  --amber: #b7791f;
-  --amber-soft: #fdf3e1;
-  --blue: #2563eb;
-  --blue-soft: #e9effe;
-  --violet: #6d4fd8;
-  --violet-soft: #efebfd;
+  --brand: #0e5e4f;      /* bottle green: printed ink of the vaccination card */
+  --brand-2: #13735f;
+  --brand-ink: #0a463b;
+  --brand-soft: #e3f0ec;
+  --stamp: #3b47a3;      /* rubber-stamp ink */
+  --stamp-soft: #e9ebf8;
+  --stock: #f5f8f1;      /* card stock */
+  --green: #1d7a46;
+  --green-soft: #e3f3e8;
+  --red: #b42318;
+  --red-soft: #fcebea;
+  --amber: #9a5b0b;
+  --amber-soft: #fbf1df;
+  --blue: #2f5bc8;
+  --blue-soft: #e8eefb;
+  --violet: #6a47c2;
+  --violet-soft: #efeafb;
 
-  --side-1: #0a3f49;
-  --side-2: #0b5c6b;
+  --r-xl: 16px;
+  --r-lg: 14px;
+  --r-md: 10px;
+  --r-sm: 7px;
 
-  --r-xl: 20px;
-  --r-lg: 16px;
-  --r-md: 12px;
-  --r-sm: 8px;
-
-  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --sans: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --mono: "Atkinson Hyperlegible Mono", ui-monospace, "Cascadia Mono", monospace;
   --urdu: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
 
-  --shadow-sm: 0 1px 2px rgba(15, 36, 32, .05);
-  --shadow: 0 1px 2px rgba(15, 36, 32, .04), 0 8px 24px -12px rgba(15, 36, 32, .14);
-  --shadow-lg: 0 24px 60px -20px rgba(15, 36, 32, .28);
+  --shadow-sm: 0 1px 2px rgba(21, 32, 29, .06);
+  --shadow: 0 1px 2px rgba(21, 32, 29, .05);
+  --shadow-lg: 0 20px 50px -18px rgba(21, 32, 29, .32), 0 2px 6px rgba(21, 32, 29, .06);
+  --focus: 0 0 0 3px rgba(19, 115, 95, .28);
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { font: 14px/1.5 var(--sans); color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
-::selection { background: rgba(14, 124, 140, .18); }
-h1, h2, h3 { letter-spacing: -.02em; }
+body {
+  font: 14.5px/1.5 var(--sans); color: var(--ink); background: var(--bg);
+  -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums;
+}
+::selection { background: rgba(19, 115, 95, .18); }
+h1, h2, h3 { letter-spacing: -.012em; font-weight: 700; }
+a { color: var(--brand); }
 .icon { flex: none; display: inline-block; vertical-align: middle; }
 .hidden { display: none !important; }
 .muted { color: var(--muted); }
 .mono { font-family: var(--mono); }
-.small { font-size: 12px; }
+.small { font-size: 12.5px; }
 
-* { scrollbar-width: thin; scrollbar-color: #cfdad6 transparent; }
+* { scrollbar-width: thin; scrollbar-color: #c9d2cf transparent; }
 *::-webkit-scrollbar { width: 8px; height: 8px; }
-*::-webkit-scrollbar-thumb { background: #cfdad6; border-radius: 8px; }
+*::-webkit-scrollbar-thumb { background: #c9d2cf; border-radius: 8px; }
 
-.eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+/* small section label: sentence case, never shouting */
+.eyebrow { font-size: 12.5px; font-weight: 700; color: var(--muted); }
 
-/* cards */
-.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--shadow); }
+/* cards: flat paper on the grey desk, a hairline instead of a shadow */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-xl); }
 
-/* buttons: white with a soft glossy highlight; primary is glossy teal */
+/* ---------- buttons: flat, solid, honest ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 36px; padding: 0 14px;
-  font: 600 13px/1 var(--sans); color: var(--ink);
-  border-radius: 12px; border: 1px solid var(--line-2);
-  background: linear-gradient(180deg, #ffffff 0%, #f6f9f8 100%);
-  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(15, 36, 32, .06);
+  height: 38px; padding: 0 15px;
+  font: 600 14px/1 var(--sans); color: var(--ink);
+  border-radius: var(--r-md); border: 1px solid var(--line-2); background: #fff;
   cursor: pointer; white-space: nowrap; text-decoration: none;
-  transition: background .15s, border-color .15s, box-shadow .15s, transform .1s;
+  transition: background .12s, border-color .12s, color .12s;
 }
-.btn:hover { border-color: #c5d3cf; box-shadow: inset 0 1px 0 #fff, 0 4px 10px -4px rgba(15, 36, 32, .18); }
-.btn:active { transform: translateY(1px); box-shadow: inset 0 1px 3px rgba(15, 36, 32, .12); }
-.btn:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
+.btn:hover { background: #f4f7f6; border-color: #b9c4c0; }
+.btn:active { background: #eaefed; }
+.btn:focus-visible, .orb:focus-visible, .tab:focus-visible, .nav a:focus-visible, .nav button:focus-visible { outline: none; box-shadow: var(--focus); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
-.btn.sm { height: 30px; padding: 0 11px; font-size: 12.5px; border-radius: 10px; gap: 6px; }
-.btn.lg { height: 46px; padding: 0 20px; font-size: 15px; border-radius: 14px; }
-.btn.primary {
-  color: #fff; border-color: #0a5563;
-  background: linear-gradient(180deg, #13899a 0%, #0b5c6b 100%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 6px 14px -6px rgba(11, 92, 107, .6);
-}
-.btn.primary:hover { background: linear-gradient(180deg, #169bad 0%, #0c6676 100%); }
-.btn.ok { color: #fff; border-color: #107a41; background: linear-gradient(180deg, #19a35b 0%, #138a4b 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 4px 10px -5px rgba(19,138,75,.6); }
-.btn.no { color: var(--red); border-color: #f0c9c6; background: linear-gradient(180deg, #fff 0%, #fff6f5 100%); }
-.btn.ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--ink-2); }
-.btn.ghost:hover { background: #eef3f1; }
+.btn.sm { height: 32px; padding: 0 11px; font-size: 13px; gap: 6px; border-radius: 8px; }
+.btn.lg { height: 50px; padding: 0 22px; font-size: 16px; border-radius: 12px; }
+.btn.primary { color: #fff; background: var(--brand); border-color: var(--brand); }
+.btn.primary:hover { background: var(--brand-ink); border-color: var(--brand-ink); }
+.btn.ok { color: #fff; background: var(--green); border-color: var(--green); }
+.btn.ok:hover { background: #17633a; }
+.btn.no { color: var(--red); border-color: #efc4c0; background: #fff; }
+.btn.no:hover { background: var(--red-soft); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--ink-2); }
+.btn.ghost:hover { background: #e8edeb; }
 .btn.danger { color: var(--red); }
 
 /* round icon button */
 .orb {
   width: 40px; height: 40px; padding: 0; border-radius: 50%;
   display: inline-grid; place-items: center; color: var(--ink-2);
-  border: 1px solid var(--line-2);
-  background: linear-gradient(180deg, #fff 0%, #f3f7f6 100%);
-  box-shadow: inset 0 1px 0 #fff, 0 2px 6px -2px rgba(15,36,32,.15);
-  cursor: pointer; transition: transform .1s, box-shadow .15s;
+  border: 1px solid var(--line-2); background: #fff; cursor: pointer; transition: background .12s;
 }
-.orb:hover { box-shadow: inset 0 1px 0 #fff, 0 6px 12px -6px rgba(15,36,32,.25); }
-.orb:active { transform: translateY(1px); }
-.orb.primary { color: #fff; border-color: #0a5563; background: linear-gradient(180deg, #13899a, #0b5c6b); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 6px 14px -6px rgba(11,92,107,.6); }
-.orb.rec { color: #fff; border-color: #a8241f; background: linear-gradient(180deg, #e0463f, #c4302b); animation: rec 1.1s infinite; }
-@keyframes rec { 50% { box-shadow: 0 0 0 7px rgba(196,48,43,.15); } }
+.orb:hover { background: #f1f5f3; }
+.orb.sm { width: 36px; height: 36px; }
+.orb.primary { color: #fff; border-color: var(--brand); background: var(--brand); }
+.orb.primary:hover { background: var(--brand-ink); }
+.orb.rec { color: #fff; border-color: var(--red); background: var(--red); animation: rec 1.1s infinite; }
+@keyframes rec { 50% { box-shadow: 0 0 0 7px rgba(180, 35, 24, .16); } }
 
-/* flat avatars: soft tint + icon or initials */
+/* avatars: soft tint + icon */
 .avatar {
   --a: var(--brand); --a-bg: var(--brand-soft);
   position: relative; flex: none; width: 34px; height: 34px; border-radius: 50%;
@@ -116,18 +119,18 @@ h1, h2, h3 { letter-spacing: -.02em; }
 .avatar.square { border-radius: 10px; }
 .avatar.ai { --a: var(--violet); --a-bg: var(--violet-soft); }
 .avatar.human { --a: var(--blue); --a-bg: var(--blue-soft); }
-.avatar.system { --a: #51655e; --a-bg: #edf2f0; }
-.avatar.family { --a: #9a5b12; --a-bg: #fbf0e1; }
+.avatar.system { --a: #51605b; --a-bg: #e9eeec; }
+.avatar.family { --a: #8a5312; --a-bg: #f7ecdc; }
 .avatar.hospital { --a: var(--green); --a-bg: var(--green-soft); }
-.avatar.clinician { --a: #b0306f; --a-bg: #fbe8f1; }
+.avatar.clinician { --a: var(--stamp); --a-bg: var(--stamp-soft); }
 .avatar.brand { --a: var(--brand); --a-bg: var(--brand-soft); }
 .avatar .badge { position: absolute; right: -3px; bottom: -3px; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--muted); border: 1px solid var(--line); }
 
 /* status chips */
 .chip {
-  --c: var(--muted); --c-bg: #eef3f1;
+  --c: var(--muted); --c-bg: #ebefed;
   display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px;
-  font: 600 11.5px/1 var(--sans); color: var(--c); background: var(--c-bg);
+  font: 700 12px/1 var(--sans); color: var(--c); background: var(--c-bg);
   border-radius: 999px; white-space: nowrap;
 }
 .chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
@@ -136,50 +139,115 @@ h1, h2, h3 { letter-spacing: -.02em; }
 .chip.red { --c: var(--red); --c-bg: var(--red-soft); }
 .chip.amber { --c: var(--amber); --c-bg: var(--amber-soft); }
 .chip.blue { --c: var(--blue); --c-bg: var(--blue-soft); }
-.chip.violet { --c: var(--violet); --c-bg: var(--violet-soft); }
+.chip.violet { --c: var(--stamp); --c-bg: var(--stamp-soft); }
 .chip.teal { --c: var(--brand); --c-bg: var(--brand-soft); }
 
 /* fields */
 .field {
-  width: 100%; height: 40px; padding: 0 14px;
-  font: 14px var(--sans); color: var(--ink);
-  background: #fff; border: 1px solid var(--line-2); border-radius: 12px; outline: none;
-  box-shadow: inset 0 1px 2px rgba(15,36,32,.04);
-  transition: border-color .15s, box-shadow .15s;
+  width: 100%; height: 42px; padding: 0 14px;
+  font: 15px var(--sans); color: var(--ink);
+  background: #fff; border: 1px solid var(--line-2); border-radius: var(--r-md); outline: none;
+  transition: border-color .12s, box-shadow .12s;
 }
 .field::placeholder { color: var(--faint); }
-.field:focus { border-color: var(--brand-2); box-shadow: 0 0 0 3px rgba(14,124,140,.14); }
+.field:focus { border-color: var(--brand-2); box-shadow: var(--focus); }
 select.field { appearance: none; padding-right: 34px; cursor: pointer;
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-  background-position: calc(100% - 17px) 17px, calc(100% - 12px) 17px; background-size: 5px 5px; background-repeat: no-repeat; }
+  background-position: calc(100% - 17px) 18px, calc(100% - 12px) 18px; background-size: 5px 5px; background-repeat: no-repeat; }
 
-.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: #eef3f1; }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 11px; background: #e8edeb; }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
-.seg label { height: 30px; min-width: 46px; padding: 0 14px; display: grid; place-items: center; border-radius: 9px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: 13px; }
-.seg input:checked + label { color: var(--ink); background: #fff; box-shadow: 0 1px 3px rgba(15,36,32,.12); }
-.seg input:focus-visible + label { outline: 2px solid var(--brand-2); }
+.seg label { height: 32px; min-width: 48px; padding: 0 14px; display: grid; place-items: center; border-radius: 8px; cursor: pointer; color: var(--muted); font-weight: 700; font-size: 14px; }
+.seg input:checked + label { color: #fff; background: var(--brand); }
+.seg input:focus-visible + label { box-shadow: var(--focus); }
 
-.check { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; color: var(--ink-2); font-weight: 500; }
-.check input { appearance: none; width: 20px; height: 20px; margin: 0; border-radius: 6px; border: 1.5px solid #b9c8c3; background: #fff; display: grid; place-items: center; cursor: pointer; }
+.check { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; color: var(--ink-2); font-weight: 600; }
+.check input { appearance: none; width: 20px; height: 20px; margin: 0; border-radius: 6px; border: 1.5px solid #aebbb6; background: #fff; display: grid; place-items: center; cursor: pointer; }
 .check input:checked { background: var(--brand); border-color: var(--brand); }
 .check input:checked::after { content: ""; width: 9px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
+.check input:focus-visible { box-shadow: var(--focus); }
 
 .urdu { font-family: var(--urdu); direction: rtl; text-align: right; line-height: 2.1; font-size: 15px; }
 
 .toast {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 9999;
-  display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 12px;
-  background: var(--ink); color: #fff; font-weight: 500; font-size: 13px; box-shadow: var(--shadow-lg);
+  display: inline-flex; align-items: center; gap: 10px; padding: 11px 16px; border-radius: 12px;
+  background: var(--ink); color: #fff; font-weight: 600; font-size: 14px; box-shadow: var(--shadow-lg);
   animation: toast-in .2s ease;
 }
-.toast.ok .icon { color: #7fe0b6; } .toast.warn .icon { color: #f7c46b; }
+.toast.ok .icon { color: #8fdcb0; } .toast.warn .icon { color: #f5c46b; }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 6px); } }
 
 dialog {
   color: var(--ink); padding: 24px; max-width: 520px; width: calc(100% - 32px);
-  border: 1px solid var(--line); border-radius: 22px; background: #fff; box-shadow: var(--shadow-lg);
+  border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: var(--shadow-lg);
 }
-dialog::backdrop { background: rgba(15, 36, 32, .35); backdrop-filter: blur(3px); }
-dialog h3 { margin: 4px 0 6px; font-size: 19px; }
+dialog::backdrop { background: rgba(21, 32, 29, .38); }
+dialog h3 { margin: 4px 0 6px; font-size: 20px; }
+
+/* =====================================================================
+   The vaccination card. Printed in green ink on card stock; each dose is a box.
+   given  -> blue-violet rubber stamp      missed -> red stamp
+   due    -> dashed box with the due date  (.vax.mini is the one-line version for tables)
+   ===================================================================== */
+.vax {
+  --grid: rgba(14, 94, 79, .085);
+  position: relative; border-radius: 12px; color: var(--brand);
+  background:
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 22px,
+    var(--stock);
+  border: 1.5px solid rgba(14, 94, 79, .45);
+  box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 10px 24px -18px rgba(14, 94, 79, .55);
+  overflow: hidden;
+}
+.vax-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 16px 10px; background: var(--stock); border-bottom: 1.5px solid rgba(14, 94, 79, .45);
+}
+.vax-title { font-weight: 800; font-size: 15px; letter-spacing: -.005em; }
+.vax-title .urdu { display: inline; font-size: 13px; line-height: 1; margin-left: 8px; font-weight: 400; }
+.vax-code { font: 600 13px var(--mono); color: var(--brand); }
+.vax-meta { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 8px 16px; background: var(--stock); border-bottom: 1px dashed rgba(14, 94, 79, .35); font-size: 13px; color: var(--brand-ink); }
+.vax-meta b { font-weight: 700; color: var(--ink); }
+.vax-doses { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); }
+.vax-dose { position: relative; min-height: 132px; padding: 10px 10px 12px; display: grid; grid-template-rows: auto 1fr auto auto; justify-items: center; gap: 6px; border-left: 1px solid rgba(14, 94, 79, .3); }
+.vax-act { min-height: 32px; display: grid; place-items: center; }
+.vax-dose:first-child { border-left: 0; }
+.vax-day { font-weight: 800; font-size: 14px; color: var(--brand); }
+.vax-slot { width: 100%; min-height: 84px; display: grid; place-items: center; }
+.vax-date { font-size: 12.5px; color: var(--brand-ink); }
+.vax-dose .btn { margin-top: 2px; }
+
+/* rubber stamp: ring + text, slightly tilted, ink that is not quite solid */
+.stamp {
+  --ink-c: var(--stamp);
+  width: 78px; height: 78px; border-radius: 50%; display: grid; place-items: center; text-align: center;
+  color: var(--ink-c); border: 2.5px solid var(--ink-c); outline: 1px solid var(--ink-c); outline-offset: -7px;
+  transform: rotate(var(--tilt, -9deg)); opacity: .88; mix-blend-mode: multiply;
+  font: 800 11px/1.15 var(--mono); letter-spacing: .04em; text-transform: uppercase;
+}
+.stamp small { display: block; font-weight: 600; font-size: 9.5px; letter-spacing: .02em; text-transform: none; }
+.stamp.missed { --ink-c: var(--red); border-radius: 8px; width: 84px; height: 46px; outline-offset: -5px; }
+.stamp.fresh { animation: stamp-down .38s cubic-bezier(.2, .9, .3, 1.2) both; }
+@keyframes stamp-down { from { transform: scale(1.6) rotate(var(--tilt, -9deg)); opacity: 0; } 60% { opacity: .95; } }
+.due-box { width: 78px; height: 78px; border-radius: 50%; border: 1.5px dashed rgba(14, 94, 79, .5); display: grid; place-items: center; text-align: center; font-size: 11.5px; color: var(--brand); line-height: 1.25; }
+.due-box b { display: block; font-size: 13px; }
+.due-box.next { border-style: solid; border-color: var(--brand); background: rgba(14, 94, 79, .06); }
+
+/* mini card for table rows: one square per dose */
+.vax-mini { display: inline-flex; gap: 4px; align-items: center; }
+.vax-mini i { width: 18px; height: 18px; border-radius: 5px; border: 1.5px dashed rgba(14, 94, 79, .45); background: var(--stock); }
+.vax-mini i.given { border: 1.5px solid var(--stamp); background: var(--stamp-soft); position: relative; }
+.vax-mini i.given::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; border: 1.5px solid var(--stamp); }
+.vax-mini i.missed { border: 1.5px solid var(--red); background: var(--red-soft); }
+.vax-mini i.next { border-style: solid; border-color: var(--brand); }
+.vax-mini-label { margin-left: 8px; font-size: 12.5px; color: var(--muted); }
+
+@media (max-width: 520px) {
+  .vax-doses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vax-dose:nth-child(odd) { border-left: 0; }
+  .vax-dose:nth-child(n+3) { border-top: 1px solid rgba(14, 94, 79, .3); }
+}
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.vax-none { white-space: nowrap; font-size: 13.5px; }

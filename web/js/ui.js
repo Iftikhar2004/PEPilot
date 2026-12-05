@@ -55,7 +55,7 @@ export const STATUS = {
   REPORTED: ["amber", "Reported"], TRIAGING: ["amber", "Triaging"], SEARCHING: ["blue", "Finding vaccine"],
   STOCK_CONFIRMED: ["green", "Stock confirmed"], BOOKED: ["green", "Booked"], AWAITING_CLINICIAN: ["violet", "Needs clinician"],
   COURSE_ACTIVE: ["teal", "Course active"], COMPLETED: ["green", "Completed"], ESCALATED: ["red", "Escalated"],
-  REFERRED: ["red", "Referred"], LOST_TO_FOLLOW_UP: ["red", "Lost to follow-up"],
+  REFERRED: ["red", "Referred"], LOST_TO_FOLLOW_UP: ["red", "Lost to follow-up"], CLOSED: ["", "Closed"],
 };
 
 export function statusTag(status) {
@@ -67,6 +67,52 @@ export function avatar(kind, iconName, { size = "", badge = null } = {}) {
   const sz = { sm: 14, lg: 20 }[size] || 16;
   return h("span", { class: `avatar ${kind} ${size}`.trim() }, icon(iconName, { size: sz }),
     badge ? h("span", { class: "badge" }, icon(badge, { size: 10, stroke: 2.2 })) : null);
+}
+
+// ---------------------------------------------------------------- vaccination card
+const shortDate = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+const weekday = (iso) => new Date(iso).toLocaleDateString("en-GB", { weekday: "short" });
+const TILT = [-9, 6, -4, 8, -7];
+
+/* The anti-rabies vaccination card. doses: [{id, day, due_at, status, given_at, missed_reason}].
+   opts.fresh: Set of dose ids that were just stamped (they get the stamp-down motion once).
+   opts.onGiven(id): adds a "Mark given" button to doses that are not given yet. */
+export function vaxCard({ code, meta = [], doses, fresh = new Set(), onGiven = null }) {
+  const nextId = doses.find((d) => d.status === "scheduled")?.id;
+  const cells = doses.map((d, i) => {
+    let slot;
+    if (d.status === "given") {
+      slot = h("div", { class: `stamp ${fresh.has(d.id) ? "fresh" : ""}`, style: `--tilt:${TILT[i % TILT.length]}deg` },
+        h("div", {}, "Given", h("small", {}, shortDate(d.given_at || d.due_at))));
+    } else if (d.status === "missed") {
+      slot = h("div", { class: "stamp missed", style: `--tilt:${TILT[i % TILT.length] / 2}deg` },
+        h("div", {}, "Missed", d.missed_reason ? h("small", {}, pretty(d.missed_reason)) : null));
+    } else {
+      slot = h("div", { class: `due-box ${d.id === nextId ? "next" : ""}` },
+        h("div", {}, d.id === nextId ? "Next" : "Due", h("b", {}, shortDate(d.due_at)), weekday(d.due_at)));
+    }
+    return h("div", { class: "vax-dose" },
+      h("div", { class: "vax-day" }, `Day ${d.day}`),
+      h("div", { class: "vax-slot" }, slot),
+      h("div", { class: "vax-date" }, d.status === "given" ? "Dose recorded" : d.status === "missed" ? `Was due ${shortDate(d.due_at)}` : "Not yet given"),
+      onGiven ? h("div", { class: "vax-act" }, d.status !== "given"
+        ? h("button", { class: "btn sm", type: "button", onclick: () => onGiven(d.id) }, icon("check", { size: 13 }), "Mark given") : null) : null);
+  });
+  const grid = h("div", { class: "vax-doses" }, cells);
+  grid.style.setProperty("--n", Math.min(doses.length, 5));
+  return h("div", { class: "vax" },
+    h("div", { class: "vax-head" },
+      h("div", { class: "vax-title" }, "Anti-rabies vaccination card", h("span", { class: "urdu" }, "ریبیز ویکسین کارڈ")),
+      code ? h("span", { class: "vax-code" }, code) : null),
+    meta.length ? h("div", { class: "vax-meta" }, meta.map(([k, v]) => h("span", {}, `${k} `, h("b", {}, v)))) : null,
+    grid);
+}
+
+/* One square per dose for table rows. given / total come from the case list; next marks the upcoming one. */
+export function vaxMini(given, total, label) {
+  if (!total) return h("span", { class: "muted vax-none" }, label || "Not scheduled");
+  const boxes = Array.from({ length: total }, (_, i) => h("i", { class: i < given ? "given" : i === given ? "next" : "" }));
+  return h("span", { class: "vax-mini", title: `${given} of ${total} doses given` }, boxes, h("span", { class: "vax-mini-label" }, `${given}/${total}`));
 }
 
 export const CHANNEL = {

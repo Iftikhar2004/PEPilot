@@ -18,8 +18,10 @@ function summary(c) {
 }
 
 function decided(d, fresh) {
+  const today = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
   return h("div", { class: "card done" },
-    h("div", { class: "ok" }, icon("check", { size: 28, stroke: 2.6 })),
+    h("div", { class: `stamp ${fresh ? "fresh" : ""}`, style: "--tilt:-8deg;margin:4px auto 16px;width:96px;height:96px;font-size:13px" },
+      h("div", {}, "Approved", fresh ? h("small", {}, today) : null)),
     h("h1", {}, fresh ? "Decision saved" : "Already decided"),
     h("p", { class: "sub" }, `Category ${d.category} · RIG ${d.rig_given ? "given" : "not given"}`),
     h("p", { class: "sub" }, d.regimen),
