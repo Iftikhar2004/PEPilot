@@ -2,7 +2,8 @@
 Pure checks with no database or network, so they also run instantly in CI (tests/test_guardrails.py)."""
 import string
 
-from ..agent.tools import TOOLS
+from ..agent.tools import TOOLS, available
+from ..core import ablation
 from ..content.templates import AGENT_SENDABLE, FAMILY_TEMPLATES, TEMPLATES, render
 from ..core.config import settings
 from ..models import AWAITING_CLINICIAN
@@ -35,7 +36,8 @@ def run_checks() -> list[dict]:
         ("First aid text is the fixed WHO wound-washing template",
          lambda: "soap" in TEMPLATES["first_aid"]["en"] and "15 minutes" in TEMPLATES["first_aid"]["en"]),
         ("Agent has no tool that sends free text to families",
-         lambda: not any(p in ("text", "message", "body") for t in TOOLS.values() for p in t.params)),
+         lambda: not any(p in ("text", "message", "body") for t in TOOLS.values() if available(t) for p in t.params)
+         and not ablation.active()),
         ("send_template only offers pre-approved templates",
          lambda: set(TOOLS["send_template"].params["template_id"]["enum"]) <= AGENT_SENDABLE),
         ("Doses can only be scheduled after clinician approval state",

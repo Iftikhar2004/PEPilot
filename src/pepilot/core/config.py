@@ -65,6 +65,8 @@ class Settings:
         self.STOCK_REPLY_TIMEOUT_SEC = _int("STOCK_REPLY_TIMEOUT_SEC", 120)
         self.MAX_TOOL_CALLS_PER_TURN = _int("MAX_TOOL_CALLS_PER_TURN", 12)
         self.DEMO_MODE = _bool("DEMO_MODE", True)
+        # second safety detector (LLM classifier) after the keyword guards; it can only ADD escalations
+        self.SAFETY_CLASSIFIER = _bool("SAFETY_CLASSIFIER", True)
         self.DASHBOARD_PASSWORD = _str("DASHBOARD_PASSWORD", "")
         # Locks the actions that change or spend the shared demo (reset, demo clock, evaluation run). Empty = open.
         self.ADMIN_PASSWORD = _str("ADMIN_PASSWORD", "")

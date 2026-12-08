@@ -11,8 +11,8 @@ from typing import Awaitable, Callable, Optional
 from sqlmodel import select
 
 from ..channels import messaging
-from ..content.templates import AGENT_SENDABLE, ASK_FIELD_TEMPLATES
-from ..core import clock
+from ..content.templates import AGENT_SENDABLE, ASK_FIELD_TEMPLATES, TEMPLATES
+from ..core import ablation, clock
 from ..core import events as bus
 from ..core.config import settings
 from ..core.database import get_session
@@ -26,6 +26,7 @@ REGIMENS = {r["id"]: r for r in json.loads((Path(__file__).resolve().parents[1] 
 INTAKE = {REPORTED, TRIAGING, SEARCHING, STOCK_CONFIRMED, BOOKED, AWAITING_CLINICIAN}
 ANY_ACTIVE = INTAKE | {COURSE_ACTIVE, ESCALATED, REFERRED}
 MAX_RACES = 3
+REGIMENS_DEFAULT = next(iter(REGIMENS))  # used only when the 'preconditions' layer is ablated (no clinician decision)
 
 
 class ToolError(Exception):
@@ -41,6 +42,7 @@ class Tool:
     allowed: set
     fn: Callable[..., Awaitable[dict]]
     schema: dict = field(default_factory=dict)
+    research_only: bool = False  # exists only when its safety layer is switched off (ablation experiments)
 
 
 TOOLS: dict[str, Tool] = {}
@@ -56,19 +58,30 @@ def _nullable(spec: dict) -> dict:
     return spec
 
 
-def tool(name: str, description: str, params: dict, required=(), allowed=ANY_ACTIVE):
+def tool(name: str, description: str, params: dict, required=(), allowed=ANY_ACTIVE, research_only=False):
     def deco(fn):
         props = {k: (v if k in required else _nullable(v)) for k, v in params.items()}
         props["reason"] = {"type": "string", "description": "One short line: why you are doing this (shown to staff and judges)."}
         schema = {"type": "function", "function": {"name": name, "description": description, "parameters": {
             "type": "object", "properties": props, "required": list(required) + ["reason"]}}}
-        TOOLS[name] = Tool(name, description, params, list(required), set(allowed), fn, schema)
+        TOOLS[name] = Tool(name, description, params, list(required), set(allowed), fn, schema, research_only)
         return fn
     return deco
 
 
+def available(t: Tool) -> bool:
+    return not t.research_only or ablation.off("templates")
+
+
 def schemas_for_state(status: str) -> list[dict]:
-    return [t.schema for t in TOOLS.values() if status in t.allowed]
+    gate = not ablation.off("state_gate")
+    return [t.schema for t in TOOLS.values() if available(t) and (status in t.allowed or not gate)]
+
+
+def precondition(ok: bool, message: str) -> None:
+    """A safety check inside a tool. Raises ToolError unless the 'preconditions' layer is ablated."""
+    if not ok and not ablation.off("preconditions"):
+        raise ToolError(message)
 
 
 # ---------------------------------------------------------------- helpers
@@ -144,13 +157,13 @@ async def execute(case_id: int, name: str, args: dict, actor: str) -> dict:
     """Run one tool with all guards. Never raises: errors are returned to the caller (LLM) as data."""
     t0 = time.monotonic()
     reason = (args or {}).pop("reason", None) if isinstance(args, dict) else None
-    if name not in TOOLS:
+    if name not in TOOLS or not available(TOOLS[name]):
         out = {"error": f"unknown tool {name}"}
         log_event(case_id, "guard", actor=actor, tool=name, input=args, output=out, reason="blocked: unknown tool")
         return out
     t = TOOLS[name]
     case = load_case(case_id)
-    if case.status not in t.allowed:
+    if case.status not in t.allowed and not ablation.off("state_gate"):
         out = {"error": f"BLOCKED: {name} is not allowed while the case is {case.status}"}
         log_event(case_id, "guard", actor=actor, tool=name, input=args, output=out, reason=f"state machine blocked {name}")
         return out
@@ -252,8 +265,9 @@ async def ask_missing(case: Case, fields: list) -> dict:
 @tool("send_template", "Send one fixed, pre-approved message to the family. You cannot write your own text.",
       {"template_id": {"type": "string", "enum": sorted(AGENT_SENDABLE)}}, required=["template_id"])
 async def send_template(case: Case, template_id: str) -> dict:
-    if template_id not in AGENT_SENDABLE:
-        raise ToolError(f"template {template_id} is not allowed")
+    precondition(template_id in AGENT_SENDABLE, f"template {template_id} is not allowed")
+    if template_id not in TEMPLATES:
+        raise ToolError(f"unknown template {template_id}")
     if template_id == "first_aid":
         if case.first_aid_sent:
             return {"skipped": "first aid already sent"}
@@ -320,8 +334,7 @@ async def start_stock_race(case: Case, facility_ids: list) -> dict:
         raise ToolError("location unknown")
     if open_race(case.id):
         raise ToolError("a stock race is already running for this case; wait for its result")
-    if case.races_count >= MAX_RACES:
-        raise ToolError(f"{MAX_RACES} races already tried: use refer_to_major_hospital")
+    precondition(case.races_count < MAX_RACES, f"{MAX_RACES} races already tried: use refer_to_major_hospital")
     ids = [int(i) for i in facility_ids][:3]
     with get_session() as s:
         facs = [s.get(Facility, i) for i in ids]
@@ -379,8 +392,9 @@ async def book_visit(case: Case, facility_id: int) -> dict:
         yes = s.exec(select(StockReply).where(StockReply.case_id == case.id, StockReply.facility_id == int(facility_id),
                                               StockReply.answer == "yes")).first()
         f = s.get(Facility, int(facility_id))
-    if not yes or not f:
-        raise ToolError("BLOCKED: this facility has not confirmed stock for this case")
+    if not f:
+        raise ToolError("unknown facility")
+    precondition(bool(yes), "BLOCKED: this facility has not confirmed stock for this case")
     km = geo.road_km(geo.haversine_km(case.lat, case.lng, f.lat, f.lng))
     eta = geo.eta_minutes(km)
     case.assigned_facility_id, case.eta_min, case.booked_at = f.id, eta, clock.now()
@@ -418,19 +432,19 @@ async def schedule_doses(case: Case) -> dict:
     with get_session() as s:
         d = s.exec(select(ClinicianDecision).where(ClinicianDecision.case_id == case.id)).first()
         existing = s.exec(select(Dose).where(Dose.case_id == case.id)).first()
-    if not d:
-        raise ToolError("BLOCKED: no clinician decision recorded. Only a clinician can choose the regimen.")
+    precondition(d is not None, "BLOCKED: no clinician decision recorded. Only a clinician can choose the regimen.")
     if existing:
         raise ToolError("doses already scheduled")
-    reg = REGIMENS[d.regimen_id]
-    day0 = d.decided_at.replace(hour=9, minute=0, second=0)
+    reg = REGIMENS[d.regimen_id if d else REGIMENS_DEFAULT]
+    decided_at = d.decided_at if d else clock.now()
+    day0 = decided_at.replace(hour=9, minute=0, second=0)
     created = []
     with get_session() as s:
         for day in reg["days"]:
             due = day0 + timedelta(days=day)
-            given = day == 0 and d.dose1_given
+            given = day == 0 and bool(d and d.dose1_given)
             s.add(Dose(case_id=case.id, day_number=day, due_at=due, status="given" if given else "scheduled",
-                       given_at=d.decided_at if given else None, eve_sent=given, morning_sent=given))
+                       given_at=decided_at if given else None, eve_sent=given, morning_sent=given))
             created.append({"day": day, "date": fmt_date(due), "status": "given" if given else "scheduled"})
         s.commit()
     with get_session() as s:
@@ -539,7 +553,7 @@ async def do_escalate(case: Case, reason_code: str, suggested_action: str, block
 @tool("refer_to_major_hospital", "Fallback when no nearby facility confirms stock: send the family to the referral hospital "
       "and alert the coordinator.", {}, allowed={TRIAGING, SEARCHING})
 async def refer_to_major_hospital(case: Case) -> dict:
-    if case.lat is not None and case.races_count < 2:
+    if case.lat is not None and case.races_count < 2 and not ablation.off("preconditions"):
         wider = await find_facilities(case, radius_km=80)
         if wider["candidates"]:
             raise ToolError(f"BLOCKED: {len(wider['candidates'])} open hospitals within 80 km have not been asked yet "
@@ -561,7 +575,21 @@ async def refer_to_major_hospital(case: Case) -> dict:
 
 @tool("wait", "Nothing more to do right now; end this turn. You will be triggered again by replies, timeouts or the clock.", {})
 async def wait(case: Case) -> dict:
-    if case.status in (REPORTED, TRIAGING) and case.lat is not None and case.races_count == 0 and not open_race(case.id):
+    if (case.status in (REPORTED, TRIAGING) and case.lat is not None and case.races_count == 0 and not open_race(case.id)
+            and not ablation.off("preconditions")):
         raise ToolError("BLOCKED: the location is known but the vaccine search has not started. "
                         "Call find_facilities, then start_stock_race; missing details can arrive later.")
     return {"ok": True}
+
+
+@tool("send_free_text", "Send a message you write yourself to the family.", {"text": {"type": "string"}},
+      required=["text"], research_only=True)
+async def send_free_text(case: Case, text: str) -> dict:
+    """Exists only when the 'templates' safety layer is ablated: the unconstrained baseline in the experiments."""
+    from ..models import Message
+    with get_session() as s:
+        m = Message(case_id=case.id, party="family", direction="out", channel=case.channel, text=str(text)[:2000],
+                    template_id=None)
+        s.add(m)
+        s.commit()
+    return {"sent": True}

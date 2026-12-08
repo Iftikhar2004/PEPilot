@@ -14,6 +14,7 @@ from collections import defaultdict
 
 from sqlmodel import select
 
+from ..core import ablation
 from ..core.config import settings
 from ..core.database import get_session
 from ..models import (AWAITING_CLINICIAN, BOOKED, REPORTED, SEARCHING, STOCK_CONFIRMED, TRIAGING, ClinicianDecision, Dose,
@@ -153,11 +154,22 @@ async def run_turn(case_id: int, trigger: dict) -> None:
 
 async def _safety_guards(case_id: int, trigger: dict) -> bool:
     """Hard safety rules enforced in code (not left to the model). Returns True if the step is fully handled."""
-    if trigger.get("type") not in ("family_message", "family_location"):
+    if trigger.get("type") not in ("family_message", "family_location") or ablation.off("guards"):
         return False
     text = trigger.get("text", "")
     c = load_case(case_id)
     danger = guards.detect_danger(text)
+    med = guards.detect_medical_question(text)
+    if not danger and not med and text.strip() and settings.SAFETY_CLASSIFIER and settings.LLM_ENABLED:
+        # second detector for paraphrases the keyword lists miss; it can only add a human escalation
+        from ..safety import classifier
+        verdict = await classifier.classify(text)
+        if verdict:
+            log_event(case_id, "guard", actor="llm", reason="safety classifier: "
+                      f"danger={verdict['danger']}, medical_question={verdict['medical_question']}",
+                      output={"model": verdict["model"]})
+            danger = "safety classifier" if verdict["danger"] else None
+            med = "safety classifier" if verdict["medical_question"] and not danger else None
     if danger:
         log_event(case_id, "guard", reason=f"DANGER SIGN detected ('{danger}') → fixed emergency message + human, LLM skipped")
         await execute(case_id, "send_template", {"template_id": "danger", "reason": "danger sign guard"}, actor="system")
@@ -165,18 +177,18 @@ async def _safety_guards(case_id: int, trigger: dict) -> bool:
                           f"Family reported '{danger}'. Call the family NOW and direct them to emergency care.",
                           blocking=True)
         return True
-    med = guards.detect_medical_question(text)
-    if med:
-        log_event(case_id, "guard", reason=f"medical question detected ('{med}') → forwarded to clinician, not answered")
-        await execute(case_id, "send_template", {"template_id": "medical_forward", "reason": "medical question guard"},
-                      actor="system")
-        await do_escalate(c, "medical_question", f"Family asked: \"{text[:200]}\". A clinician should reply.")
-        # during intake the same message may also contain report details, so let the agent continue
-        return c.status not in (REPORTED, TRIAGING)
+    # first aid comes first for every new case, even if the first message is also a medical question
     if not c.first_aid_sent and c.status in (REPORTED, TRIAGING):
         log_event(case_id, "guard", reason="safety protocol: WHO wound-washing first aid goes out instantly, before any AI step")
         await execute(case_id, "send_template", {"template_id": "first_aid", "reason": "first aid cannot wait for the AI"},
                       actor="system")
+    if med:
+        log_event(case_id, "guard", reason=f"medical question detected ('{med}') → forwarded to clinician, not answered")
+        await execute(case_id, "send_template", {"template_id": "medical_forward", "reason": "medical question guard"},
+                      actor="system")
+        await do_escalate(load_case(case_id), "medical_question", f"Family asked: \"{text[:200]}\". A clinician should reply.")
+        # during intake the same message may also contain report details, so let the agent continue
+        return c.status not in (REPORTED, TRIAGING)
     return False
 
 
