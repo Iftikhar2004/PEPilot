@@ -234,7 +234,7 @@ async def _llm_turn(case_id: int, trigger: dict) -> None:
                 result = await execute(case_id, tc.function.name, args, actor="llm")
             messages.append({"role": "tool", "tool_call_id": tc.id,
                              "content": json.dumps(result, ensure_ascii=False, default=str)})
-            if tc.function.name == "wait":
-                done = True
+            if tc.function.name == "wait" and "error" not in result:
+                done = True  # a blocked wait does not end the turn: the model sees why and continues
         if done:
             return

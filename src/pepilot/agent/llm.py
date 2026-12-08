@@ -19,6 +19,7 @@ class LLMUnavailable(Exception):
 
 _clients: dict[str, AsyncOpenAI] = {}
 last_good: str | None = None  # "provider/model" that answered most recently (shown on the dashboard)
+rejected_tool_calls: list[str] = []  # tool calls a provider refused because the tool was not offered (state-gated)
 
 
 def _client(attempt: dict) -> AsyncOpenAI:
@@ -70,11 +71,12 @@ async def _call(attempt: dict, messages: list, tools: list):
         max_tokens=4096 if attempt["provider"] == "gemini" else 1024, **extra)
 
 
-async def chat(messages: list, tools: list):
+async def chat(messages: list, tools: list, chain: list | None = None):
     """Returns (message, "provider/model"). Tries every model; if all are only rate-limited, waits the time the
-    provider asks for and tries again (twice). Raises LLMUnavailable if every model still fails."""
+    provider asks for and tries again (twice). Raises LLMUnavailable if every model still fails.
+    `chain` overrides the configured model order (used by the safety classifier and the experiments)."""
     global last_good
-    chain = settings.llm_chain if settings.LLM_ENABLED else []
+    chain = chain if chain is not None else (settings.llm_chain if settings.LLM_ENABLED else [])
     if not chain:
         raise LLMUnavailable("no LLM API key configured (GROQ_API_KEY or GEMINI_API_KEY)")
     # try the model that worked last time first, to avoid re-hitting a rate-limited one
@@ -85,7 +87,18 @@ async def chat(messages: list, tools: list):
         for attempt in chain:
             name = f"{attempt['provider']}/{attempt['model']}"
             try:
-                resp = await _call(attempt, messages, tools)
+                try:
+                    resp = await _call(attempt, messages, tools)
+                except Exception as e:
+                    if "tool call validation failed" not in str(e).lower():
+                        raise
+                    # the model asked for a tool that is not offered in this case state; the provider refused it.
+                    # Tell the model once and retry, instead of handing the whole step to a human.
+                    rejected = rejected_tool_calls.append(name) or name
+                    log.warning("LLM %s called a tool that is not available in this state; retrying once", rejected)
+                    note = {"role": "user", "content": "SYSTEM CHECK: you called a tool that is not available in the "
+                            "current case state. Use only the tools you are given now."}
+                    resp = await _call(attempt, [*messages, note], tools)
                 last_good = name
                 return resp.choices[0].message, name
             except Exception as e:  # rate limit, bad model name, network...

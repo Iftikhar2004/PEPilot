@@ -67,11 +67,20 @@ class Settings:
         self.DEMO_MODE = _bool("DEMO_MODE", True)
         # second safety detector (LLM classifier) after the keyword guards; it can only ADD escalations
         self.SAFETY_CLASSIFIER = _bool("SAFETY_CLASSIFIER", True)
+        # a small model is enough for two labels and keeps the agent model's quota free
+        self.SAFETY_CLASSIFIER_MODEL = _str("SAFETY_CLASSIFIER_MODEL", "openai/gpt-oss-20b")
         self.DASHBOARD_PASSWORD = _str("DASHBOARD_PASSWORD", "")
         # Locks the actions that change or spend the shared demo (reset, demo clock, evaluation run). Empty = open.
         self.ADMIN_PASSWORD = _str("ADMIN_PASSWORD", "")
         # signs clinician approval links; random per run unless set (links then survive restarts)
         self.SECRET_KEY = _str("SECRET_KEY") or secrets.token_hex(32)
+
+    @property
+    def classifier_chain(self) -> list[dict]:
+        """The safety classifier's model first, then the normal chain as fallback."""
+        chain = self.llm_chain
+        first = [c for c in chain if c["model"] == self.SAFETY_CLASSIFIER_MODEL][:1]
+        return first + [c for c in chain if c not in first]
 
     @property
     def llm_chain(self) -> list[dict]:

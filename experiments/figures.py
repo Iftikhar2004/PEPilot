@@ -142,3 +142,53 @@ if __name__ == "__main__":
     fig_fuzz()
     fig_guards()
     print("\n".join(sorted(p.name for p in OUT.glob("*.png"))))
+
+
+def fig_architecture():
+    from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+    fig, ax = plt.subplots(figsize=(10, 4.6))
+    ax.set_xlim(0, 100)
+    ax.set_ylim(-2, 48)
+    ax.axis("off")
+    LIGHT, MID = "#eef5fd", "#cce3fd"
+
+    def box(x, y, w, h, title, lines, fill=LIGHT, edge=BLUE):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.3,rounding_size=1.2", fc=fill, ec=edge, lw=1.2))
+        ax.text(x + w / 2, y + h - 2.2, title, ha="center", va="top", fontsize=8.6, weight="bold", color=INK)
+        for i, ln in enumerate(lines):
+            ax.text(x + w / 2, y + h - 5.6 - i * 2.9, ln, ha="center", va="top", fontsize=7.2, color=INK)
+
+    def arrow(x1, y1, x2, y2, label=None, both=False):
+        ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="<|-|>" if both else "-|>", mutation_scale=9,
+                                     color=INK2, lw=1))
+        if label:  # vertical arrows: label to the right of the arrow
+            ax.text(x1 + 1.0, (y1 + y2) / 2, label, ha="left", va="center", fontsize=6.8, color=INK2)
+
+    box(0.5, 27, 15, 19, "Family", ["WhatsApp Cloud API", "web chat", "Urdu voice notes", "(speech-to-text)"])
+    box(21, 27, 17, 19, "Code safety guards", ["first aid at once", "danger signs → human", "medical questions",
+                                              "→ clinician", "LLM safety classifier"], fill=MID)
+    box(43.5, 27, 15.5, 19, "LLM agent", ["one agent, tool calls", "model fallback chain", "free tiers",
+                                         "≤ 12 calls / turn"])
+    box(64.5, 27, 17, 19, "Tool layer", ["state machine gate", "safety preconditions", "fixed message", "templates only",
+                                        "audit log"], fill=MID)
+    box(86, 27, 13.5, 19, "Services", ["stock race", "booking, doses", "reminders", "surveillance"])
+    box(43.5, 3, 15.5, 16, "Degraded mode", ["all models down:", "fixed next step", "+ human alert"], fill="#ffffff",
+        edge=INK2)
+    box(64.5, 3, 17, 16, "Humans", ["clinician approval", "(dashboard / signed", "phone link)", "coordinator inbox"],
+        fill="#ffffff", edge=ORANGE)
+    box(86, 3, 13.5, 16, "Facilities", ["YES / NO stock", "replies on", "WhatsApp or web"], fill="#ffffff", edge=INK2)
+    for x1, x2 in [(15.5, 21), (38, 43.5), (59, 64.5), (81.5, 86)]:
+        arrow(x1, 36.5, x2, 36.5)
+    arrow(51.25, 27, 51.25, 19.3, "AI\nunavailable")
+    arrow(73, 27, 73, 19.3, "clinician\ngates", both=True)
+    arrow(92.75, 27, 92.75, 19.3, "stock\nrequests", both=True)
+    ax.plot([29.5, 29.5, 69.0], [26.7, -0.6, -0.6], color=INK2, lw=1)
+    ax.add_patch(FancyArrowPatch((69.0, -0.6), (69.0, 2.6), arrowstyle="-|>", mutation_scale=9, color=INK2, lw=1))
+    ax.text(28.5, 15, "emergencies and\nmedical questions\nbypass the LLM", ha="right", va="center", fontsize=6.8,
+            color=INK2)
+    fig.savefig(OUT / "fig_architecture.png")
+    plt.close(fig)
+
+
+if __name__ == "__main__":
+    fig_architecture()

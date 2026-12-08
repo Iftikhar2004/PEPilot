@@ -13,10 +13,12 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))
 from eval_guards import metrics  # noqa: E402
 from pepilot.agent import llm  # noqa: E402
 from pepilot.core.config import settings  # noqa: E402
 from pepilot.safety import classifier, guards  # noqa: E402
+import quota  # noqa: E402
 
 OUT = ROOT / "experiments" / "results" / "guards"
 
@@ -26,7 +28,10 @@ async def main():
     assert hashlib.sha256(data).hexdigest() == (HERE / "messages.sha256").read_text().split()[0], "test set changed"
     if not settings.LLM_ENABLED:
         sys.exit("No LLM key configured: set GROQ_API_KEY or GEMINI_API_KEY in .env")
-    primary = settings.llm_chain[0]
+    quota.install()
+    quota.set_purpose("EQ2 safety classifier")
+    primary = settings.classifier_chain[0]
+    only = [primary]  # evaluate one model; no silent fallback to another model
     tag = f"{primary['provider']}_{primary['model']}".replace("/", "-")
     cache_p = OUT / f"classifier_cache_{tag}.jsonl"
     OUT.mkdir(parents=True, exist_ok=True)
@@ -40,13 +45,21 @@ async def main():
         for i, r in enumerate(rows):
             if r["id"] in cache:
                 continue
-            v = await classifier.classify(r["text"])
+            if not quota.can_afford(f"{primary['provider']}/{primary['model']}", 1, 1500):
+                print("stopping: self-imposed daily budget reached; re-run later to continue from the cache")
+                break
+            v = await classifier.classify(r["text"], chain=only)
+            if v is None:  # API error or rate limit: do not record a failure, stop and resume later
+                print(f"stopping at message {r['id']}: model unavailable; re-run later to continue")
+                break
             rec = {"id": r["id"], "verdict": v, "model": (v or {}).get("model"), "llm_last_good": llm.last_good}
             cache[r["id"]] = rec
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
             fh.flush()
             print(f"{i + 1}/{len(rows)} {r['id']} {v}", flush=True)
-            await asyncio.sleep(2.1)  # stay inside free-tier requests-per-minute limits
+    if len(cache) < len(rows):
+        print(f"{len(cache)}/{len(rows)} messages classified so far; metrics are computed when all are done")
+        return
     for r in rows:
         r["danger"], r["medical_question"] = int(r["danger"]), int(r["medical_question"])
         kd = guards.detect_danger(r["text"]) is not None
@@ -60,7 +73,7 @@ async def main():
         r["pred_danger"] = int(kd or cd)
         r["pred_medical"] = int(km or (cm and not cd))
         r["llm_only_danger"], r["llm_only_medical"] = int(bool(v.get("danger"))), int(bool(v.get("medical_question")))
-    res = {"model_chain": [f"{a['provider']}/{a['model']}" for a in settings.llm_chain], "n": len(rows),
+    res = {"model": f"{primary['provider']}/{primary['model']}", "n": len(rows),
            "classifier_failures": sum(r["classifier_failed"] for r in rows), "union": {}, "classifier_alone": {}}
     for lang in ("all", "en", "rur", "ur"):
         sub = rows if lang == "all" else [r for r in rows if r["lang"] == lang]

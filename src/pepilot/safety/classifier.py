@@ -8,6 +8,7 @@ import json
 import re
 
 from ..agent.llm import LLMUnavailable, chat
+from ..core.config import settings
 
 PROMPT = """You screen messages that families send to a rabies post-exposure care service after a dog bite.
 Messages may be in English, Roman Urdu or Urdu script. Reply with JSON only: {"danger": true|false, "medical_question": true|false}.
@@ -27,11 +28,12 @@ def _parse(text: str) -> dict:
     return {"danger": bool(data.get("danger")), "medical_question": bool(data.get("medical_question"))}
 
 
-async def classify(text: str) -> dict | None:
+async def classify(text: str, chain: list | None = None) -> dict | None:
     """Returns {"danger", "medical_question", "model"} or None if no model is available or the reply is unusable."""
     try:
         msg, model = await chat([{"role": "system", "content": PROMPT},
-                                 {"role": "user", "content": f"MESSAGE: <<<{text[:1000]}>>>"}], [])
+                                 {"role": "user", "content": f"MESSAGE: <<<{text[:1000]}>>>"}], [],
+                                chain=chain or settings.classifier_chain)
         return {**_parse(msg.content), "model": model}
     except (LLMUnavailable, ValueError):
         return None
