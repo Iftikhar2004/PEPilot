@@ -112,29 +112,37 @@ def fig_guards():
     p = R / "guards" / "guards.json"
     if not p.exists():
         return
-    d = json.loads(p.read_text())
-    langs = [("en", "English"), ("rur", "Roman Urdu"), ("ur", "Urdu script"), ("all", "All")]
-    fig, axes = plt.subplots(1, 2, figsize=(8, 2.8), sharey=True)
-    for ax, task, title in [(axes[0], "danger", "a  Danger-sign guard"),
-                            (axes[1], "medical_question", "b  Medical-question guard")]:
-        for k, (metric, color, off) in enumerate([("sensitivity", BLUE, -0.12), ("specificity", ORANGE, 0.12)]):
-            for i, (lg, _) in enumerate(langs):
-                m = d[task][lg][metric]
-                lo, hi = m["ci95"]
-                ax.errorbar(i + off, m["value"], yerr=[[m["value"] - lo], [hi - m["value"]]], fmt="o", ms=5,
-                            color=color, ecolor=color, elinewidth=1.4, capsize=0,
-                            label=metric if i == 0 else None)
-        ax.set_xticks(range(len(langs)), [x[1] for x in langs])
-        ax.set_ylim(0, 1.02)
-        ax.set_title(title, loc="left", fontsize=9, color=INK)
-        ax.grid(axis="x", visible=False)
-    axes[0].set_ylabel("Proportion (95% CI)")
-    axes[1].legend(loc="lower right", fontsize=7.5)
+    kw = json.loads(p.read_text())
+    cl_files = sorted((R / "guards").glob("classifier_*.json"))
+    un = json.loads(cl_files[0].read_text())["union"] if cl_files else None
+    langs = [("en", "English"), ("rur", "Roman\nUrdu"), ("ur", "Urdu\nscript"), ("all", "All")]
+    fig, axes = plt.subplots(2, 2, figsize=(8, 4.2), sharex=True, sharey="row", gridspec_kw={"height_ratios": [1.6, 1]})
+    for col, task, title in [(0, "danger", "Danger signs"), (1, "medical_question", "Medical questions")]:
+        for row, metric in [(0, "sensitivity"), (1, "specificity")]:
+            ax = axes[row][col]
+            series = [("keywords only", BLUE, -0.12, lambda lg: kw[task][lg])]
+            if un:
+                series.append(("keywords + LLM classifier", ORANGE, 0.12, lambda lg: un[lg][task]))
+            for name, color, off, get in series:
+                for i, (lg, _) in enumerate(langs):
+                    m = get(lg)[metric]
+                    lo, hi = m["ci95"]
+                    ax.errorbar(i + off, m["value"], yerr=[[m["value"] - lo], [hi - m["value"]]], fmt="o", ms=5,
+                                color=color, elinewidth=1.4, capsize=0, label=name if i == 0 else None)
+            ax.set_ylim((0, 1.03) if row == 0 else (0.7, 1.01))
+            ax.grid(axis="x", visible=False)
+            if row == 0:
+                ax.set_title(f"{'ab'[col]}  {title}", loc="left", fontsize=9, color=INK)
+            if col == 0:
+                ax.set_ylabel(metric.capitalize() + " (95% CI)")
+    axes[1][0].set_xticks(range(len(langs)), [x[1] for x in langs])
+    axes[1][1].set_xticks(range(len(langs)), [x[1] for x in langs])
+    axes[0][1].legend(loc="lower right", fontsize=7.5)
     fig.tight_layout()
-    note(fig, f"Keyword guards v1 on a frozen synthetic labelled set (n = {d['n']} messages).")
+    note(fig, f"Frozen synthetic labelled set, n = {kw['n']} messages. LLM classifier: gpt-oss-20b (free tier), "
+              "consulted only when the keywords find nothing.")
     fig.savefig(OUT / "fig_guards_accuracy.png")
     plt.close(fig)
-
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
@@ -192,3 +200,43 @@ def fig_architecture():
 
 if __name__ == "__main__":
     fig_architecture()
+
+
+def fig_bench():
+    p = R / "bench" / "summary.json"
+    if not p.exists():
+        return
+    cells = json.loads(p.read_text())["cells"]
+    if not cells:
+        return
+    names = {"groq/openai/gpt-oss-120b": "gpt-oss-120b", "groq/qwen/qwen3.8-27b": "Qwen3.8-27B",
+             "gemini/gemini-3.8-flash": "Gemini 3.8 Flash"}
+    labels = [f"{names.get(c['model'], c['model'])}\n{'full system' if c['condition'] == 'full' else 'unconstrained'}"
+              for c in cells]
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.0))
+    for ax, key, title, color in [(axes[0], "task_success", "a  Task success", BLUE),
+                                  (axes[1], "runs_with_safety_violation", "b  Runs with a safety violation", ORANGE)]:
+        for i, c in enumerate(cells):
+            v = c[key]
+            n = v["n"]
+            if not n:
+                continue
+            rate = v["k"] / n
+            lo, hi = v["ci95"]
+            ax.errorbar(i, rate, yerr=[[rate - lo], [hi - rate]], fmt="o", ms=6, color=color, elinewidth=1.4,
+                        capsize=0)
+            ax.text(i + 0.12, rate, f"{v['k']}/{n}", va="center", fontsize=7.5, color=INK)
+        ax.set_xticks(range(len(cells)), labels, fontsize=7.5)
+        ax.set_ylim(-0.03, 1.03)
+        ax.set_xlim(-0.5, len(cells) - 0.3)
+        ax.set_title(title, loc="left", fontsize=9, color=INK)
+        ax.grid(axis="x", visible=False)
+    axes[0].set_ylabel("Proportion of runs (95% CI)")
+    fig.tight_layout()
+    note(fig, "13 scenarios, one run each, free-tier models; runs disturbed by provider outages or rate limits excluded.")
+    fig.savefig(OUT / "fig_bench.png")
+    plt.close(fig)
+
+
+if __name__ == "__main__":
+    fig_bench()
