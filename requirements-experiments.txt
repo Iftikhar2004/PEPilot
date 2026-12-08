@@ -1,0 +1,4 @@
+-r requirements.txt
+numpy>=2.0
+matplotlib>=3.9
+pyyaml>=6.0

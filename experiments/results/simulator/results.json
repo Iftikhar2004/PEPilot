@@ -1,0 +1,2471 @@
+{
+ "cohort": 10000,
+ "draws": 10000,
+ "seed": 20261209,
+ "label": "MODELLED, NOT OBSERVED",
+ "base_case": {
+  "S0": {
+   "no_pep": 1219.4654520000004,
+   "started": 8780.534548,
+   "wasted_trips": 1647.2957999999999,
+   "travel_cost_usd": 43999.816000000006,
+   "completed": 5004.904692359999,
+   "completion_given_start": 0.57,
+   "deaths": 201.21179958000008
+  },
+  "S1": {
+   "no_pep": 1219.4654520000004,
+   "started": 8780.534548,
+   "wasted_trips": 1647.2957999999999,
+   "travel_cost_usd": 43999.816000000006,
+   "completed": 6375.6747673375785,
+   "completion_given_start": 0.7261146496815286,
+   "deaths": 201.21179958000008
+  },
+  "S2": {
+   "no_pep": 723.911883570345,
+   "started": 9276.088116429655,
+   "wasted_trips": 329.42120858319123,
+   "travel_cost_usd": 40818.49051733253,
+   "completed": 6735.50347307631,
+   "completion_given_start": 0.7261146496815286,
+   "deaths": 119.44546078910693
+  }
+ },
+ "base_case_diffs": {
+  "pep_starts_gained_vs_S0": 495.55356842965557,
+  "wasted_trips_avoided_vs_S0": 1317.8745914168087,
+  "travel_cost_saved_vs_S0": 3181.3254826674747,
+  "courses_completed_gained_vs_S0": 1730.598780716311,
+  "courses_completed_gained_vs_S1": 359.8287057387315,
+  "deaths_averted_vs_S0": 81.76633879089314
+ },
+ "calibration": {
+  "no_pep_after_seeking_care_S0": {
+   "model": 0.12194654520000003,
+   "target": 0.15,
+   "source": "R1204 (Tanzania)"
+  },
+  "completion_given_start_S0": {
+   "model": 0.57,
+   "target": 0.57,
+   "source": "R0131 (pooled, India)"
+  }
+ },
+ "psa": {
+  "S0": {
+   "no_pep": {
+    "mean": 1277.5888455361567,
+    "p2_5": 575.7239938217452,
+    "p97_5": 2377.3933187525818
+   },
+   "started": {
+    "mean": 8722.411154463842,
+    "p2_5": 7622.606681247418,
+    "p97_5": 9424.276006178256
+   },
+   "wasted_trips": {
+    "mean": 1686.010139480099,
+    "p2_5": 309.65769654579805,
+    "p97_5": 4171.782524740289
+   },
+   "travel_cost_usd": {
+    "mean": 44045.566927374195,
+    "p2_5": 22752.787916696256,
+    "p97_5": 67866.5744798467
+   },
+   "completed": {
+    "mean": 4975.216810836009,
+    "p2_5": 4022.2926022700267,
+    "p97_5": 5905.242066080059
+   },
+   "deaths": {
+    "mean": 210.78151298801788,
+    "p2_5": 87.62367261208924,
+    "p97_5": 412.0370385535984
+   }
+  },
+  "S1": {
+   "no_pep": {
+    "mean": 1277.5888455361567,
+    "p2_5": 575.7239938217452,
+    "p97_5": 2377.3933187525818
+   },
+   "started": {
+    "mean": 8722.411154463842,
+    "p2_5": 7622.606681247418,
+    "p97_5": 9424.276006178256
+   },
+   "wasted_trips": {
+    "mean": 1686.010139480099,
+    "p2_5": 309.65769654579805,
+    "p97_5": 4171.782524740289
+   },
+   "travel_cost_usd": {
+    "mean": 44045.566927374195,
+    "p2_5": 22752.787916696256,
+    "p97_5": 67866.5744798467
+   },
+   "completed": {
+    "mean": 6299.569472375815,
+    "p2_5": 4928.252315155784,
+    "p97_5": 7499.8305824568315
+   },
+   "deaths": {
+    "mean": 210.78151298801788,
+    "p2_5": 87.62367261208924,
+    "p97_5": 412.0370385535984
+   }
+  },
+  "S2": {
+   "no_pep": {
+    "mean": 857.5505402399417,
+    "p2_5": 416.8313134530189,
+    "p97_5": 1314.5793144708482
+   },
+   "started": {
+    "mean": 9142.449459760059,
+    "p2_5": 8685.420685529152,
+    "p97_5": 9583.16868654698
+   },
+   "wasted_trips": {
+    "mean": 552.6747034742101,
+    "p2_5": 27.224462528460446,
+    "p97_5": 1087.7543606768502
+   },
+   "travel_cost_usd": {
+    "mean": 41322.24031228014,
+    "p2_5": 21634.564448713485,
+    "p97_5": 61409.29934724662
+   },
+   "completed": {
+    "mean": 6602.958295486392,
+    "p2_5": 5293.639590180945,
+    "p97_5": 7712.196462526658
+   },
+   "deaths": {
+    "mean": 141.7141978836611,
+    "p2_5": 62.83337511806219,
+    "p97_5": 245.53328250365126
+   }
+  }
+ },
+ "psa_diffs": {
+  "pep_starts_gained_vs_S0": {
+   "mean": 420.038305296215,
+   "p2_5": -130.18865669870732,
+   "p97_5": 1427.7823657812385,
+   "p_S2_better": 0.9012
+  },
+  "wasted_trips_avoided_vs_S0": {
+   "mean": 1133.3354360058888,
+   "p2_5": -359.38749323705684,
+   "p97_5": 3608.8807211793596,
+   "p_S2_better": 0.9012
+  },
+  "travel_cost_saved_vs_S0": {
+   "mean": 2723.326615094064,
+   "p2_5": -887.7460168738847,
+   "p97_5": 10352.945407164398,
+   "p_S2_better": 0.8967
+  },
+  "courses_completed_gained_vs_S0": {
+   "mean": 1627.7414846503823,
+   "p2_5": 518.0993078428163,
+   "p97_5": 2665.412800237238,
+   "p_S2_better": 0.9986
+  },
+  "courses_completed_gained_vs_S1": {
+   "mean": 303.38882311057637,
+   "p2_5": -93.34496615243853,
+   "p97_5": 1040.8701691711015,
+   "p_S2_better": 0.9012
+  },
+  "deaths_averted_vs_S0": {
+   "mean": 69.06731510435681,
+   "p2_5": -21.406484557343546,
+   "p97_5": 239.55166986028388,
+   "p_S2_better": 0.9012
+  }
+ },
+ "scenarios": [
+  {
+   "scenario": "base",
+   "pep_starts_gained_vs_S0": 495.55,
+   "wasted_trips_avoided_vs_S0": 1317.87,
+   "travel_cost_saved_vs_S0": 3181.33,
+   "courses_completed_gained_vs_S0": 1730.6,
+   "courses_completed_gained_vs_S1": 359.83,
+   "deaths_averted_vs_S0": 81.77,
+   "S0_completed": 5004.9,
+   "S1_completed": 6375.7,
+   "S2_completed": 6735.5
+  },
+  {
+   "scenario": "low completion setting (26.5%, Rwanda R0187)",
+   "pep_starts_gained_vs_S0": 495.55,
+   "wasted_trips_avoided_vs_S0": 1317.87,
+   "travel_cost_saved_vs_S0": 3181.33,
+   "courses_completed_gained_vs_S0": 1559.58,
+   "courses_completed_gained_vs_S1": 207.62,
+   "deaths_averted_vs_S0": 81.77,
+   "S0_completed": 2326.8,
+   "S1_completed": 3678.8,
+   "S2_completed": 3886.4
+  },
+  {
+   "scenario": "high completion setting (80.4%, Bengaluru R0109)",
+   "pep_starts_gained_vs_S0": 495.55,
+   "wasted_trips_avoided_vs_S0": 1317.87,
+   "travel_cost_saved_vs_S0": 3181.33,
+   "courses_completed_gained_vs_S0": 1208.72,
+   "courses_completed_gained_vs_S1": 441.71,
+   "deaths_averted_vs_S0": 81.77,
+   "S0_completed": 7059.5,
+   "S1_completed": 7826.6,
+   "S2_completed": 8268.3
+  },
+  {
+   "scenario": "national stock-out crisis (stock-out 0.5, cf. R0098)",
+   "pep_starts_gained_vs_S0": 2460.54,
+   "wasted_trips_avoided_vs_S0": 6542.58,
+   "travel_cost_saved_vs_S0": 16000.83,
+   "courses_completed_gained_vs_S0": 2845.36,
+   "courses_completed_gained_vs_S1": 1786.63,
+   "deaths_averted_vs_S0": 405.99,
+   "S0_completed": 3865.6,
+   "S1_completed": 4924.3,
+   "S2_completed": 6710.9
+  },
+  {
+   "scenario": "well-stocked system (stock-out 0.05)",
+   "pep_starts_gained_vs_S0": 77.52,
+   "wasted_trips_avoided_vs_S0": 206.19,
+   "travel_cost_saved_vs_S0": 492.16,
+   "courses_completed_gained_vs_S0": 1493.51,
+   "courses_completed_gained_vs_S1": 56.29,
+   "deaths_averted_vs_S0": 12.79,
+   "S0_completed": 5247.5,
+   "S1_completed": 6684.7,
+   "S2_completed": 6741.0
+  },
+  {
+   "scenario": "escalation prevents 25% of barrier drop-outs",
+   "pep_starts_gained_vs_S0": 495.55,
+   "wasted_trips_avoided_vs_S0": 1317.87,
+   "travel_cost_saved_vs_S0": 3181.33,
+   "courses_completed_gained_vs_S0": 1908.44,
+   "courses_completed_gained_vs_S1": 537.67,
+   "deaths_averted_vs_S0": 81.77,
+   "S0_completed": 5004.9,
+   "S1_completed": 6375.7,
+   "S2_completed": 6913.3
+  },
+  {
+   "scenario": "escalation prevents 50% of barrier drop-outs",
+   "pep_starts_gained_vs_S0": 495.55,
+   "wasted_trips_avoided_vs_S0": 1317.87,
+   "travel_cost_saved_vs_S0": 3181.33,
+   "courses_completed_gained_vs_S0": 2086.28,
+   "courses_completed_gained_vs_S1": 715.51,
+   "deaths_averted_vs_S0": 81.77,
+   "S0_completed": 5004.9,
+   "S1_completed": 6375.7,
+   "S2_completed": 7091.2
+  },
+  {
+   "scenario": "weak reminder effect (OR 1.2)",
+   "pep_starts_gained_vs_S0": 495.55,
+   "wasted_trips_avoided_vs_S0": 1317.87,
+   "travel_cost_saved_vs_S0": 3181.33,
+   "courses_completed_gained_vs_S0": 690.65,
+   "courses_completed_gained_vs_S1": 304.27,
+   "deaths_averted_vs_S0": 81.77,
+   "S0_completed": 5004.9,
+   "S1_completed": 5391.3,
+   "S2_completed": 5695.6
+  },
+  {
+   "scenario": "facilities rarely answer (no-reply 0.7)",
+   "pep_starts_gained_vs_S0": 491.04,
+   "wasted_trips_avoided_vs_S0": 1326.99,
+   "travel_cost_saved_vs_S0": -1268.26,
+   "courses_completed_gained_vs_S0": 1727.32,
+   "courses_completed_gained_vs_S1": 356.55,
+   "deaths_averted_vs_S0": 81.02,
+   "S0_completed": 5004.9,
+   "S1_completed": 6375.7,
+   "S2_completed": 6732.2
+  }
+ ],
+ "tornado": [
+  {
+   "parameter": "stockout",
+   "label": "P(no vaccine at a facility on the day a patient arrives)",
+   "type": "informed",
+   "target": "pep_starts_gained_vs_S0",
+   "low_value": 0.03190874810179106,
+   "high_value": 0.3370313566193664,
+   "result_at_low": 7.314263656428011,
+   "result_at_high": 1436.3372609751368,
+   "base_result": 495.55356842965557
+  },
+  {
+   "parameter": "stockout",
+   "label": "P(no vaccine at a facility on the day a patient arrives)",
+   "type": "informed",
+   "target": "courses_completed_gained_vs_S0",
+   "low_value": 0.03190874810179106,
+   "high_value": 0.3370313566193664,
+   "result_at_low": 1453.6928856847953,
+   "result_at_high": 2264.250364108394,
+   "base_result": 1730.598780716311
+  },
+  {
+   "parameter": "stockout",
+   "label": "P(no vaccine at a facility on the day a patient arrives)",
+   "type": "informed",
+   "target": "wasted_trips_avoided_vs_S0",
+   "low_value": 0.03190874810179106,
+   "high_value": 0.3370313566193664,
+   "result_at_low": 19.46397229805433,
+   "result_at_high": 3818.8791989683295,
+   "base_result": 1317.8745914168087
+  },
+  {
+   "parameter": "give_up",
+   "label": "P(patient gives up after arriving at a facility without vaccine)",
+   "type": "assumption",
+   "target": "pep_starts_gained_vs_S0",
+   "low_value": 0.2,
+   "high_value": 0.6,
+   "result_at_low": 256.1441933863571,
+   "result_at_high": 719.8746121543882,
+   "base_result": 495.55356842965557
+  },
+  {
+   "parameter": "give_up",
+   "label": "P(patient gives up after arriving at a facility without vaccine)",
+   "type": "assumption",
+   "target": "courses_completed_gained_vs_S0",
+   "low_value": 0.2,
+   "high_value": 0.6,
+   "result_at_low": 1603.4758409006663,
+   "result_at_high": 1849.7100332963064,
+   "base_result": 1730.598780716311
+  },
+  {
+   "parameter": "give_up",
+   "label": "P(patient gives up after arriving at a facility without vaccine)",
+   "type": "assumption",
+   "target": "wasted_trips_avoided_vs_S0",
+   "low_value": 0.2,
+   "high_value": 0.6,
+   "result_at_low": 1361.5976355737614,
+   "result_at_high": 1276.389471261697,
+   "base_result": 1317.8745914168087
+  },
+  {
+   "parameter": "referral_stockout",
+   "label": "P(no vaccine at the regional referral hospital)",
+   "type": "assumption",
+   "target": "pep_starts_gained_vs_S0",
+   "low_value": 0.0,
+   "high_value": 0.05,
+   "result_at_low": 495.499031668096,
+   "result_at_high": 495.6353735719931,
+   "base_result": 495.55356842965557
+  },
+  {
+   "parameter": "referral_stockout",
+   "label": "P(no vaccine at the regional referral hospital)",
+   "type": "assumption",
+   "target": "courses_completed_gained_vs_S0",
+   "low_value": 0.0,
+   "high_value": 0.05,
+   "result_at_low": 1730.5805765997638,
+   "result_at_high": 1730.6260868911295,
+   "base_result": 1730.598780716311
+  },
+  {
+   "parameter": "referral_stockout",
+   "label": "P(no vaccine at the regional referral hospital)",
+   "type": "assumption",
+   "target": "wasted_trips_avoided_vs_S0",
+   "low_value": 0.0,
+   "high_value": 0.05,
+   "result_at_low": 1317.8165735853631,
+   "result_at_high": 1317.9616181639772,
+   "base_result": 1317.8745914168087
+  },
+  {
+   "parameter": "referral_cost_multiplier",
+   "label": "Cost of a referral trip relative to a trip to the nearest facility",
+   "type": "informed",
+   "target": "pep_starts_gained_vs_S0",
+   "low_value": 1.5,
+   "high_value": 4.0,
+   "result_at_low": 495.55356842965557,
+   "result_at_high": 495.55356842965557,
+   "base_result": 495.55356842965557
+  },
+  {
+   "parameter": "referral_cost_multiplier",
+   "label": "Cost of a referral trip relative to a trip to the nearest facility",
+   "type": "informed",
+   "target": "courses_completed_gained_vs_S0",
+   "low_value": 1.5,
+   "high_value": 4.0,
+   "result_at_low": 1730.598780716311,
+   "result_at_high": 1730.598780716311,
+   "base_result": 1730.598780716311
+  },
+  {
+   "parameter": "referral_cost_multiplier",
+   "label": "Cost of a referral trip relative to a trip to the nearest facility",
+   "type": "informed",
+   "target": "wasted_trips_avoided_vs_S0",
+   "low_value": 1.5,
+   "high_value": 4.0,
+   "result_at_low": 1317.8745914168087,
+   "result_at_high": 1317.8745914168087,
+   "base_result": 1317.8745914168087
+  },
+  {
+   "parameter": "other_loss",
+   "label": "P(no PEP for reasons unrelated to stock (cost, misadvice)), same under all strategies",
+   "type": "assumption",
+   "target": "pep_starts_gained_vs_S0",
+   "low_value": 0.03,
+   "high_value": 0.1,
+   "result_at_low": 511.3691078476222,
+   "result_at_high": 474.46618253903216,
+   "base_result": 495.55356842965557
+  },
+  {
+   "parameter": "other_loss",
+   "label": "P(no PEP for reasons unrelated to stock (cost, misadvice)), same under all strategies",
+   "type": "assumption",
+   "target": "courses_completed_gained_vs_S0",
+   "low_value": 0.03,
+   "high_value": 0.1,
+   "result_at_low": 1785.8306566966166,
+   "result_at_high": 1656.9562794092335,
+   "base_result": 1730.598780716311
+  },
+  {
+   "parameter": "other_loss",
+   "label": "P(no PEP for reasons unrelated to stock (cost, misadvice)), same under all strategies",
+   "type": "assumption",
+   "target": "wasted_trips_avoided_vs_S0",
+   "low_value": 0.03,
+   "high_value": 0.1,
+   "result_at_low": 1317.8745914168087,
+   "result_at_high": 1317.8745914168087,
+   "base_result": 1317.8745914168087
+  },
+  {
+   "parameter": "no_reply",
+   "label": "P(a facility does not answer a stock request in time) (PEPilot)",
+   "type": "assumption",
+   "target": "pep_starts_gained_vs_S0",
+   "low_value": 0.1,
+   "high_value": 0.5,
+   "result_at_low": 495.5722214750076,
+   "result_at_high": 495.1318925034557,
+   "base_result": 495.55356842965557
+  },
+  {
+   "parameter": "no_reply",
+   "label": "P(a facility does not answer a stock request in time) (PEPilot)",
+   "type": "assumption",
+   "target": "courses_completed_gained_vs_S0",
+   "low_value": 0.1,
+   "high_value": 0.5,
+   "result_at_low": 1730.6123249658021,
+   "result_at_high": 1730.292595648879,
+   "base_result": 1730.598780716311
+  },
+  {
+   "parameter": "no_reply",
+   "label": "P(a facility does not answer a stock request in time) (PEPilot)",
+   "type": "assumption",
+   "target": "wasted_trips_avoided_vs_S0",
+   "low_value": 0.1,
+   "high_value": 0.5,
+   "result_at_low": 1317.8369229720527,
+   "result_at_high": 1318.7261347455778,
+   "base_result": 1317.8745914168087
+  },
+  {
+   "parameter": "false_yes",
+   "label": "P(a facility answers YES but has no vaccine when the patient arrives) (PEPilot)",
+   "type": "assumption",
+   "target": "pep_starts_gained_vs_S0",
+   "low_value": 0.0,
+   "high_value": 0.1,
+   "result_at_low": 619.4103391261015,
+   "result_at_high": 206.55443680461394,
+   "base_result": 495.55356842965557
+  },
+  {
+   "parameter": "false_yes",
+   "label": "P(a facility answers YES but has no vaccine when the patient arrives) (PEPilot)",
+   "type": "assumption",
+   "target": "courses_completed_gained_vs_S0",
+   "low_value": 0.0,
+   "high_value": 0.1,
+   "result_at_low": 1820.5329963812455,
+   "result_at_high": 1520.752277498128,
+   "base_result": 1730.598780716311
+  },
+  {
+   "parameter": "false_yes",
+   "label": "P(a facility answers YES but has no vaccine when the patient arrives) (PEPilot)",
+   "type": "assumption",
+   "target": "wasted_trips_avoided_vs_S0",
+   "low_value": 0.0,
+   "high_value": 0.1,
+   "result_at_low": 1647.237169283087,
+   "result_at_high": 549.3619097288256,
+   "base_result": 1317.8745914168087
+  },
+  {
+   "parameter": "completion_usual",
+   "label": "P(completing the course | started), usual care",
+   "type": "literature",
+   "target": "pep_starts_gained_vs_S0",
+   "low_value": 0.4790762931165086,
+   "high_value": 0.6586961598159518,
+   "result_at_low": 495.55356842965557,
+   "result_at_high": 495.55356842965557,
+   "base_result": 495.55356842965557
+  },
+  {
+   "parameter": "completion_usual",
+   "label": "P(completing the course | started), usual care",
+   "type": "literature",
+   "target": "courses_completed_gained_vs_S0",
+   "low_value": 0.4790762931165086,
+   "high_value": 0.6586961598159518,
+   "result_at_low": 1802.5476111909866,
+   "result_at_high": 1583.6770149549911,
+   "base_result": 1730.598780716311
+  },
+  {
+   "parameter": "completion_usual",
+   "label": "P(completing the course | started), usual care",
+   "type": "literature",
+   "target": "wasted_trips_avoided_vs_S0",
+   "low_value": 0.4790762931165086,
+   "high_value": 0.6586961598159518,
+   "result_at_low": 1317.8745914168087,
+   "result_at_high": 1317.8745914168087,
+   "base_result": 1317.8745914168087
+  },
+  {
+   "parameter": "reminder_or",
+   "label": "Odds ratio for completion with SMS / phone reminders",
+   "type": "informed",
+   "target": "pep_starts_gained_vs_S0",
+   "low_value": 1.1875143819479312,
+   "high_value": 3.3649037048615758,
+   "result_at_low": 495.55356842965557,
+   "result_at_high": 495.55356842965557,
+   "base_result": 495.55356842965557
+  },
+  {
+   "parameter": "reminder_or",
+   "label": "Odds ratio for completion with SMS / phone reminders",
+   "type": "informed",
+   "target": "courses_completed_gained_vs_S0",
+   "low_value": 1.1875143819479312,
+   "high_value": 3.3649037048615758,
+   "result_at_low": 667.6253446663877,
+   "result_at_high": 2572.407361858839,
+   "base_result": 1730.598780716311
+  },
+  {
+   "parameter": "reminder_or",
+   "label": "Odds ratio for completion with SMS / phone reminders",
+   "type": "informed",
+   "target": "wasted_trips_avoided_vs_S0",
+   "low_value": 1.1875143819479312,
+   "high_value": 3.3649037048615758,
+   "result_at_low": 1317.8745914168087,
+   "result_at_high": 1317.8745914168087,
+   "base_result": 1317.8745914168087
+  },
+  {
+   "parameter": "barrier_share",
+   "label": "Share of drop-outs caused by money or distance",
+   "type": "informed",
+   "target": "pep_starts_gained_vs_S0",
+   "low_value": 0.13,
+   "high_value": 0.43,
+   "result_at_low": 495.55356842965557,
+   "result_at_high": 495.55356842965557,
+   "base_result": 495.55356842965557
+  },
+  {
+   "parameter": "barrier_share",
+   "label": "Share of drop-outs caused by money or distance",
+   "type": "informed",
+   "target": "courses_completed_gained_vs_S0",
+   "low_value": 0.13,
+   "high_value": 0.43,
+   "result_at_low": 1730.598780716311,
+   "result_at_high": 1730.598780716311,
+   "base_result": 1730.598780716311
+  },
+  {
+   "parameter": "barrier_share",
+   "label": "Share of drop-outs caused by money or distance",
+   "type": "informed",
+   "target": "wasted_trips_avoided_vs_S0",
+   "low_value": 0.13,
+   "high_value": 0.43,
+   "result_at_low": 1317.8745914168087,
+   "result_at_high": 1317.8745914168087,
+   "base_result": 1317.8745914168087
+  },
+  {
+   "parameter": "trip_cost_usd",
+   "label": "Transport cost of one trip to the nearest facility (USD)",
+   "type": "informed",
+   "target": "pep_starts_gained_vs_S0",
+   "low_value": 2.0,
+   "high_value": 6.0,
+   "result_at_low": 495.55356842965557,
+   "result_at_high": 495.55356842965557,
+   "base_result": 495.55356842965557
+  },
+  {
+   "parameter": "trip_cost_usd",
+   "label": "Transport cost of one trip to the nearest facility (USD)",
+   "type": "informed",
+   "target": "courses_completed_gained_vs_S0",
+   "low_value": 2.0,
+   "high_value": 6.0,
+   "result_at_low": 1730.598780716311,
+   "result_at_high": 1730.598780716311,
+   "base_result": 1730.598780716311
+  },
+  {
+   "parameter": "trip_cost_usd",
+   "label": "Transport cost of one trip to the nearest facility (USD)",
+   "type": "informed",
+   "target": "wasted_trips_avoided_vs_S0",
+   "low_value": 2.0,
+   "high_value": 6.0,
+   "result_at_low": 1317.8745914168087,
+   "result_at_high": 1317.8745914168087,
+   "base_result": 1317.8745914168087
+  },
+  {
+   "parameter": "p_rabies_no_pep",
+   "label": "P(rabies death | probable exposure, no PEP)",
+   "type": "literature",
+   "target": "pep_starts_gained_vs_S0",
+   "low_value": 0.11071986690193444,
+   "high_value": 0.2277432755761359,
+   "result_at_low": 495.55356842965557,
+   "result_at_high": 495.55356842965557,
+   "base_result": 495.55356842965557
+  },
+  {
+   "parameter": "p_rabies_no_pep",
+   "label": "P(rabies death | probable exposure, no PEP)",
+   "type": "literature",
+   "target": "courses_completed_gained_vs_S0",
+   "low_value": 0.11071986690193444,
+   "high_value": 0.2277432755761359,
+   "result_at_low": 1730.598780716311,
+   "result_at_high": 1730.598780716311,
+   "base_result": 1730.598780716311
+  },
+  {
+   "parameter": "p_rabies_no_pep",
+   "label": "P(rabies death | probable exposure, no PEP)",
+   "type": "literature",
+   "target": "wasted_trips_avoided_vs_S0",
+   "low_value": 0.11071986690193444,
+   "high_value": 0.2277432755761359,
+   "result_at_low": 1317.8745914168087,
+   "result_at_high": 1317.8745914168087,
+   "base_result": 1317.8745914168087
+  }
+ ],
+ "thresholds": {
+  "stockout": {
+   "curve": [
+    {
+     "value": 0.0,
+     "pep_starts_gained_vs_S0": -112.80148016160092,
+     "wasted_trips_avoided_vs_S0": -299.9980317,
+     "travel_cost_saved_vs_S0": -721.2455402399937
+    },
+    {
+     "value": 0.01,
+     "pep_starts_gained_vs_S0": -75.6557935626879,
+     "wasted_trips_avoided_vs_S0": -201.20482013475876,
+     "travel_cost_saved_vs_S0": -484.45771475091897
+    },
+    {
+     "value": 0.02,
+     "pep_starts_gained_vs_S0": -38.058967606901206,
+     "wasted_trips_avoided_vs_S0": -101.21149734187338,
+     "travel_cost_saved_vs_S0": -244.84732230717054
+    },
+    {
+     "value": 0.03,
+     "pep_starts_gained_vs_S0": -0.002646381690283306,
+     "wasted_trips_avoided_vs_S0": 0.0038176053134293397,
+     "travel_cost_saved_vs_S0": -2.289384004965541
+    },
+    {
+     "value": 0.04,
+     "pep_starts_gained_vs_S0": 38.521524901645535,
+     "wasted_trips_avoided_vs_S0": 102.46300930127649,
+     "travel_cost_saved_vs_S0": 243.33967839864636
+    },
+    {
+     "value": 0.05,
+     "pep_starts_gained_vs_S0": 77.52189981483207,
+     "wasted_trips_avoided_vs_S0": 206.187966535474,
+     "travel_cost_saved_vs_S0": 492.16187969162274
+    },
+    {
+     "value": 0.06,
+     "pep_starts_gained_vs_S0": 117.00683061676318,
+     "wasted_trips_avoided_vs_S0": 311.2005828827704,
+     "travel_cost_saved_vs_S0": 744.2974936393439
+    },
+    {
+     "value": 0.07,
+     "pep_starts_gained_vs_S0": 156.98466815550455,
+     "wasted_trips_avoided_vs_S0": 417.5227573632829,
+     "travel_cost_saved_vs_S0": 999.8648596637358
+    },
+    {
+     "value": 0.08,
+     "pep_starts_gained_vs_S0": 197.46376176876583,
+     "wasted_trips_avoided_vs_S0": 525.1763951782925,
+     "travel_cost_saved_vs_S0": 1258.980172748219
+    },
+    {
+     "value": 0.09,
+     "pep_starts_gained_vs_S0": 238.45245918360706,
+     "wasted_trips_avoided_vs_S0": 634.183408529356,
+     "travel_cost_saved_vs_S0": 1521.7572555040824
+    },
+    {
+     "value": 0.1,
+     "pep_starts_gained_vs_S0": 279.95910641633054,
+     "wasted_trips_avoided_vs_S0": 744.5657175282793,
+     "travel_cost_saved_vs_S0": 1788.307311291086
+    },
+    {
+     "value": 0.11,
+     "pep_starts_gained_vs_S0": 321.99204767344963,
+     "wasted_trips_avoided_vs_S0": 856.3452512061635,
+     "travel_cost_saved_vs_S0": 2058.7386572401883
+    },
+    {
+     "value": 0.12,
+     "pep_starts_gained_vs_S0": 364.55962525498944,
+     "wasted_trips_avoided_vs_S0": 969.5439486303231,
+     "travel_cost_saved_vs_S0": 2333.1564359822223
+    },
+    {
+     "value": 0.13,
+     "pep_starts_gained_vs_S0": 407.6701794613291,
+     "wasted_trips_avoided_vs_S0": 1084.1837601384764,
+     "travel_cost_saved_vs_S0": 2611.662304839083
+    },
+    {
+     "value": 0.14,
+     "pep_starts_gained_vs_S0": 451.3320485050954,
+     "wasted_trips_avoided_vs_S0": 1200.2866487002614,
+     "travel_cost_saved_vs_S0": 2894.3541011888447
+    },
+    {
+     "value": 0.15,
+     "pep_starts_gained_vs_S0": 495.55356842965557,
+     "wasted_trips_avoided_vs_S0": 1317.8745914168087,
+     "travel_cost_saved_vs_S0": 3181.3254826674747
+    },
+    {
+     "value": 0.16,
+     "pep_starts_gained_vs_S0": 540.3430730360651,
+     "wasted_trips_avoided_vs_S0": 1436.9695811697952,
+     "travel_cost_saved_vs_S0": 3472.665540822556
+    },
+    {
+     "value": 0.17,
+     "pep_starts_gained_vs_S0": 585.7088938204106,
+     "wasted_trips_avoided_vs_S0": 1557.5936284321683,
+     "travel_cost_saved_vs_S0": 3768.4583867849506
+    },
+    {
+     "value": 0.18,
+     "pep_starts_gained_vs_S0": 631.6593599237276,
+     "wasted_trips_avoided_vs_S0": 1679.768763253498,
+     "travel_cost_saved_vs_S0": 4068.7827074744855
+    },
+    {
+     "value": 0.19,
+     "pep_starts_gained_vs_S0": 678.2027980969469,
+     "wasted_trips_avoided_vs_S0": 1803.5170374337274,
+     "travel_cost_saved_vs_S0": 4373.711290806001
+    },
+    {
+     "value": 0.2,
+     "pep_starts_gained_vs_S0": 725.3475326833832,
+     "wasted_trips_avoided_vs_S0": 1928.860526899956,
+     "travel_cost_saved_vs_S0": 4683.310518309569
+    },
+    {
+     "value": 0.21,
+     "pep_starts_gained_vs_S0": 773.1018856217761,
+     "wasted_trips_avoided_vs_S0": 2055.8213343017874,
+     "travel_cost_saved_vs_S0": 4997.639823527839
+    },
+    {
+     "value": 0.22,
+     "pep_starts_gained_vs_S0": 821.4741764728387,
+     "wasted_trips_avoided_vs_S0": 2184.4215918416817,
+     "travel_cost_saved_vs_S0": 5316.7511145001845
+    },
+    {
+     "value": 0.23,
+     "pep_starts_gained_vs_S0": 870.4727224728558,
+     "wasted_trips_avoided_vs_S0": 2314.683464357762,
+     "travel_cost_saved_vs_S0": 5640.688158589524
+    },
+    {
+     "value": 0.24,
+     "pep_starts_gained_vs_S0": 920.105838617852,
+     "wasted_trips_avoided_vs_S0": 2446.6291526775267,
+     "travel_cost_saved_vs_S0": 5969.485927854526
+    },
+    {
+     "value": 0.25,
+     "pep_starts_gained_vs_S0": 970.3818377824082,
+     "wasted_trips_avoided_vs_S0": 2580.280897261968,
+     "travel_cost_saved_vs_S0": 6303.169903113303
+    },
+    {
+     "value": 0.26,
+     "pep_starts_gained_vs_S0": 1021.3090308773535,
+     "wasted_trips_avoided_vs_S0": 2715.660982160739,
+     "travel_cost_saved_vs_S0": 6641.755334790905
+    },
+    {
+     "value": 0.27,
+     "pep_starts_gained_vs_S0": 1072.8957270509181,
+     "wasted_trips_avoided_vs_S0": 2852.791739300125,
+     "travel_cost_saved_vs_S0": 6985.246458584887
+    },
+    {
+     "value": 0.28,
+     "pep_starts_gained_vs_S0": 1125.1502339383496,
+     "wasted_trips_avoided_vs_S0": 2991.6955531268145,
+     "travel_cost_saved_vs_S0": 7333.6356639273
+    },
+    {
+     "value": 0.29,
+     "pep_starts_gained_vs_S0": 1178.080857965253,
+     "wasted_trips_avoided_vs_S0": 3132.394865631689,
+     "travel_cost_saved_vs_S0": 7686.9026131631035
+    },
+    {
+     "value": 0.3,
+     "pep_starts_gained_vs_S0": 1231.6959047104037,
+     "wasted_trips_avoided_vs_S0": 3274.9121817791643,
+     "travel_cost_saved_vs_S0": 8045.013309306669
+    },
+    {
+     "value": 0.31,
+     "pep_starts_gained_vs_S0": 1286.003679334075,
+     "wasted_trips_avoided_vs_S0": 3419.270075368962,
+     "travel_cost_saved_vs_S0": 8407.919110178977
+    },
+    {
+     "value": 0.32,
+     "pep_starts_gained_vs_S0": 1341.0124870784002,
+     "wasted_trips_avoided_vs_S0": 3565.4911953586125,
+     "travel_cost_saved_vs_S0": 8775.555686668056
+    },
+    {
+     "value": 0.33,
+     "pep_starts_gained_vs_S0": 1396.730633846746,
+     "wasted_trips_avoided_vs_S0": 3713.59827267643,
+     "travel_cost_saved_vs_S0": 9147.841922795218
+    },
+    {
+     "value": 0.34,
+     "pep_starts_gained_vs_S0": 1453.166426869444,
+     "wasted_trips_avoided_vs_S0": 3863.6141275562222,
+     "travel_cost_saved_vs_S0": 9524.678755207766
+    },
+    {
+     "value": 0.35000000000000003,
+     "pep_starts_gained_vs_S0": 1510.32817546379,
+     "wasted_trips_avoided_vs_S0": 4015.561677426589,
+     "travel_cost_saved_vs_S0": 9905.94794965782
+    },
+    {
+     "value": 0.36,
+     "pep_starts_gained_vs_S0": 1568.224191896683,
+     "wasted_trips_avoided_vs_S0": 4169.463945389271,
+     "travel_cost_saved_vs_S0": 10291.510811963919
+    },
+    {
+     "value": 0.37,
+     "pep_starts_gained_vs_S0": 1626.8627923587528,
+     "wasted_trips_avoided_vs_S0": 4325.344069322726,
+     "travel_cost_saved_vs_S0": 10681.206830889176
+    },
+    {
+     "value": 0.38,
+     "pep_starts_gained_vs_S0": 1686.252298059444,
+     "wasted_trips_avoided_vs_S0": 4483.225311648824,
+     "travel_cost_saved_vs_S0": 11074.85225030614
+    },
+    {
+     "value": 0.39,
+     "pep_starts_gained_vs_S0": 1746.4010364530277,
+     "wasted_trips_avoided_vs_S0": 4643.1310698024445,
+     "travel_cost_saved_vs_S0": 11472.238567954191
+    },
+    {
+     "value": 0.4,
+     "pep_starts_gained_vs_S0": 1807.3173426061112,
+     "wasted_trips_avoided_vs_S0": 4805.084887445556,
+     "travel_cost_saved_vs_S0": 11873.130958029928
+    },
+    {
+     "value": 0.41000000000000003,
+     "pep_starts_gained_vs_S0": 1869.0095607178146,
+     "wasted_trips_avoided_vs_S0": 4969.1104664693585,
+     "travel_cost_saved_vs_S0": 12277.266614786422
+    },
+    {
+     "value": 0.42,
+     "pep_starts_gained_vs_S0": 1931.4860458044514,
+     "wasted_trips_avoided_vs_S0": 5135.23167983007,
+     "travel_cost_saved_vs_S0": 12684.353014249878
+    },
+    {
+     "value": 0.43,
+     "pep_starts_gained_vs_S0": 1994.7551655611724,
+     "wasted_trips_avoided_vs_S0": 5303.472585266043,
+     "travel_cost_saved_vs_S0": 13094.06609109669
+    },
+    {
+     "value": 0.44,
+     "pep_starts_gained_vs_S0": 2058.8253024136857,
+     "wasted_trips_avoided_vs_S0": 5473.857439945989,
+     "travel_cost_saved_vs_S0": 13506.048327665623
+    },
+    {
+     "value": 0.45,
+     "pep_starts_gained_vs_S0": 2123.7048557739754,
+     "wasted_trips_avoided_vs_S0": 5646.410716100418,
+     "travel_cost_saved_vs_S0": 13919.90675201267
+    },
+    {
+     "value": 0.46,
+     "pep_starts_gained_vs_S0": 2189.4022445145592,
+     "wasted_trips_avoided_vs_S0": 5821.157117690601,
+     "travel_cost_saved_vs_S0": 14335.21084184743
+    },
+    {
+     "value": 0.47000000000000003,
+     "pep_starts_gained_vs_S0": 2255.9259096766637,
+     "wasted_trips_avoided_vs_S0": 5998.121598171813,
+     "travel_cost_saved_vs_S0": 14751.490331120818
+    },
+    {
+     "value": 0.48,
+     "pep_starts_gained_vs_S0": 2323.284317428429,
+     "wasted_trips_avoided_vs_S0": 6177.329379410024,
+     "travel_cost_saved_vs_S0": 15168.23291596456
+    },
+    {
+     "value": 0.49,
+     "pep_starts_gained_vs_S0": 2391.4859622901504,
+     "wasted_trips_avoided_vs_S0": 6358.805971813782,
+     "travel_cost_saved_vs_S0": 15584.881856612883
+    },
+    {
+     "value": 0.5,
+     "pep_starts_gained_vs_S0": 2460.5393706443283,
+     "wasted_trips_avoided_vs_S0": 6542.577195745582,
+     "travel_cost_saved_vs_S0": 16000.833471866194
+    },
+    {
+     "value": 0.51,
+     "pep_starts_gained_vs_S0": 2530.453104549202,
+     "wasted_trips_avoided_vs_S0": 6728.669204279781,
+     "travel_cost_saved_vs_S0": 16415.434522585252
+    },
+    {
+     "value": 0.52,
+     "pep_starts_gained_vs_S0": 2601.235765875377,
+     "wasted_trips_avoided_vs_S0": 6917.108507376865,
+     "travel_cost_saved_vs_S0": 16827.979480633367
+    },
+    {
+     "value": 0.53,
+     "pep_starts_gained_vs_S0": 2672.8960007860787,
+     "wasted_trips_avoided_vs_S0": 7107.921997546729,
+     "travel_cost_saved_vs_S0": 17237.707679611267
+    },
+    {
+     "value": 0.54,
+     "pep_starts_gained_vs_S0": 2745.4425045824746,
+     "wasted_trips_avoided_vs_S0": 7301.136977076596,
+     "travel_cost_saved_vs_S0": 17643.80034365751
+    },
+    {
+     "value": 0.55,
+     "pep_starts_gained_vs_S0": 2818.884026936653,
+     "wasted_trips_avoided_vs_S0": 7496.78118690228,
+     "travel_cost_saved_vs_S0": 18045.377490513536
+    },
+    {
+     "value": 0.56,
+     "pep_starts_gained_vs_S0": 2893.2293775356593,
+     "wasted_trips_avoided_vs_S0": 7694.882837204541,
+     "travel_cost_saved_vs_S0": 18441.49470497967
+    },
+    {
+     "value": 0.5700000000000001,
+     "pep_starts_gained_vs_S0": 2968.4874321613397,
+     "wasted_trips_avoided_vs_S0": 7895.470639815619,
+     "travel_cost_saved_vs_S0": 18831.139778813893
+    },
+    {
+     "value": 0.58,
+     "pep_starts_gained_vs_S0": 3044.6671392315584,
+     "wasted_trips_avoided_vs_S0": 8098.57384252424,
+     "travel_cost_saved_vs_S0": 19213.229213051105
+    },
+    {
+     "value": 0.59,
+     "pep_starts_gained_vs_S0": 3121.777526829691,
+     "wasted_trips_avoided_vs_S0": 8304.222265370927,
+     "travel_cost_saved_vs_S0": 19586.60457864561
+    },
+    {
+     "value": 0.6,
+     "pep_starts_gained_vs_S0": 3199.8277102504153,
+     "wasted_trips_avoided_vs_S0": 8512.446339028827,
+     "travel_cost_saved_vs_S0": 19950.028731264174
+    },
+    {
+     "value": 0.61,
+     "pep_starts_gained_vs_S0": 3278.8269000909986,
+     "wasted_trips_avoided_vs_S0": 8723.277145369011,
+     "travel_cost_saved_vs_S0": 20302.18187598225
+    },
+    {
+     "value": 0.62,
+     "pep_starts_gained_vs_S0": 3358.7844109185007,
+     "wasted_trips_avoided_vs_S0": 8936.74646031282,
+     "travel_cost_saved_vs_S0": 20641.657477558023
+    },
+    {
+     "value": 0.63,
+     "pep_starts_gained_vs_S0": 3439.7096705447584,
+     "wasted_trips_avoided_vs_S0": 9152.886799077727,
+     "travel_cost_saved_vs_S0": 20966.958011884744
+    },
+    {
+     "value": 0.64,
+     "pep_starts_gained_vs_S0": 3521.6122299421277,
+     "wasted_trips_avoided_vs_S0": 9371.731463927048,
+     "travel_cost_saved_vs_S0": 21276.49055414307
+    },
+    {
+     "value": 0.65,
+     "pep_starts_gained_vs_S0": 3604.501773834436,
+     "wasted_trips_avoided_vs_S0": 9593.314594537918,
+     "travel_cost_saved_vs_S0": 21568.562199099244
+    },
+    {
+     "value": 0.66,
+     "pep_starts_gained_vs_S0": 3688.388131999038,
+     "wasted_trips_avoided_vs_S0": 9817.671221106066,
+     "travel_cost_saved_vs_S0": 21841.37530891627
+    },
+    {
+     "value": 0.67,
+     "pep_starts_gained_vs_S0": 3773.281291317213,
+     "wasted_trips_avoided_vs_S0": 10044.83732031018,
+     "travel_cost_saved_vs_S0": 22093.022583768623
+    },
+    {
+     "value": 0.68,
+     "pep_starts_gained_vs_S0": 3859.191408611656,
+     "wasted_trips_avoided_vs_S0": 10274.849874263075,
+     "travel_cost_saved_vs_S0": 22321.48195047115
+    },
+    {
+     "value": 0.6900000000000001,
+     "pep_starts_gained_vs_S0": 3946.1288243114277,
+     "wasted_trips_avoided_vs_S0": 10507.74693258122,
+     "travel_cost_saved_vs_S0": 22524.611264256164
+    },
+    {
+     "value": 0.7000000000000001,
+     "pep_starts_gained_vs_S0": 4034.1040769861756,
+     "wasted_trips_avoided_vs_S0": 10743.567677708987,
+     "travel_cost_saved_vs_S0": 22700.142818751716
+    },
+    {
+     "value": 0.71,
+     "pep_starts_gained_vs_S0": 4123.127918793113,
+     "wasted_trips_avoided_vs_S0": 10982.35249363853,
+     "travel_cost_saved_vs_S0": 22845.677659137
+    },
+    {
+     "value": 0.72,
+     "pep_starts_gained_vs_S0": 4213.211331881929,
+     "wasted_trips_avoided_vs_S0": 11224.14303817117,
+     "travel_cost_saved_vs_S0": 22958.679693369435
+    },
+    {
+     "value": 0.73,
+     "pep_starts_gained_vs_S0": 4304.365545804457,
+     "wasted_trips_avoided_vs_S0": 11468.982318870976,
+     "travel_cost_saved_vs_S0": 23036.46959629967
+    },
+    {
+     "value": 0.74,
+     "pep_starts_gained_vs_S0": 4396.602055977697,
+     "wasted_trips_avoided_vs_S0": 11716.914772866592,
+     "travel_cost_saved_vs_S0": 23076.21850140964
+    },
+    {
+     "value": 0.75,
+     "pep_starts_gained_vs_S0": 4489.932643250607,
+     "wasted_trips_avoided_vs_S0": 11967.986350662257,
+     "travel_cost_saved_vs_S0": 23074.94147482962
+    },
+    {
+     "value": 0.76,
+     "pep_starts_gained_vs_S0": 4584.3693946269,
+     "wasted_trips_avoided_vs_S0": 12222.24460412456,
+     "travel_cost_saved_vs_S0": 23029.490766208422
+    },
+    {
+     "value": 0.77,
+     "pep_starts_gained_vs_S0": 4679.924725197995,
+     "wasted_trips_avoided_vs_S0": 12479.738778816894,
+     "travel_cost_saved_vs_S0": 22936.54883093128
+    },
+    {
+     "value": 0.78,
+     "pep_starts_gained_vs_S0": 4776.611401342173,
+     "wasted_trips_avoided_vs_S0": 12740.519910859082,
+     "travel_cost_saved_vs_S0": 22792.62111809825
+    },
+    {
+     "value": 0.79,
+     "pep_starts_gained_vs_S0": 4874.442565248095,
+     "wasted_trips_avoided_vs_S0": 13004.640928495623,
+     "travel_cost_saved_vs_S0": 22594.02861859539
+    },
+    {
+     "value": 0.8,
+     "pep_starts_gained_vs_S0": 4973.431760822722,
+     "wasted_trips_avoided_vs_S0": 13272.156758561645,
+     "travel_cost_saved_vs_S0": 22336.90016750862
+    },
+    {
+     "value": 0.81,
+     "pep_starts_gained_vs_S0": 5073.592961045943,
+     "wasted_trips_avoided_vs_S0": 13543.124438041934,
+     "travel_cost_saved_vs_S0": 22017.164495050056
+    },
+    {
+     "value": 0.8200000000000001,
+     "pep_starts_gained_vs_S0": 5174.940596836217,
+     "wasted_trips_avoided_vs_S0": 13817.603230924378,
+     "travel_cost_saved_vs_S0": 21630.542020083434
+    },
+    {
+     "value": 0.8300000000000001,
+     "pep_starts_gained_vs_S0": 5277.489587493908,
+     "wasted_trips_avoided_vs_S0": 14095.654750555645,
+     "travel_cost_saved_vs_S0": 21172.536380254496
+    },
+    {
+     "value": 0.84,
+     "pep_starts_gained_vs_S0": 5381.2553727910445,
+     "wasted_trips_avoided_vs_S0": 14377.343087713287,
+     "travel_cost_saved_vs_S0": 20638.42569264944
+    },
+    {
+     "value": 0.85,
+     "pep_starts_gained_vs_S0": 5486.253946778777,
+     "wasted_trips_avoided_vs_S0": 14662.734944615158,
+     "travel_cost_saved_vs_S0": 20023.2535388229
+    },
+    {
+     "value": 0.86,
+     "pep_starts_gained_vs_S0": 5592.501893386002,
+     "wasted_trips_avoided_vs_S0": 14951.899775093745,
+     "travel_cost_saved_vs_S0": 19321.81966795442
+    },
+    {
+     "value": 0.87,
+     "pep_starts_gained_vs_S0": 5700.016423885121,
+     "wasted_trips_avoided_vs_S0": 15244.909931169985,
+     "travel_cost_saved_vs_S0": 18528.670411809944
+    },
+    {
+     "value": 0.88,
+     "pep_starts_gained_vs_S0": 5808.815416303428,
+     "wasted_trips_avoided_vs_S0": 15541.840816268219,
+     "travel_cost_saved_vs_S0": 17638.088805102787
+    },
+    {
+     "value": 0.89,
+     "pep_starts_gained_vs_S0": 5918.917456861105,
+     "wasted_trips_avoided_vs_S0": 15842.771045321177,
+     "travel_cost_saved_vs_S0": 16644.084404765745
+    },
+    {
+     "value": 0.9,
+     "pep_starts_gained_vs_S0": 6030.341883519406,
+     "wasted_trips_avoided_vs_S0": 16147.782612021296,
+     "travel_cost_saved_vs_S0": 15540.382801562999
+    }
+   ],
+   "first_value_where_S2_worse_on_pep_starts": 0.0,
+   "first_value_where_travel_cost_higher": 0.0
+  },
+  "no_reply": {
+   "curve": [
+    {
+     "value": 0.0,
+     "pep_starts_gained_vs_S0": 495.5723591355145,
+     "wasted_trips_avoided_vs_S0": 1317.836644976845,
+     "travel_cost_saved_vs_S0": 3199.8503703782844
+    },
+    {
+     "value": 0.01,
+     "pep_starts_gained_vs_S0": 495.57235755267357,
+     "wasted_trips_avoided_vs_S0": 1317.8366481732762,
+     "travel_cost_saved_vs_S0": 3199.848809928022
+    },
+    {
+     "value": 0.02,
+     "pep_starts_gained_vs_S0": 495.57235512331135,
+     "wasted_trips_avoided_vs_S0": 1317.8366530791952,
+     "travel_cost_saved_vs_S0": 3199.8464149313513
+    },
+    {
+     "value": 0.03,
+     "pep_starts_gained_vs_S0": 495.5723514749079,
+     "wasted_trips_avoided_vs_S0": 1317.8366604468715,
+     "travel_cost_saved_vs_S0": 3199.8428181412964
+    },
+    {
+     "value": 0.04,
+     "pep_starts_gained_vs_S0": 495.57234610237174,
+     "wasted_trips_avoided_vs_S0": 1317.8366712963139,
+     "travel_cost_saved_vs_S0": 3199.8375216048516
+    },
+    {
+     "value": 0.05,
+     "pep_starts_gained_vs_S0": 495.57233833079954,
+     "wasted_trips_avoided_vs_S0": 1317.8366869904266,
+     "travel_cost_saved_vs_S0": 3199.829859972422
+    },
+    {
+     "value": 0.06,
+     "pep_starts_gained_vs_S0": 495.5723272703508,
+     "wasted_trips_avoided_vs_S0": 1317.8367093261847,
+     "travel_cost_saved_vs_S0": 3199.8189559874154
+    },
+    {
+     "value": 0.07,
+     "pep_starts_gained_vs_S0": 495.57231176194364,
+     "wasted_trips_avoided_vs_S0": 1317.8367406442644,
+     "travel_cost_saved_vs_S0": 3199.803666966691
+    },
+    {
+     "value": 0.08,
+     "pep_starts_gained_vs_S0": 495.5722903125152,
+     "wasted_trips_avoided_vs_S0": 1317.8367839597975,
+     "travel_cost_saved_vs_S0": 3199.7825209675866
+    },
+    {
+     "value": 0.09,
+     "pep_starts_gained_vs_S0": 495.57226101836386,
+     "wasted_trips_avoided_vs_S0": 1317.836843117172,
+     "travel_cost_saved_vs_S0": 3199.753641216914
+    },
+    {
+     "value": 0.1,
+     "pep_starts_gained_vs_S0": 495.5722214750076,
+     "wasted_trips_avoided_vs_S0": 1317.8369229720527,
+     "travel_cost_saved_vs_S0": 3199.714657251796
+    },
+    {
+     "value": 0.11,
+     "pep_starts_gained_vs_S0": 495.5721686718789,
+     "wasted_trips_avoided_vs_S0": 1317.8370296040605,
+     "travel_cost_saved_vs_S0": 3199.6626010911496
+    },
+    {
+     "value": 0.12,
+     "pep_starts_gained_vs_S0": 495.57209886997407,
+     "wasted_trips_avoided_vs_S0": 1317.8371705638447,
+     "travel_cost_saved_vs_S0": 3199.593786620637
+    },
+    {
+     "value": 0.13,
+     "pep_starts_gained_vs_S0": 495.5720074604833,
+     "wasted_trips_avoided_vs_S0": 1317.837355158547,
+     "travel_cost_saved_vs_S0": 3199.5036702319558
+    },
+    {
+     "value": 0.14,
+     "pep_starts_gained_vs_S0": 495.57188880229296,
+     "wasted_trips_avoided_vs_S0": 1317.8375947799814,
+     "travel_cost_saved_vs_S0": 3199.3866906109834
+    },
+    {
+     "value": 0.15,
+     "pep_starts_gained_vs_S0": 495.5717360360286,
+     "wasted_trips_avoided_vs_S0": 1317.8379032801492,
+     "travel_cost_saved_vs_S0": 3199.236085416582
+    },
+    {
+     "value": 0.16,
+     "pep_starts_gained_vs_S0": 495.5715408722099,
+     "wasted_trips_avoided_vs_S0": 1317.8382973990397,
+     "travel_cost_saved_vs_S0": 3199.043682434967
+    },
+    {
+     "value": 0.17,
+     "pep_starts_gained_vs_S0": 495.57129335090394,
+     "wasted_trips_avoided_vs_S0": 1317.8387972499959,
+     "travel_cost_saved_vs_S0": 3198.7996626311433
+    },
+    {
+     "value": 0.18,
+     "pep_starts_gained_vs_S0": 495.57098157009386,
+     "wasted_trips_avoided_vs_S0": 1317.839426868272,
+     "travel_cost_saved_vs_S0": 3198.4922923513586
+    },
+    {
+     "value": 0.19,
+     "pep_starts_gained_vs_S0": 495.5705913797665,
+     "wasted_trips_avoided_vs_S0": 1317.8402148287637,
+     "travel_cost_saved_vs_S0": 3198.107621756666
+    },
+    {
+     "value": 0.2,
+     "pep_starts_gained_vs_S0": 495.57010603864,
+     "wasted_trips_avoided_vs_S0": 1317.8411949392557,
+     "travel_cost_saved_vs_S0": 3197.629146389205
+    },
+    {
+     "value": 0.21,
+     "pep_starts_gained_vs_S0": 495.5695058301353,
+     "wasted_trips_avoided_vs_S0": 1317.8424070159135,
+     "travel_cost_saved_vs_S0": 3197.037428588883
+    },
+    {
+     "value": 0.22,
+     "pep_starts_gained_vs_S0": 495.568767634124,
+     "wasted_trips_avoided_vs_S0": 1317.8438977481308,
+     "travel_cost_saved_vs_S0": 3196.309675288234
+    },
+    {
+     "value": 0.23,
+     "pep_starts_gained_vs_S0": 495.56786445068974,
+     "wasted_trips_avoided_vs_S0": 1317.845721660239,
+     "travel_cost_saved_vs_S0": 3195.419268519363
+    },
+    {
+     "value": 0.24,
+     "pep_starts_gained_vs_S0": 495.5667648720155,
+     "wasted_trips_avoided_vs_S0": 1317.8479421780048,
+     "travel_cost_saved_vs_S0": 3194.3352447660727
+    },
+    {
+     "value": 0.25,
+     "pep_starts_gained_vs_S0": 495.565432498237,
+     "wasted_trips_avoided_vs_S0": 1317.8506328082526,
+     "travel_cost_saved_vs_S0": 3193.0217190898984
+    },
+    {
+     "value": 0.26,
+     "pep_starts_gained_vs_S0": 495.5638252929566,
+     "wasted_trips_avoided_vs_S0": 1317.8538784403845,
+     "travel_cost_saved_vs_S0": 3191.4372497470613
+    },
+    {
+     "value": 0.27,
+     "pep_starts_gained_vs_S0": 495.5618948738029,
+     "wasted_trips_avoided_vs_S0": 1317.857776779013,
+     "travel_cost_saved_vs_S0": 3189.534138798568
+    },
+    {
+     "value": 0.28,
+     "pep_starts_gained_vs_S0": 495.55958573330463,
+     "wasted_trips_avoided_vs_S0": 1317.8624399173736,
+     "travel_cost_saved_vs_S0": 3187.2576639936888
+    },
+    {
+     "value": 0.29,
+     "pep_starts_gained_vs_S0": 495.55683438501,
+     "wasted_trips_avoided_vs_S0": 1317.867996061649,
+     "travel_cost_saved_vs_S0": 3184.545236980761
+    },
+    {
+     "value": 0.3,
+     "pep_starts_gained_vs_S0": 495.55356842965557,
+     "wasted_trips_avoided_vs_S0": 1317.8745914168087,
+     "travel_cost_saved_vs_S0": 3181.3254826674747
+    },
+    {
+     "value": 0.31,
+     "pep_starts_gained_vs_S0": 495.5497055358155,
+     "wasted_trips_avoided_vs_S0": 1317.8823922450624,
+     "travel_cost_saved_vs_S0": 3177.5172343155427
+    },
+    {
+     "value": 0.32,
+     "pep_starts_gained_vs_S0": 495.545152329385,
+     "wasted_trips_avoided_vs_S0": 1317.8915871085094,
+     "travel_cost_saved_vs_S0": 3173.0284387122374
+    },
+    {
+     "value": 0.33,
+     "pep_starts_gained_vs_S0": 495.5398031858276,
+     "wasted_trips_avoided_vs_S0": 1317.9023893080835,
+     "travel_cost_saved_vs_S0": 3167.7549655133917
+    },
+    {
+     "value": 0.34,
+     "pep_starts_gained_vs_S0": 495.5335389189877,
+     "wasted_trips_avoided_vs_S0": 1317.91503953141,
+     "travel_cost_saved_vs_S0": 3161.579314599556
+    },
+    {
+     "value": 0.35000000000000003,
+     "pep_starts_gained_vs_S0": 495.52622535993214,
+     "wasted_trips_avoided_vs_S0": 1317.929808722715,
+     "travel_cost_saved_vs_S0": 3154.3692150284332
+    },
+    {
+     "value": 0.36,
+     "pep_starts_gained_vs_S0": 495.51771181907316,
+     "wasted_trips_avoided_vs_S0": 1317.9470011884764,
+     "travel_cost_saved_vs_S0": 3145.9761089029635
+    },
+    {
+     "value": 0.37,
+     "pep_starts_gained_vs_S0": 495.50782942448495,
+     "wasted_trips_avoided_vs_S0": 1317.9669579530457,
+     "travel_cost_saved_vs_S0": 3136.2335132055887
+    },
+    {
+     "value": 0.38,
+     "pep_starts_gained_vs_S0": 495.49638932912785,
+     "wasted_trips_avoided_vs_S0": 1317.9900603790466,
+     "travel_cost_saved_vs_S0": 3124.9552523747334
+    },
+    {
+     "value": 0.39,
+     "pep_starts_gained_vs_S0": 495.4831807793362,
+     "wasted_trips_avoided_vs_S0": 1318.0167340679116,
+     "travel_cost_saved_vs_S0": 3111.9335541198234
+    },
+    {
+     "value": 0.4,
+     "pep_starts_gained_vs_S0": 495.4679690366884,
+     "wasted_trips_avoided_vs_S0": 1318.047453056518,
+     "travel_cost_saved_vs_S0": 3096.9370006864483
+    },
+    {
+     "value": 0.41000000000000003,
+     "pep_starts_gained_vs_S0": 495.45049314504286,
+     "wasted_trips_avoided_vs_S0": 1318.0827443264682,
+     "travel_cost_saved_vs_S0": 3079.708327492721
+    },
+    {
+     "value": 0.42,
+     "pep_starts_gained_vs_S0": 495.4304635342978,
+     "wasted_trips_avoided_vs_S0": 1318.1231926431697,
+     "travel_cost_saved_vs_S0": 3059.9620607624456
+    },
+    {
+     "value": 0.43,
+     "pep_starts_gained_vs_S0": 495.40755945198725,
+     "wasted_trips_avoided_vs_S0": 1318.169445742485,
+     "travel_cost_saved_vs_S0": 3037.3819854797257
+    },
+    {
+     "value": 0.44,
+     "pep_starts_gained_vs_S0": 495.3814262136948,
+     "wasted_trips_avoided_vs_S0": 1318.2222198833492,
+     "travel_cost_saved_vs_S0": 3011.6184346834852
+    },
+    {
+     "value": 0.45,
+     "pep_starts_gained_vs_S0": 495.3516722627919,
+     "wasted_trips_avoided_vs_S0": 1318.2823057853914,
+     "travel_cost_saved_vs_S0": 2982.2853908089746
+    },
+    {
+     "value": 0.46,
+     "pep_starts_gained_vs_S0": 495.3178660297981,
+     "wasted_trips_avoided_vs_S0": 1318.3505749712465,
+     "travel_cost_saved_vs_S0": 2948.957389465999
+    },
+    {
+     "value": 0.47000000000000003,
+     "pep_starts_gained_vs_S0": 495.27953258125126,
+     "wasted_trips_avoided_vs_S0": 1318.4279865338974,
+     "travel_cost_saved_vs_S0": 2911.166215722151
+    },
+    {
+     "value": 0.48,
+     "pep_starts_gained_vs_S0": 495.23615004770363,
+     "wasted_trips_avoided_vs_S0": 1318.5155943500706,
+     "travel_cost_saved_vs_S0": 2868.397382631396
+    },
+    {
+     "value": 0.49,
+     "pep_starts_gained_vs_S0": 495.187145820104,
+     "wasted_trips_avoided_vs_S0": 1318.6145547613746,
+     "travel_cost_saved_vs_S0": 2820.086381415589
+    },
+    {
+     "value": 0.5,
+     "pep_starts_gained_vs_S0": 495.1318925034557,
+     "wasted_trips_avoided_vs_S0": 1318.7261347455778,
+     "travel_cost_saved_vs_S0": 2765.61469236877
+    },
+    {
+     "value": 0.51,
+     "pep_starts_gained_vs_S0": 495.06970361633466,
+     "wasted_trips_avoided_vs_S0": 1318.8517206011143,
+     "travel_cost_saved_vs_S0": 2704.3055452101544
+    },
+    {
+     "value": 0.52,
+     "pep_starts_gained_vs_S0": 494.99982902447664,
+     "wasted_trips_avoided_vs_S0": 1318.9928271686285,
+     "travel_cost_saved_vs_S0": 2635.419417263576
+    },
+    {
+     "value": 0.53,
+     "pep_starts_gained_vs_S0": 494.9214500962589,
+     "wasted_trips_avoided_vs_S0": 1319.1511076140882,
+     "travel_cost_saved_vs_S0": 2558.1492574867298
+    },
+    {
+     "value": 0.54,
+     "pep_starts_gained_vs_S0": 494.8336745676261,
+     "wasted_trips_avoided_vs_S0": 1319.3283637987383,
+     "travel_cost_saved_vs_S0": 2471.6154240143514
+    },
+    {
+     "value": 0.55,
+     "pep_starts_gained_vs_S0": 494.73553110348985,
+     "wasted_trips_avoided_vs_S0": 1319.5265572619078,
+     "travel_cost_saved_vs_S0": 2374.86032251492
+    },
+    {
+     "value": 0.56,
+     "pep_starts_gained_vs_S0": 494.6259635424176,
+     "wasted_trips_avoided_vs_S0": 1319.747820843446,
+     "travel_cost_saved_vs_S0": 2266.8427322901625
+    },
+    {
+     "value": 0.5700000000000001,
+     "pep_starts_gained_vs_S0": 494.5038248109504,
+     "wasted_trips_avoided_vs_S0": 1319.9944709733293,
+     "travel_cost_saved_vs_S0": 2146.431806672059
+    },
+    {
+     "value": 0.58,
+     "pep_starts_gained_vs_S0": 494.3678704934937,
+     "wasted_trips_avoided_vs_S0": 1320.2690206567593,
+     "travel_cost_saved_vs_S0": 2012.4007338905212
+    },
+    {
+     "value": 0.59,
+     "pep_starts_gained_vs_S0": 494.2167520434159,
+     "wasted_trips_avoided_vs_S0": 1320.574193183867,
+     "travel_cost_saved_vs_S0": 1863.4200442000074
+    },
+    {
+     "value": 0.6,
+     "pep_starts_gained_vs_S0": 494.04900962050124,
+     "wasted_trips_avoided_vs_S0": 1320.9129365939352,
+     "travel_cost_saved_vs_S0": 1698.050548661231
+    },
+    {
+     "value": 0.61,
+     "pep_starts_gained_vs_S0": 493.8630645395697,
+     "wasted_trips_avoided_vs_S0": 1321.2884389248652,
+     "travel_cost_saved_vs_S0": 1514.7358945782908
+    },
+    {
+     "value": 0.62,
+     "pep_starts_gained_vs_S0": 493.6572113146158,
+     "wasted_trips_avoided_vs_S0": 1321.7041442794366,
+     "travel_cost_saved_vs_S0": 1311.7947221894792
+    },
+    {
+     "value": 0.63,
+     "pep_starts_gained_vs_S0": 493.4296092824534,
+     "wasted_trips_avoided_vs_S0": 1322.163769740744,
+     "travel_cost_saved_vs_S0": 1087.4124068025558
+    },
+    {
+     "value": 0.64,
+     "pep_starts_gained_vs_S0": 493.17827378940274,
+     "wasted_trips_avoided_vs_S0": 1322.6713231700382,
+     "travel_cost_saved_vs_S0": 839.6323701534493
+    },
+    {
+     "value": 0.65,
+     "pep_starts_gained_vs_S0": 492.90106692411973,
+     "wasted_trips_avoided_vs_S0": 1323.2311219210553,
+     "travel_cost_saved_vs_S0": 566.3469443491267
+    },
+    {
+     "value": 0.66,
+     "pep_starts_gained_vs_S0": 492.5956877793269,
+     "wasted_trips_avoided_vs_S0": 1323.8478125057838,
+     "travel_cost_saved_vs_S0": 265.2877713322887
+    },
+    {
+     "value": 0.67,
+     "pep_starts_gained_vs_S0": 492.25966222461466,
+     "wasted_trips_avoided_vs_S0": 1324.5263912474986,
+     "travel_cost_saved_vs_S0": -65.98427962238202
+    },
+    {
+     "value": 0.68,
+     "pep_starts_gained_vs_S0": 491.89033217220094,
+     "wasted_trips_avoided_vs_S0": 1325.2722259577765,
+     "travel_cost_saved_vs_S0": -430.0896943051557
+    },
+    {
+     "value": 0.6900000000000001,
+     "pep_starts_gained_vs_S0": 491.48484431699035,
+     "wasted_trips_avoided_vs_S0": 1326.0910786751106,
+     "travel_cost_saved_vs_S0": -829.8414142242691
+    },
+    {
+     "value": 0.7000000000000001,
+     "pep_starts_gained_vs_S0": 491.0401383318658,
+     "wasted_trips_avoided_vs_S0": 1326.9891295036462,
+     "travel_cost_saved_vs_S0": -1268.2564743229887
+    },
+    {
+     "value": 0.71,
+     "pep_starts_gained_vs_S0": 490.5529344986753,
+     "wasted_trips_avoided_vs_S0": 1327.97300159149,
+     "travel_cost_saved_vs_S0": -1748.5681970177393
+    },
+    {
+     "value": 0.72,
+     "pep_starts_gained_vs_S0": 490.0197207549245,
+     "wasted_trips_avoided_vs_S0": 1329.0497872889644,
+     "travel_cost_saved_vs_S0": -2274.238962269832
+    },
+    {
+     "value": 0.73,
+     "pep_starts_gained_vs_S0": 489.43673913569,
+     "wasted_trips_avoided_vs_S0": 1330.2270755281345,
+     "travel_cost_saved_vs_S0": -2848.973573862866
+    },
+    {
+     "value": 0.74,
+     "pep_starts_gained_vs_S0": 488.7999715898586,
+     "wasted_trips_avoided_vs_S0": 1331.5129804658795,
+     "travel_cost_saved_vs_S0": -3476.733242524366
+    },
+    {
+     "value": 0.75,
+     "pep_starts_gained_vs_S0": 488.1051251492627,
+     "wasted_trips_avoided_vs_S0": 1332.9161714337492,
+     "travel_cost_saved_vs_S0": -4161.750207000114
+    },
+    {
+     "value": 0.76,
+     "pep_starts_gained_vs_S0": 487.34761642877675,
+     "wasted_trips_avoided_vs_S0": 1334.4459042388187,
+     "travel_cost_saved_vs_S0": -4908.54301466672
+    },
+    {
+     "value": 0.77,
+     "pep_starts_gained_vs_S0": 486.5225554350782,
+     "wasted_trips_avoided_vs_S0": 1336.1120538607477,
+     "travel_cost_saved_vs_S0": -5721.93248374886
+    },
+    {
+     "value": 0.78,
+     "pep_starts_gained_vs_S0": 485.62472866110875,
+     "wasted_trips_avoided_vs_S0": 1337.9251485912368,
+     "travel_cost_saved_vs_S0": -6607.058369694714
+    },
+    {
+     "value": 0.79,
+     "pep_starts_gained_vs_S0": 484.6485814429143,
+     "wasted_trips_avoided_vs_S0": 1339.896405663092,
+     "travel_cost_saved_vs_S0": -7569.396758755145
+    },
+    {
+     "value": 0.8,
+     "pep_starts_gained_vs_S0": 483.58819955496256,
+     "wasted_trips_avoided_vs_S0": 1342.0377684171212,
+     "travel_cost_saved_vs_S0": -8614.778212309953
+    },
+    {
+     "value": 0.81,
+     "pep_starts_gained_vs_S0": 482.43729001955035,
+     "wasted_trips_avoided_vs_S0": 1344.3619450561173,
+     "travel_cost_saved_vs_S0": -9749.406685986556
+    },
+    {
+     "value": 0.8200000000000001,
+     "pep_starts_gained_vs_S0": 481.1891611053852,
+     "wasted_trips_avoided_vs_S0": 1346.882449036228,
+     "travel_cost_saved_vs_S0": -10979.879248125442
+    },
+    {
+     "value": 0.8300000000000001,
+     "pep_starts_gained_vs_S0": 479.83670148994315,
+     "wasted_trips_avoided_vs_S0": 1349.6136411470552,
+     "travel_cost_saved_vs_S0": -12313.206622659221
+    },
+    {
+     "value": 0.84,
+     "pep_starts_gained_vs_S0": 478.372358559609,
+     "wasted_trips_avoided_vs_S0": 1352.5707733328977,
+     "travel_cost_saved_vs_S0": -13756.83458199168
+    },
+    {
+     "value": 0.85,
+     "pep_starts_gained_vs_S0": 476.7881158211476,
+     "wasted_trips_avoided_vs_S0": 1355.770034308619,
+     "travel_cost_saved_vs_S0": -15318.666215986435
+    },
+    {
+     "value": 0.86,
+     "pep_starts_gained_vs_S0": 475.0754693974686,
+     "wasted_trips_avoided_vs_S0": 1359.2285970247108,
+     "travel_cost_saved_vs_S0": -17007.085103704456
+    },
+    {
+     "value": 0.87,
+     "pep_starts_gained_vs_S0": 473.225403580127,
+     "wasted_trips_avoided_vs_S0": 1362.9646680372118,
+     "travel_cost_saved_vs_S0": -18830.979415064787
+    },
+    {
+     "value": 0.88,
+     "pep_starts_gained_vs_S0": 471.2283654104449,
+     "wasted_trips_avoided_vs_S0": 1366.9975388392543,
+     "travel_cost_saved_vs_S0": -20799.76697014179
+    },
+    {
+     "value": 0.89,
+     "pep_starts_gained_vs_S0": 469.07423826058584,
+     "wasted_trips_avoided_vs_S0": 1371.3476392121202,
+     "travel_cost_saved_vs_S0": -22923.421284358104
+    },
+    {
+     "value": 0.9,
+     "pep_starts_gained_vs_S0": 466.7523143853632,
+     "wasted_trips_avoided_vs_S0": 1376.036592654827,
+     "travel_cost_saved_vs_S0": -25212.498628383546
+    },
+    {
+     "value": 0.91,
+     "pep_starts_gained_vs_S0": 464.25126641501265,
+     "wasted_trips_avoided_vs_S0": 1381.0872739523893,
+     "travel_cost_saved_vs_S0": -27678.166132104452
+    },
+    {
+     "value": 0.92,
+     "pep_starts_gained_vs_S0": 461.55911775853383,
+     "wasted_trips_avoided_vs_S0": 1386.5238689440612,
+     "travel_cost_saved_vs_S0": -30332.23096259129
+    },
+    {
+     "value": 0.93,
+     "pep_starts_gained_vs_S0": 458.6632118867001,
+     "wasted_trips_avoided_vs_S0": 1392.3719365540228,
+     "travel_cost_saved_vs_S0": -33187.170606556654
+    },
+    {
+     "value": 0.9400000000000001,
+     "pep_starts_gained_vs_S0": 455.5501804632295,
+     "wasted_trips_avoided_vs_S0": 1398.6584731481416,
+     "travel_cost_saved_vs_S0": -36256.16428836997
+    },
+    {
+     "value": 0.9500000000000001,
+     "pep_starts_gained_vs_S0": 452.20591029198476,
+     "wasted_trips_avoided_vs_S0": 1405.4119792816277,
+     "travel_cost_saved_vs_S0": -39553.12555526951
+    },
+    {
+     "value": 0.96,
+     "pep_starts_gained_vs_S0": 448.61550904756587,
+     "wasted_trips_avoided_vs_S0": 1412.6625289035899,
+     "travel_cost_saved_vs_S0": -43092.736061997886
+    },
+    {
+     "value": 0.97,
+     "pep_starts_gained_vs_S0": 444.7632697559693,
+     "wasted_trips_avoided_vs_S0": 1420.4418410857056,
+     "travel_cost_saved_vs_S0": -46890.480587672195
+    },
+    {
+     "value": 0.98,
+     "pep_starts_gained_vs_S0": 440.63263399145035,
+     "wasted_trips_avoided_vs_S0": 1428.7833543434335,
+     "travel_cost_saved_vs_S0": -50962.6833182947
+    },
+    {
+     "value": 0.99,
+     "pep_starts_gained_vs_S0": 436.20615375509806,
+     "wasted_trips_avoided_vs_S0": 1437.7223036194216,
+     "travel_cost_saved_vs_S0": -55326.54542890767
+    }
+   ],
+   "first_value_where_S2_worse_on_pep_starts": null,
+   "first_value_where_travel_cost_higher": 0.67
+  },
+  "false_yes": {
+   "curve": [
+    {
+     "value": 0.0,
+     "pep_starts_gained_vs_S0": 619.4103391261015,
+     "wasted_trips_avoided_vs_S0": 1647.237169283087,
+     "travel_cost_saved_vs_S0": 3981.0541705878786
+    },
+    {
+     "value": 0.01,
+     "pep_starts_gained_vs_S0": 578.1247488939534,
+     "wasted_trips_avoided_vs_S0": 1537.4496433276609,
+     "travel_cost_saved_vs_S0": 3714.477941281075
+    },
+    {
+     "value": 0.02,
+     "pep_starts_gained_vs_S0": 536.8391586618036,
+     "wasted_trips_avoided_vs_S0": 1427.6621173722347,
+     "travel_cost_saved_vs_S0": 3447.9017119742784
+    },
+    {
+     "value": 0.03,
+     "pep_starts_gained_vs_S0": 495.55356842965557,
+     "wasted_trips_avoided_vs_S0": 1317.8745914168087,
+     "travel_cost_saved_vs_S0": 3181.3254826674747
+    },
+    {
+     "value": 0.04,
+     "pep_starts_gained_vs_S0": 454.2679781975057,
+     "wasted_trips_avoided_vs_S0": 1208.0870654613825,
+     "travel_cost_saved_vs_S0": 2914.7492533606855
+    },
+    {
+     "value": 0.05,
+     "pep_starts_gained_vs_S0": 412.9823879653577,
+     "wasted_trips_avoided_vs_S0": 1098.2995395059563,
+     "travel_cost_saved_vs_S0": 2648.173024053882
+    },
+    {
+     "value": 0.06,
+     "pep_starts_gained_vs_S0": 371.6967977332097,
+     "wasted_trips_avoided_vs_S0": 988.5120135505302,
+     "travel_cost_saved_vs_S0": 2381.596794747078
+    },
+    {
+     "value": 0.07,
+     "pep_starts_gained_vs_S0": 330.41120750105983,
+     "wasted_trips_avoided_vs_S0": 878.724487595104,
+     "travel_cost_saved_vs_S0": 2115.0205654402816
+    },
+    {
+     "value": 0.08,
+     "pep_starts_gained_vs_S0": 289.12561726891363,
+     "wasted_trips_avoided_vs_S0": 768.936961639678,
+     "travel_cost_saved_vs_S0": 1848.4443361334706
+    },
+    {
+     "value": 0.09,
+     "pep_starts_gained_vs_S0": 247.8400270367638,
+     "wasted_trips_avoided_vs_S0": 659.149435684252,
+     "travel_cost_saved_vs_S0": 1581.8681068266742
+    },
+    {
+     "value": 0.1,
+     "pep_starts_gained_vs_S0": 206.55443680461394,
+     "wasted_trips_avoided_vs_S0": 549.3619097288256,
+     "travel_cost_saved_vs_S0": 1315.2918775198777
+    },
+    {
+     "value": 0.11,
+     "pep_starts_gained_vs_S0": 165.26884657246592,
+     "wasted_trips_avoided_vs_S0": 439.57438377339963,
+     "travel_cost_saved_vs_S0": 1048.7156482130813
+    },
+    {
+     "value": 0.12,
+     "pep_starts_gained_vs_S0": 123.98325634031607,
+     "wasted_trips_avoided_vs_S0": 329.78685781797367,
+     "travel_cost_saved_vs_S0": 782.1394189062776
+    },
+    {
+     "value": 0.13,
+     "pep_starts_gained_vs_S0": 82.69766610816805,
+     "wasted_trips_avoided_vs_S0": 219.99933186254725,
+     "travel_cost_saved_vs_S0": 515.5631895994738
+    },
+    {
+     "value": 0.14,
+     "pep_starts_gained_vs_S0": 41.41207587601821,
+     "wasted_trips_avoided_vs_S0": 110.21180590712106,
+     "travel_cost_saved_vs_S0": 248.9869602926774
+    },
+    {
+     "value": 0.15,
+     "pep_starts_gained_vs_S0": 0.12648564387018268,
+     "wasted_trips_avoided_vs_S0": 0.42427995169509813,
+     "travel_cost_saved_vs_S0": -17.58926901412633
+    },
+    {
+     "value": 0.16,
+     "pep_starts_gained_vs_S0": -41.15910458827966,
+     "wasted_trips_avoided_vs_S0": -109.36324600373109,
+     "travel_cost_saved_vs_S0": -284.1654983209155
+    },
+    {
+     "value": 0.17,
+     "pep_starts_gained_vs_S0": -82.44469482042769,
+     "wasted_trips_avoided_vs_S0": -219.15077195915728,
+     "travel_cost_saved_vs_S0": -550.7417276277192
+    },
+    {
+     "value": 0.18,
+     "pep_starts_gained_vs_S0": -123.73028505257571,
+     "wasted_trips_avoided_vs_S0": -328.938297914583,
+     "travel_cost_saved_vs_S0": -817.3179569345157
+    },
+    {
+     "value": 0.19,
+     "pep_starts_gained_vs_S0": -165.01587528472373,
+     "wasted_trips_avoided_vs_S0": -438.72582387000966,
+     "travel_cost_saved_vs_S0": -1083.8941862413194
+    },
+    {
+     "value": 0.2,
+     "pep_starts_gained_vs_S0": -206.30146551687358,
+     "wasted_trips_avoided_vs_S0": -548.5133498254359,
+     "travel_cost_saved_vs_S0": -1350.4704155481304
+    },
+    {
+     "value": 0.21,
+     "pep_starts_gained_vs_S0": -247.5870557490216,
+     "wasted_trips_avoided_vs_S0": -658.3008757808616,
+     "travel_cost_saved_vs_S0": -1617.0466448549269
+    },
+    {
+     "value": 0.22,
+     "pep_starts_gained_vs_S0": -288.87264598117144,
+     "wasted_trips_avoided_vs_S0": -768.0884017362878,
+     "travel_cost_saved_vs_S0": -1883.6228741617306
+    },
+    {
+     "value": 0.23,
+     "pep_starts_gained_vs_S0": -330.1582362133213,
+     "wasted_trips_avoided_vs_S0": -877.875927691714,
+     "travel_cost_saved_vs_S0": -2150.1991034685198
+    },
+    {
+     "value": 0.24,
+     "pep_starts_gained_vs_S0": -371.4438264454693,
+     "wasted_trips_avoided_vs_S0": -987.6634536471402,
+     "travel_cost_saved_vs_S0": -2416.7753327753235
+    },
+    {
+     "value": 0.25,
+     "pep_starts_gained_vs_S0": -412.72941667761916,
+     "wasted_trips_avoided_vs_S0": -1097.4509796025668,
+     "travel_cost_saved_vs_S0": -2683.351562082127
+    },
+    {
+     "value": 0.26,
+     "pep_starts_gained_vs_S0": -454.0150069097672,
+     "wasted_trips_avoided_vs_S0": -1207.2385055579925,
+     "travel_cost_saved_vs_S0": -2949.9277913889237
+    },
+    {
+     "value": 0.27,
+     "pep_starts_gained_vs_S0": -495.3005971419152,
+     "wasted_trips_avoided_vs_S0": -1317.0260315134192,
+     "travel_cost_saved_vs_S0": -3216.5040206957274
+    },
+    {
+     "value": 0.28,
+     "pep_starts_gained_vs_S0": -536.586187374065,
+     "wasted_trips_avoided_vs_S0": -1426.813557468845,
+     "travel_cost_saved_vs_S0": -3483.080250002524
+    },
+    {
+     "value": 0.29,
+     "pep_starts_gained_vs_S0": -577.8717776062149,
+     "wasted_trips_avoided_vs_S0": -1536.6010834242707,
+     "travel_cost_saved_vs_S0": -3749.6564793093203
+    },
+    {
+     "value": 0.3,
+     "pep_starts_gained_vs_S0": -619.1573678383629,
+     "wasted_trips_avoided_vs_S0": -1646.3886093796968,
+     "travel_cost_saved_vs_S0": -4016.232708616124
+    },
+    {
+     "value": 0.31,
+     "pep_starts_gained_vs_S0": -660.4429580705118,
+     "wasted_trips_avoided_vs_S0": -1756.176135335123,
+     "travel_cost_saved_vs_S0": -4282.80893792292
+    },
+    {
+     "value": 0.32,
+     "pep_starts_gained_vs_S0": -701.7285483026617,
+     "wasted_trips_avoided_vs_S0": -1865.9636612905497,
+     "travel_cost_saved_vs_S0": -4549.385167229731
+    },
+    {
+     "value": 0.33,
+     "pep_starts_gained_vs_S0": -743.0141385348097,
+     "wasted_trips_avoided_vs_S0": -1975.7511872459754,
+     "travel_cost_saved_vs_S0": -4815.961396536528
+    },
+    {
+     "value": 0.34,
+     "pep_starts_gained_vs_S0": -784.2997287669568,
+     "wasted_trips_avoided_vs_S0": -2085.538713201402,
+     "travel_cost_saved_vs_S0": -5082.537625843332
+    },
+    {
+     "value": 0.35000000000000003,
+     "pep_starts_gained_vs_S0": -825.5853189991067,
+     "wasted_trips_avoided_vs_S0": -2195.326239156828,
+     "travel_cost_saved_vs_S0": -5349.113855150128
+    },
+    {
+     "value": 0.36,
+     "pep_starts_gained_vs_S0": -866.8709092312556,
+     "wasted_trips_avoided_vs_S0": -2305.113765112253,
+     "travel_cost_saved_vs_S0": -5615.6900844569245
+    },
+    {
+     "value": 0.37,
+     "pep_starts_gained_vs_S0": -908.1564994634055,
+     "wasted_trips_avoided_vs_S0": -2414.9012910676797,
+     "travel_cost_saved_vs_S0": -5882.266313763728
+    },
+    {
+     "value": 0.38,
+     "pep_starts_gained_vs_S0": -949.4420896955535,
+     "wasted_trips_avoided_vs_S0": -2524.688817023106,
+     "travel_cost_saved_vs_S0": -6148.842543070525
+    },
+    {
+     "value": 0.39,
+     "pep_starts_gained_vs_S0": -990.7276799277033,
+     "wasted_trips_avoided_vs_S0": -2634.4763429785326,
+     "travel_cost_saved_vs_S0": -6415.418772377328
+    },
+    {
+     "value": 0.4,
+     "pep_starts_gained_vs_S0": -1032.0132701598513,
+     "wasted_trips_avoided_vs_S0": -2744.263868933959,
+     "travel_cost_saved_vs_S0": -6681.995001684125
+    },
+    {
+     "value": 0.41000000000000003,
+     "pep_starts_gained_vs_S0": -1073.2988603920003,
+     "wasted_trips_avoided_vs_S0": -2854.051394889385,
+     "travel_cost_saved_vs_S0": -6948.571230990921
+    },
+    {
+     "value": 0.42,
+     "pep_starts_gained_vs_S0": -1114.5844506241474,
+     "wasted_trips_avoided_vs_S0": -2963.8389208448107,
+     "travel_cost_saved_vs_S0": -7215.147460297718
+    },
+    {
+     "value": 0.43,
+     "pep_starts_gained_vs_S0": -1155.8700408562963,
+     "wasted_trips_avoided_vs_S0": -3073.6264468002364,
+     "travel_cost_saved_vs_S0": -7481.7236896045215
+    },
+    {
+     "value": 0.44,
+     "pep_starts_gained_vs_S0": -1197.1556310884453,
+     "wasted_trips_avoided_vs_S0": -3183.413972755663,
+     "travel_cost_saved_vs_S0": -7748.299918911325
+    },
+    {
+     "value": 0.45,
+     "pep_starts_gained_vs_S0": -1238.4412213205942,
+     "wasted_trips_avoided_vs_S0": -3293.201498711089,
+     "travel_cost_saved_vs_S0": -8014.876148218122
+    },
+    {
+     "value": 0.46,
+     "pep_starts_gained_vs_S0": -1279.726811552744,
+     "wasted_trips_avoided_vs_S0": -3402.9890246665145,
+     "travel_cost_saved_vs_S0": -8281.452377524933
+    },
+    {
+     "value": 0.47000000000000003,
+     "pep_starts_gained_vs_S0": -1321.012401784892,
+     "wasted_trips_avoided_vs_S0": -3512.776550621941,
+     "travel_cost_saved_vs_S0": -8548.02860683173
+    },
+    {
+     "value": 0.48,
+     "pep_starts_gained_vs_S0": -1362.297992017041,
+     "wasted_trips_avoided_vs_S0": -3622.564076577366,
+     "travel_cost_saved_vs_S0": -8814.604836138526
+    },
+    {
+     "value": 0.49,
+     "pep_starts_gained_vs_S0": -1403.5835822491908,
+     "wasted_trips_avoided_vs_S0": -3732.3516025327926,
+     "travel_cost_saved_vs_S0": -9081.18106544533
+    },
+    {
+     "value": 0.5,
+     "pep_starts_gained_vs_S0": -1444.8691724813389,
+     "wasted_trips_avoided_vs_S0": -3842.1391284882193,
+     "travel_cost_saved_vs_S0": -9347.757294752126
+    },
+    {
+     "value": 0.51,
+     "pep_starts_gained_vs_S0": -1486.1547627134887,
+     "wasted_trips_avoided_vs_S0": -3951.926654443645,
+     "travel_cost_saved_vs_S0": -9614.33352405893
+    },
+    {
+     "value": 0.52,
+     "pep_starts_gained_vs_S0": -1527.4403529456367,
+     "wasted_trips_avoided_vs_S0": -4061.7141803990717,
+     "travel_cost_saved_vs_S0": -9880.909753365726
+    },
+    {
+     "value": 0.53,
+     "pep_starts_gained_vs_S0": -1568.7259431777857,
+     "wasted_trips_avoided_vs_S0": -4171.501706354498,
+     "travel_cost_saved_vs_S0": -10147.48598267253
+    },
+    {
+     "value": 0.54,
+     "pep_starts_gained_vs_S0": -1610.0115334099337,
+     "wasted_trips_avoided_vs_S0": -4281.289232309924,
+     "travel_cost_saved_vs_S0": -10414.062211979326
+    },
+    {
+     "value": 0.55,
+     "pep_starts_gained_vs_S0": -1651.2971236420826,
+     "wasted_trips_avoided_vs_S0": -4391.076758265351,
+     "travel_cost_saved_vs_S0": -10680.638441286123
+    },
+    {
+     "value": 0.56,
+     "pep_starts_gained_vs_S0": -1692.5827138742325,
+     "wasted_trips_avoided_vs_S0": -4500.864284220776,
+     "travel_cost_saved_vs_S0": -10947.214670592926
+    },
+    {
+     "value": 0.5700000000000001,
+     "pep_starts_gained_vs_S0": -1733.8683041063805,
+     "wasted_trips_avoided_vs_S0": -4610.651810176203,
+     "travel_cost_saved_vs_S0": -11213.790899899723
+    },
+    {
+     "value": 0.58,
+     "pep_starts_gained_vs_S0": -1775.1538943385294,
+     "wasted_trips_avoided_vs_S0": -4720.439336131627,
+     "travel_cost_saved_vs_S0": -11480.367129206534
+    },
+    {
+     "value": 0.59,
+     "pep_starts_gained_vs_S0": -1816.4394845706775,
+     "wasted_trips_avoided_vs_S0": -4830.2268620870545,
+     "travel_cost_saved_vs_S0": -11746.94335851333
+    },
+    {
+     "value": 0.6,
+     "pep_starts_gained_vs_S0": -1857.7250748028273,
+     "wasted_trips_avoided_vs_S0": -4940.01438804248,
+     "travel_cost_saved_vs_S0": -12013.519587820127
+    },
+    {
+     "value": 0.61,
+     "pep_starts_gained_vs_S0": -1899.0106650349762,
+     "wasted_trips_avoided_vs_S0": -5049.801913997907,
+     "travel_cost_saved_vs_S0": -12280.095817126923
+    },
+    {
+     "value": 0.62,
+     "pep_starts_gained_vs_S0": -1940.2962552671243,
+     "wasted_trips_avoided_vs_S0": -5159.589439953332,
+     "travel_cost_saved_vs_S0": -12546.672046433727
+    },
+    {
+     "value": 0.63,
+     "pep_starts_gained_vs_S0": -1981.581845499274,
+     "wasted_trips_avoided_vs_S0": -5269.376965908759,
+     "travel_cost_saved_vs_S0": -12813.24827574053
+    },
+    {
+     "value": 0.64,
+     "pep_starts_gained_vs_S0": -2022.8674357314221,
+     "wasted_trips_avoided_vs_S0": -5379.164491864185,
+     "travel_cost_saved_vs_S0": -13079.824505047334
+    },
+    {
+     "value": 0.65,
+     "pep_starts_gained_vs_S0": -2064.153025963571,
+     "wasted_trips_avoided_vs_S0": -5488.952017819611,
+     "travel_cost_saved_vs_S0": -13346.40073435413
+    },
+    {
+     "value": 0.66,
+     "pep_starts_gained_vs_S0": -2105.438616195719,
+     "wasted_trips_avoided_vs_S0": -5598.739543775037,
+     "travel_cost_saved_vs_S0": -13612.976963660934
+    },
+    {
+     "value": 0.67,
+     "pep_starts_gained_vs_S0": -2146.724206427869,
+     "wasted_trips_avoided_vs_S0": -5708.527069730464,
+     "travel_cost_saved_vs_S0": -13879.553192967724
+    },
+    {
+     "value": 0.68,
+     "pep_starts_gained_vs_S0": -2188.009796660018,
+     "wasted_trips_avoided_vs_S0": -5818.31459568589,
+     "travel_cost_saved_vs_S0": -14146.129422274527
+    },
+    {
+     "value": 0.6900000000000001,
+     "pep_starts_gained_vs_S0": -2229.295386892166,
+     "wasted_trips_avoided_vs_S0": -5928.102121641316,
+     "travel_cost_saved_vs_S0": -14412.705651581338
+    },
+    {
+     "value": 0.7000000000000001,
+     "pep_starts_gained_vs_S0": -2270.5809771243157,
+     "wasted_trips_avoided_vs_S0": -6037.889647596742,
+     "travel_cost_saved_vs_S0": -14679.281880888135
+    },
+    {
+     "value": 0.71,
+     "pep_starts_gained_vs_S0": -2311.8665673564637,
+     "wasted_trips_avoided_vs_S0": -6147.677173552168,
+     "travel_cost_saved_vs_S0": -14945.858110194931
+    },
+    {
+     "value": 0.72,
+     "pep_starts_gained_vs_S0": -2353.1521575886136,
+     "wasted_trips_avoided_vs_S0": -6257.464699507593,
+     "travel_cost_saved_vs_S0": -15212.434339501735
+    },
+    {
+     "value": 0.73,
+     "pep_starts_gained_vs_S0": -2394.4377478207625,
+     "wasted_trips_avoided_vs_S0": -6367.252225463019,
+     "travel_cost_saved_vs_S0": -15479.010568808531
+    },
+    {
+     "value": 0.74,
+     "pep_starts_gained_vs_S0": -2435.7233380529105,
+     "wasted_trips_avoided_vs_S0": -6477.039751418446,
+     "travel_cost_saved_vs_S0": -15745.586798115328
+    },
+    {
+     "value": 0.75,
+     "pep_starts_gained_vs_S0": -2477.0089282850604,
+     "wasted_trips_avoided_vs_S0": -6586.827277373874,
+     "travel_cost_saved_vs_S0": -16012.163027422124
+    },
+    {
+     "value": 0.76,
+     "pep_starts_gained_vs_S0": -2518.2945185172093,
+     "wasted_trips_avoided_vs_S0": -6696.614803329299,
+     "travel_cost_saved_vs_S0": -16278.739256728928
+    },
+    {
+     "value": 0.77,
+     "pep_starts_gained_vs_S0": -2559.5801087493574,
+     "wasted_trips_avoided_vs_S0": -6806.402329284725,
+     "travel_cost_saved_vs_S0": -16545.31548603573
+    },
+    {
+     "value": 0.78,
+     "pep_starts_gained_vs_S0": -2600.8656989815063,
+     "wasted_trips_avoided_vs_S0": -6916.189855240153,
+     "travel_cost_saved_vs_S0": -16811.891715342535
+    },
+    {
+     "value": 0.79,
+     "pep_starts_gained_vs_S0": -2642.151289213655,
+     "wasted_trips_avoided_vs_S0": -7025.9773811955765,
+     "travel_cost_saved_vs_S0": -17078.467944649325
+    },
+    {
+     "value": 0.8,
+     "pep_starts_gained_vs_S0": -2683.436879445804,
+     "wasted_trips_avoided_vs_S0": -7135.764907151004,
+     "travel_cost_saved_vs_S0": -17345.04417395612
+    },
+    {
+     "value": 0.81,
+     "pep_starts_gained_vs_S0": -2724.722469677952,
+     "wasted_trips_avoided_vs_S0": -7245.55243310643,
+     "travel_cost_saved_vs_S0": -17611.620403262925
+    },
+    {
+     "value": 0.8200000000000001,
+     "pep_starts_gained_vs_S0": -2766.008059910102,
+     "wasted_trips_avoided_vs_S0": -7355.339959061857,
+     "travel_cost_saved_vs_S0": -17878.196632569736
+    },
+    {
+     "value": 0.8300000000000001,
+     "pep_starts_gained_vs_S0": -2807.293650142251,
+     "wasted_trips_avoided_vs_S0": -7465.127485017281,
+     "travel_cost_saved_vs_S0": -18144.77286187654
+    },
+    {
+     "value": 0.84,
+     "pep_starts_gained_vs_S0": -2848.579240374399,
+     "wasted_trips_avoided_vs_S0": -7574.915010972707,
+     "travel_cost_saved_vs_S0": -18411.349091183336
+    },
+    {
+     "value": 0.85,
+     "pep_starts_gained_vs_S0": -2889.864830606548,
+     "wasted_trips_avoided_vs_S0": -7684.702536928133,
+     "travel_cost_saved_vs_S0": -18677.925320490132
+    },
+    {
+     "value": 0.86,
+     "pep_starts_gained_vs_S0": -2931.1504208386978,
+     "wasted_trips_avoided_vs_S0": -7794.49006288356,
+     "travel_cost_saved_vs_S0": -18944.50154979693
+    },
+    {
+     "value": 0.87,
+     "pep_starts_gained_vs_S0": -2972.436011070845,
+     "wasted_trips_avoided_vs_S0": -7904.277588838986,
+     "travel_cost_saved_vs_S0": -19211.077779103733
+    },
+    {
+     "value": 0.88,
+     "pep_starts_gained_vs_S0": -3013.721601302993,
+     "wasted_trips_avoided_vs_S0": -8014.065114794412,
+     "travel_cost_saved_vs_S0": -19477.654008410536
+    },
+    {
+     "value": 0.89,
+     "pep_starts_gained_vs_S0": -3055.007191535142,
+     "wasted_trips_avoided_vs_S0": -8123.852640749839,
+     "travel_cost_saved_vs_S0": -19744.230237717333
+    },
+    {
+     "value": 0.9,
+     "pep_starts_gained_vs_S0": -3096.2927817672917,
+     "wasted_trips_avoided_vs_S0": -8233.640166705265,
+     "travel_cost_saved_vs_S0": -20010.80646702413
+    },
+    {
+     "value": 0.91,
+     "pep_starts_gained_vs_S0": -3137.5783719994406,
+     "wasted_trips_avoided_vs_S0": -8343.42769266069,
+     "travel_cost_saved_vs_S0": -20277.382696330933
+    },
+    {
+     "value": 0.92,
+     "pep_starts_gained_vs_S0": -3178.8639622315895,
+     "wasted_trips_avoided_vs_S0": -8453.215218616117,
+     "travel_cost_saved_vs_S0": -20543.95892563773
+    },
+    {
+     "value": 0.93,
+     "pep_starts_gained_vs_S0": -3220.1495524637394,
+     "wasted_trips_avoided_vs_S0": -8563.002744571544,
+     "travel_cost_saved_vs_S0": -20810.53515494454
+    },
+    {
+     "value": 0.9400000000000001,
+     "pep_starts_gained_vs_S0": -3261.4351426958874,
+     "wasted_trips_avoided_vs_S0": -8672.79027052697,
+     "travel_cost_saved_vs_S0": -21077.111384251337
+    },
+    {
+     "value": 0.9500000000000001,
+     "pep_starts_gained_vs_S0": -3302.7207329280363,
+     "wasted_trips_avoided_vs_S0": -8782.577796482396,
+     "travel_cost_saved_vs_S0": -21343.68761355814
+    },
+    {
+     "value": 0.96,
+     "pep_starts_gained_vs_S0": -3344.0063231601844,
+     "wasted_trips_avoided_vs_S0": -8892.36532243782,
+     "travel_cost_saved_vs_S0": -21610.263842864937
+    },
+    {
+     "value": 0.97,
+     "pep_starts_gained_vs_S0": -3385.2919133923333,
+     "wasted_trips_avoided_vs_S0": -9002.152848393247,
+     "travel_cost_saved_vs_S0": -21876.840072171733
+    },
+    {
+     "value": 0.98,
+     "pep_starts_gained_vs_S0": -3426.577503624483,
+     "wasted_trips_avoided_vs_S0": -9111.940374348673,
+     "travel_cost_saved_vs_S0": -22143.41630147853
+    },
+    {
+     "value": 0.99,
+     "pep_starts_gained_vs_S0": -3467.863093856631,
+     "wasted_trips_avoided_vs_S0": -9221.727900304099,
+     "travel_cost_saved_vs_S0": -22409.992530785326
+    },
+    {
+     "value": 1.0,
+     "pep_starts_gained_vs_S0": -3509.14868408878,
+     "wasted_trips_avoided_vs_S0": -9331.515426259526,
+     "travel_cost_saved_vs_S0": -22676.568760092123
+    }
+   ],
+   "first_value_where_S2_worse_on_pep_starts": 0.16,
+   "first_value_where_travel_cost_higher": 0.15
+  }
+ }
+}

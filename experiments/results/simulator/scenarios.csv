@@ -1,0 +1,10 @@
+scenario,pep_starts_gained_vs_S0,wasted_trips_avoided_vs_S0,travel_cost_saved_vs_S0,courses_completed_gained_vs_S0,courses_completed_gained_vs_S1,deaths_averted_vs_S0,S0_completed,S1_completed,S2_completed
+base,495.55,1317.87,3181.33,1730.6,359.83,81.77,5004.9,6375.7,6735.5
+"low completion setting (26.5%, Rwanda R0187)",495.55,1317.87,3181.33,1559.58,207.62,81.77,2326.8,3678.8,3886.4
+"high completion setting (80.4%, Bengaluru R0109)",495.55,1317.87,3181.33,1208.72,441.71,81.77,7059.5,7826.6,8268.3
+"national stock-out crisis (stock-out 0.5, cf. R0098)",2460.54,6542.58,16000.83,2845.36,1786.63,405.99,3865.6,4924.3,6710.9
+well-stocked system (stock-out 0.05),77.52,206.19,492.16,1493.51,56.29,12.79,5247.5,6684.7,6741.0
+escalation prevents 25% of barrier drop-outs,495.55,1317.87,3181.33,1908.44,537.67,81.77,5004.9,6375.7,6913.3
+escalation prevents 50% of barrier drop-outs,495.55,1317.87,3181.33,2086.28,715.51,81.77,5004.9,6375.7,7091.2
+weak reminder effect (OR 1.2),495.55,1317.87,3181.33,690.65,304.27,81.77,5004.9,5391.3,5695.6
+facilities rarely answer (no-reply 0.7),491.04,1326.99,-1268.26,1727.32,356.55,81.02,5004.9,6375.7,6732.2

@@ -1,0 +1,37 @@
+parameter,label,type,target,low_value,high_value,result_at_low,result_at_high,base_result
+stockout,P(no vaccine at a facility on the day a patient arrives),informed,pep_starts_gained_vs_S0,0.03190874810179106,0.3370313566193664,7.314263656428011,1436.3372609751368,495.55356842965557
+stockout,P(no vaccine at a facility on the day a patient arrives),informed,courses_completed_gained_vs_S0,0.03190874810179106,0.3370313566193664,1453.6928856847953,2264.250364108394,1730.598780716311
+stockout,P(no vaccine at a facility on the day a patient arrives),informed,wasted_trips_avoided_vs_S0,0.03190874810179106,0.3370313566193664,19.46397229805433,3818.8791989683295,1317.8745914168087
+give_up,P(patient gives up after arriving at a facility without vaccine),assumption,pep_starts_gained_vs_S0,0.2,0.6,256.1441933863571,719.8746121543882,495.55356842965557
+give_up,P(patient gives up after arriving at a facility without vaccine),assumption,courses_completed_gained_vs_S0,0.2,0.6,1603.4758409006663,1849.7100332963064,1730.598780716311
+give_up,P(patient gives up after arriving at a facility without vaccine),assumption,wasted_trips_avoided_vs_S0,0.2,0.6,1361.5976355737614,1276.389471261697,1317.8745914168087
+referral_stockout,P(no vaccine at the regional referral hospital),assumption,pep_starts_gained_vs_S0,0.0,0.05,495.499031668096,495.6353735719931,495.55356842965557
+referral_stockout,P(no vaccine at the regional referral hospital),assumption,courses_completed_gained_vs_S0,0.0,0.05,1730.5805765997638,1730.6260868911295,1730.598780716311
+referral_stockout,P(no vaccine at the regional referral hospital),assumption,wasted_trips_avoided_vs_S0,0.0,0.05,1317.8165735853631,1317.9616181639772,1317.8745914168087
+referral_cost_multiplier,Cost of a referral trip relative to a trip to the nearest facility,informed,pep_starts_gained_vs_S0,1.5,4.0,495.55356842965557,495.55356842965557,495.55356842965557
+referral_cost_multiplier,Cost of a referral trip relative to a trip to the nearest facility,informed,courses_completed_gained_vs_S0,1.5,4.0,1730.598780716311,1730.598780716311,1730.598780716311
+referral_cost_multiplier,Cost of a referral trip relative to a trip to the nearest facility,informed,wasted_trips_avoided_vs_S0,1.5,4.0,1317.8745914168087,1317.8745914168087,1317.8745914168087
+other_loss,"P(no PEP for reasons unrelated to stock (cost, misadvice)), same under all strategies",assumption,pep_starts_gained_vs_S0,0.03,0.1,511.3691078476222,474.46618253903216,495.55356842965557
+other_loss,"P(no PEP for reasons unrelated to stock (cost, misadvice)), same under all strategies",assumption,courses_completed_gained_vs_S0,0.03,0.1,1785.8306566966166,1656.9562794092335,1730.598780716311
+other_loss,"P(no PEP for reasons unrelated to stock (cost, misadvice)), same under all strategies",assumption,wasted_trips_avoided_vs_S0,0.03,0.1,1317.8745914168087,1317.8745914168087,1317.8745914168087
+no_reply,P(a facility does not answer a stock request in time) (PEPilot),assumption,pep_starts_gained_vs_S0,0.1,0.5,495.5722214750076,495.1318925034557,495.55356842965557
+no_reply,P(a facility does not answer a stock request in time) (PEPilot),assumption,courses_completed_gained_vs_S0,0.1,0.5,1730.6123249658021,1730.292595648879,1730.598780716311
+no_reply,P(a facility does not answer a stock request in time) (PEPilot),assumption,wasted_trips_avoided_vs_S0,0.1,0.5,1317.8369229720527,1318.7261347455778,1317.8745914168087
+false_yes,P(a facility answers YES but has no vaccine when the patient arrives) (PEPilot),assumption,pep_starts_gained_vs_S0,0.0,0.1,619.4103391261015,206.55443680461394,495.55356842965557
+false_yes,P(a facility answers YES but has no vaccine when the patient arrives) (PEPilot),assumption,courses_completed_gained_vs_S0,0.0,0.1,1820.5329963812455,1520.752277498128,1730.598780716311
+false_yes,P(a facility answers YES but has no vaccine when the patient arrives) (PEPilot),assumption,wasted_trips_avoided_vs_S0,0.0,0.1,1647.237169283087,549.3619097288256,1317.8745914168087
+completion_usual,"P(completing the course | started), usual care",literature,pep_starts_gained_vs_S0,0.4790762931165086,0.6586961598159518,495.55356842965557,495.55356842965557,495.55356842965557
+completion_usual,"P(completing the course | started), usual care",literature,courses_completed_gained_vs_S0,0.4790762931165086,0.6586961598159518,1802.5476111909866,1583.6770149549911,1730.598780716311
+completion_usual,"P(completing the course | started), usual care",literature,wasted_trips_avoided_vs_S0,0.4790762931165086,0.6586961598159518,1317.8745914168087,1317.8745914168087,1317.8745914168087
+reminder_or,Odds ratio for completion with SMS / phone reminders,informed,pep_starts_gained_vs_S0,1.1875143819479312,3.3649037048615758,495.55356842965557,495.55356842965557,495.55356842965557
+reminder_or,Odds ratio for completion with SMS / phone reminders,informed,courses_completed_gained_vs_S0,1.1875143819479312,3.3649037048615758,667.6253446663877,2572.407361858839,1730.598780716311
+reminder_or,Odds ratio for completion with SMS / phone reminders,informed,wasted_trips_avoided_vs_S0,1.1875143819479312,3.3649037048615758,1317.8745914168087,1317.8745914168087,1317.8745914168087
+barrier_share,Share of drop-outs caused by money or distance,informed,pep_starts_gained_vs_S0,0.13,0.43,495.55356842965557,495.55356842965557,495.55356842965557
+barrier_share,Share of drop-outs caused by money or distance,informed,courses_completed_gained_vs_S0,0.13,0.43,1730.598780716311,1730.598780716311,1730.598780716311
+barrier_share,Share of drop-outs caused by money or distance,informed,wasted_trips_avoided_vs_S0,0.13,0.43,1317.8745914168087,1317.8745914168087,1317.8745914168087
+trip_cost_usd,Transport cost of one trip to the nearest facility (USD),informed,pep_starts_gained_vs_S0,2.0,6.0,495.55356842965557,495.55356842965557,495.55356842965557
+trip_cost_usd,Transport cost of one trip to the nearest facility (USD),informed,courses_completed_gained_vs_S0,2.0,6.0,1730.598780716311,1730.598780716311,1730.598780716311
+trip_cost_usd,Transport cost of one trip to the nearest facility (USD),informed,wasted_trips_avoided_vs_S0,2.0,6.0,1317.8745914168087,1317.8745914168087,1317.8745914168087
+p_rabies_no_pep,"P(rabies death | probable exposure, no PEP)",literature,pep_starts_gained_vs_S0,0.11071986690193444,0.2277432755761359,495.55356842965557,495.55356842965557,495.55356842965557
+p_rabies_no_pep,"P(rabies death | probable exposure, no PEP)",literature,courses_completed_gained_vs_S0,0.11071986690193444,0.2277432755761359,1730.598780716311,1730.598780716311,1730.598780716311
+p_rabies_no_pep,"P(rabies death | probable exposure, no PEP)",literature,wasted_trips_avoided_vs_S0,0.11071986690193444,0.2277432755761359,1317.8745914168087,1317.8745914168087,1317.8745914168087

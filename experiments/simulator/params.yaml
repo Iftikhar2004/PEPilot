@@ -1,0 +1,147 @@
+# Parameters of the PEP navigation decision model (experiments/simulator/model.py).
+# dist: beta(mean, sd) | uniform(low, high) | lognormal(median, p2.5, p97.5) | fixed(value)
+# type: literature = taken from the cited study; informed = range chosen from several studies; assumption = no direct
+# evidence (wide range, examined in sensitivity analysis). Sources are DOIs; record IDs refer to the literature review.
+
+stockout:
+  label: P(no vaccine at a facility on the day a patient arrives)
+  dist: beta
+  mean: 0.15
+  sd: 0.08
+  type: informed
+  base: 0.15
+  sources: >-
+    Regional stock-outs up to 9.2% in Tanzania (medRxiv preprint 10.1101/2025.11.20.25340719, R0106); stock-outs in 11/16 (73%) facilities
+    over 2020-2022 in Lamu, Kenya (10.1186/s42522-024-00129-1, R0233); completion fell 77% -> 37% during a national
+    stock-out in Burkina Faso (10.1371/journal.pntd.0014437, R0098); demand surges >3x average in 6% of months (10.1016/j.vaccine.2025.127108, R0148).
+
+give_up:
+  label: P(patient gives up after arriving at a facility without vaccine)
+  dist: uniform
+  low: 0.2
+  high: 0.6
+  type: assumption
+  base: 0.4
+  sources: >-
+    No direct estimate found. Calibrated against 15% of care-seekers not obtaining PEP in Tanzania
+    (10.1016/j.vaccine.2018.08.086, R1204) and 62.4% visiting another facility first in Bengaluru
+    (10.12688/f1000research.145673.1, R0137).
+
+max_attempts:
+  label: Facilities a patient tries before going to the referral hospital (usual care)
+  dist: fixed
+  value: 3
+  type: assumption
+  base: 3
+
+referral_stockout:
+  label: P(no vaccine at the regional referral hospital)
+  dist: uniform
+  low: 0.0
+  high: 0.05
+  type: assumption
+  base: 0.02
+
+referral_cost_multiplier:
+  label: Cost of a referral trip relative to a trip to the nearest facility
+  dist: uniform
+  low: 1.5
+  high: 4.0
+  type: informed
+  base: 2.6
+  sources: Rural patients travelled 34 km vs 13 km for urban patients in Tanzania (R0106).
+
+other_loss:
+  label: P(no PEP for reasons unrelated to stock (cost, misadvice)), same under all strategies
+  dist: uniform
+  low: 0.03
+  high: 0.10
+  type: assumption
+  base: 0.06
+  sources: Cost and misadvice named alongside shortages in R1204; vaccine is paid for in 10/23 countries (R0836).
+
+no_reply:
+  label: P(a facility does not answer a stock request in time) (PEPilot)
+  dist: uniform
+  low: 0.1
+  high: 0.5
+  type: assumption
+  base: 0.3
+
+false_yes:
+  label: P(a facility answers YES but has no vaccine when the patient arrives) (PEPilot)
+  dist: uniform
+  low: 0.0
+  high: 0.10
+  type: assumption
+  base: 0.03
+
+facilities_per_race:
+  dist: fixed
+  value: 3
+  type: design
+  base: 3
+max_races:
+  dist: fixed
+  value: 3
+  type: design
+  base: 3
+
+completion_usual:
+  label: P(completing the course | started), usual care
+  dist: beta
+  mean: 0.57
+  sd: 0.046
+  type: literature
+  base: 0.57
+  sources: >-
+    Pooled compliance 57% (95% CI 48-66%) across 30 Indian studies (10.4103/jfmpc.jfmpc_1957_24, R0131). Setting
+    scenarios: 26.5% Rwanda (R0187), 80.4% Bengaluru (R0109).
+
+reminder_or:
+  label: Odds ratio for completion with SMS / phone reminders
+  dist: lognormal
+  median: 2.0
+  p2_5: 1.2
+  p97_5: 3.4
+  type: informed
+  base: 2.0
+  sources: >-
+    aOR 2.28 phone reminders, RCT North India (10.1016/j.ijregi.2024.100386, R0236); aOR 1.60 rural PHC India (10.25259/ijmr_3376_2025, R0175);
+    OR 3.37 (95% CI 1.28-10.20) SMS, Kenya (10.3390/vaccines11061112, R0185); RR 1.14 for appointment attendance in
+    general (Cochrane, 10.1002/14651858.CD007458.pub3, R1205).
+
+barrier_share:
+  label: Share of drop-outs caused by money or distance
+  dist: uniform
+  low: 0.13
+  high: 0.43
+  type: informed
+  base: 0.28
+  sources: Distance 13.2% of reasons (R0109); lack of funds 30% (R0185).
+
+escalation_effect:
+  label: Share of barrier-caused drop-outs prevented by human escalation (PEPilot)
+  dist: fixed
+  value: 0.0
+  type: assumption
+  base: 0.0
+  sources: No evidence; zero in the base case by pre-specification; 0.25 and 0.5 in scenario analysis.
+
+trip_cost_usd:
+  label: Transport cost of one trip to the nearest facility (USD)
+  dist: uniform
+  low: 2.0
+  high: 6.0
+  type: informed
+  base: 4.0
+  sources: 96% of patients paid for transport, about USD 4 per visit, rural Kenya (R0185).
+
+p_rabies_no_pep:
+  label: P(rabies death | probable exposure, no PEP)
+  dist: beta
+  mean: 0.165
+  sd: 0.03
+  type: literature
+  base: 0.165
+  sources: 0.165 in Tanzania (10.1016/j.vaccine.2018.08.086, R1204), from contact-tracing data.
