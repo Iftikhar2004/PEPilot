@@ -1,6 +1,6 @@
 """WhatsApp Cloud API client (Meta's official API, called over plain HTTPS with httpx).
 
-Free for the hackathon: Meta's test number can message up to 5 allow-listed phones. Free-form messages
+Free test mode: Meta's test number can message up to 5 allow-listed phones. Free-form messages
 (text, reply buttons, location request) can only be sent inside the 24-hour window after the user's last
 message; production reminders outside that window need an approved utility template."""
 import hashlib

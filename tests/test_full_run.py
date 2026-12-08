@@ -1,18 +1,18 @@
-"""One full case end to end, as in the demo script (PRD §13).
+"""One full case end to end, as in the reference scenario.
 The LLM is replaced by a scripted test double (tests/fake_llm.py); everything else is the real code path."""
 import asyncio
 
 from sqlmodel import select
 
-from app.agent import orchestrator
-from app.agent.tools import execute
-from app.channels import messaging
-from app.content.seed import seed_facilities
-from app.core import clock
-from app.core.database import get_session, init_db
-from app.models import (AWAITING_CLINICIAN, COURSE_ACTIVE, ESCALATED, SEARCHING, AgentEvent, Case, Dose, Escalation,
+from pepilot.agent import orchestrator
+from pepilot.agent.tools import execute
+from pepilot.channels import messaging
+from pepilot.content.seed import seed_facilities
+from pepilot.core import clock
+from pepilot.core.database import get_session, init_db
+from pepilot.models import (AWAITING_CLINICIAN, COURSE_ACTIVE, ESCALATED, SEARCHING, AgentEvent, Case, Dose, Escalation,
                         Message, StockRace)
-from app.services import care, intake, scheduler, stock_race
+from pepilot.services import care, intake, scheduler, stock_race
 from tests.fake_llm import FakeLLM, call, last_tool_result
 
 
@@ -33,7 +33,7 @@ def get(model, **where):
 async def scenario(llm: FakeLLM):
     init_db()
     seed_facilities()
-    clock.set_time(clock.now().replace(hour=19, minute=0))  # PRD scenario: bitten at 7 pm
+    clock.set_time(clock.now().replace(hour=19, minute=0))  # reference scenario: bitten at 7 pm
 
     # 1. Roman Urdu report -> safety guard sends first aid instantly; the AI records facts, asks what's missing,
     #    and starts a parallel stock race without waiting for the rest.

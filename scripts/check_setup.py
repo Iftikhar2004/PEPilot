@@ -9,11 +9,11 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from openai import AsyncOpenAI  # noqa: E402
 
-from app.core.config import PROVIDERS, settings  # noqa: E402
+from pepilot.core.config import PROVIDERS, settings  # noqa: E402
 
 OK, BAD, WARN = "\033[92m✔\033[0m", "\033[91m✘\033[0m", "\033[93m!\033[0m"
 PING_TOOL = [{"type": "function", "function": {
@@ -60,7 +60,7 @@ async def check_llm() -> None:
 
 
 async def check_whatsapp() -> None:
-    from app.channels import whatsapp
+    from pepilot.channels import whatsapp
     print("\nWhatsApp (main channel)")
     if not settings.WHATSAPP_TOKEN or not settings.WHATSAPP_PHONE_NUMBER_ID:
         print(f" {WARN} WHATSAPP_TOKEN / WHATSAPP_PHONE_NUMBER_ID missing: WhatsApp is off")
@@ -84,7 +84,7 @@ async def main() -> None:
     print("\nUrdu voice notes (Groq Whisper):", f"{OK} enabled ({settings.STT_MODEL})" if settings.GROQ_API_KEY
           else f"{WARN} disabled (needs GROQ_API_KEY)")
     await check_whatsapp()
-    print("\nWeb chat (backup + judges): always on at /chat — no key needed")
+    print("\nWeb chat (backup + testing): always on at /chat — no key needed")
     print()
 
 

@@ -106,7 +106,7 @@ Which tool may run in which state is declared next to each tool in `app/agent/to
 
 | Decision | Why |
 |---|---|
-| One agent, not many | the brief rewards "one well-designed agent"; fewer moving parts to fail live |
+| One agent, not many | fewer moving parts to fail in production; one audit trail per case |
 | LLM picks tools, code enforces rules | the LLM handles messy Urdu/Roman Urdu and planning; safety never depends on a prompt |
 | Guards run **before** the LLM | danger signs get the emergency template even if the LLM is down or wrong |
 | Backup model → second provider → human | free tiers rate-limit; every decision stays AI-made, and when no AI is reachable a person takes over instead of a script |

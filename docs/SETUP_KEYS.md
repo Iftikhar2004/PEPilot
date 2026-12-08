@@ -22,7 +22,7 @@ cd pepilot && .venv/bin/python scripts/check_setup.py
 | 1 | Groq | `GROQ_API_KEY` | 2 min | **Required** (AI brain + Urdu voice) |
 | 2 | Google Gemini | `GEMINI_API_KEY` | 1 min | Recommended (backup AI) |
 | 3 | WhatsApp Cloud API (Meta) | `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET` | 15 min | **Required** for WhatsApp |
-| 4 | Web chat | nothing | 0 | Built in (backup + judges) |
+| 4 | Web chat | nothing | 0 | Built in (backup + testing) |
 | 5 | Render | `PUBLIC_BASE_URL`, `DASHBOARD_PASSWORD` | 10 min | Required for submission |
 
 ---
@@ -41,7 +41,7 @@ cd pepilot && .venv/bin/python scripts/check_setup.py
 PEPilot tries Groq's main model → Groq's backup model → Gemini → and only then hands the step to a human.
 
 ## Step 3: WhatsApp Cloud API (main channel)
-Meta's official API. **Free for the hackathon:** Meta's test number can message up to **5 phone numbers** you add.
+Meta's official API. **Free test mode:** Meta's test number can message up to **5 phone numbers** you add.
 
 **3a. Create the app**
 1. Open **https://developers.facebook.com** → **Log in** with Facebook.
@@ -85,18 +85,18 @@ escalation alerts on WhatsApp.
   **✅ ARV available / ❌ Not available / ✅ ARV + RIG** buttons. `facility off` turns it back into a normal phone.
 - Families type, send an Urdu **voice note**, or share **location** (📎 → Location). `new` starts a fresh case.
 
-**Rules to state honestly to judges**
+**Rules to state honestly to users**
 - **24-hour window:** free-form messages work only within 24 h of the user's last message (always true in a live demo).
   In production, reminders days later need a Meta-approved **utility template** (small per-message fee; see Meta's
   pricing page for Pakistan).
 - **Test mode = 5 numbers;** going live needs Meta business verification. That is why the web chat exists.
 - Only the official API is used. Unofficial WhatsApp Web bots break WhatsApp's terms and get numbers banned.
 
-## Step 4: Web chat (backup channel + judges): nothing to set up
+## Step 4: Web chat (backup channel + testing): nothing to set up
 - Open **`<your site>/chat`** on any phone (e.g. `http://localhost:8000/chat` on the laptop).
-- On the dashboard, click **📲 Try on your phone** to show a **QR code** judges can scan.
+- On the dashboard, click **📲 Try on your phone** to show a **QR code** anyone can scan.
 - Works like WhatsApp: type, 🎤 voice note (Urdu), 📍 location, tap buttons. No app, no sign-up, no number limit.
-- Menu **⋮ → "make this phone a hospital"** lets a judge act as a hospital and answer stock checks.
+- Menu **⋮ → "make this phone a hospital"** lets a tester act as a hospital and answer stock checks.
 - Location and microphone need **https** on a phone (the Render URL), or `localhost` on the laptop itself.
 
 ## Run on the laptop
@@ -107,7 +107,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt   # first
 .venv/bin/python -m uvicorn app.main:app --reload --port 8000             # start
 ```
 - Start page: **http://localhost:8000** · Dashboard (staff): **http://localhost:8000/dashboard**
-- Web chat (family/judges): **http://localhost:8000/chat**
+- Web chat (family/testers): **http://localhost:8000/chat**
 - Tests (offline, no keys needed): `.venv/bin/python -m pytest -q`
 
 **WhatsApp needs a public https address.** For quick laptop testing, use a free Cloudflare tunnel (no account):

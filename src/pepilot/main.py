@@ -19,7 +19,7 @@ from .services.scheduler import ticker_forever
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("pepilot")
-WEB = Path(__file__).resolve().parents[1] / "web"
+WEB = Path(__file__).resolve().parent / "web"
 
 
 @asynccontextmanager
@@ -72,7 +72,7 @@ def dashboard():
 
 @app.get("/chat", include_in_schema=False)
 def web_chat():
-    """Public: families and judges open this on any phone (no staff password)."""
+    """Public: families and testers open this on any phone (no staff password)."""
     return FileResponse(WEB / "chat.html")
 
 

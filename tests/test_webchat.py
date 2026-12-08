@@ -1,13 +1,13 @@
-"""Public web chat (judges + backup channel): any phone browser, no number limit, each chat sees only itself."""
+"""Public web chat (testers + backup channel): any phone browser, no number limit, each chat sees only itself."""
 import time
 
 from fastapi.testclient import TestClient
 from sqlmodel import select
 
-from app.agent import orchestrator
-from app.core.database import get_session
-from app.main import app
-from app.models import Facility, StockRace
+from pepilot.agent import orchestrator
+from pepilot.core.database import get_session
+from pepilot.main import app
+from pepilot.models import Facility, StockRace
 from tests.fake_llm import FakeLLM, call
 
 FAMILY = "web-" + "a1" * 16
@@ -31,7 +31,7 @@ def test_web_chat_family_and_hospital(monkeypatch):
         assert client.get("/chat").status_code == 200
         assert client.post("/api/chat/not-a-valid-id/message", json={"text": "hi"}).status_code == 400
 
-        # a judge's phone becomes hospital D (open 24h)
+        # a tester's phone becomes hospital D (open 24h)
         assert client.post(f"/api/chat/{HOSPITAL}/message", json={"text": "facility D"}).status_code == 200
         wait_for(client, HOSPITAL, lambda ms: any("stock contact" in m["text"] for m in ms))
         with get_session() as s:

@@ -1,5 +1,5 @@
 """Public web chat: a WhatsApp-style page any phone browser can open (no app, no sign-up, no number limit).
-Used by judges and as the backup channel. Each browser gets a random, unguessable chat id, and a chat can only
+Used for testing and as the backup channel. Each browser gets a random, unguessable chat id, and a chat can only
 read its own messages."""
 import re
 

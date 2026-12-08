@@ -1,8 +1,8 @@
 """On a public deployment, only the presenter may reset the demo, move the demo clock or spend AI quota on evaluation."""
 from fastapi.testclient import TestClient
 
-from app.core.config import settings
-from app.main import app
+from pepilot.core.config import settings
+from pepilot.main import app
 
 
 def test_demo_controls_locked_with_admin_password(monkeypatch):
@@ -13,7 +13,7 @@ def test_demo_controls_locked_with_admin_password(monkeypatch):
             assert client.post(path, json=body, headers={"X-Admin-Password": "wrong"}).status_code == 403, path
         ok = client.post("/api/demo/time", json={"preset": "reset"}, headers={"X-Admin-Password": "presenter-secret"})
         assert ok.status_code == 200
-        # everything a judge needs stays open
+        # everything a visitor needs stays open
         assert client.get("/api/cases").status_code == 200
         assert client.get("/api/status").status_code == 200
 

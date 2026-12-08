@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from sqlmodel import select
 
 from ..agent.tools import REGIMENS
-from ..core.config import ROOT
+from pathlib import Path
 from ..core.database import get_session
 from ..core.security import approval_path, valid_approval
 from ..models import Case, ClinicianDecision, Facility
@@ -28,7 +28,7 @@ def _check(case_id: int, token: str) -> Case:
 @router.get("/approve/{case_id}/{token}", include_in_schema=False)
 def approve_page(case_id: int, token: str):
     _check(case_id, token)
-    return FileResponse(ROOT / "web" / "approve.html")
+    return FileResponse(Path(__file__).resolve().parents[1] / "web" / "approve.html")
 
 
 @router.get("/api/approve/{case_id}/{token}")

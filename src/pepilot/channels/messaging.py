@@ -37,7 +37,7 @@ def _store(m: Message) -> Message:
 async def _deliver_whatsapp(chat_id: str, text: str, buttons=None,
                             request_location=False) -> tuple[bool, Optional[str]]:
     error = None
-    for attempt in range(2):  # retry once with backoff (PRD §7)
+    for attempt in range(2):  # retry once with backoff
         try:
             await whatsapp.send_message(chat_id, text, buttons=buttons, request_location=request_location)
             return True, None

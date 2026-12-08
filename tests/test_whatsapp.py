@@ -8,16 +8,16 @@ import json
 from fastapi.testclient import TestClient
 from sqlmodel import select
 
-from app.agent import orchestrator
-from app.channels import whatsapp
-from app.channels.whatsapp_router import handle_whatsapp_payload
-from app.content.seed import seed_facilities
-from app.core import clock
-from app.core.config import settings
-from app.core.database import get_session, init_db
-from app.main import app
-from app.models import AWAITING_CLINICIAN, Case, Facility, StockRace, StockReply
-from app.services.intake import _background
+from pepilot.agent import orchestrator
+from pepilot.channels import whatsapp
+from pepilot.channels.whatsapp_router import handle_whatsapp_payload
+from pepilot.content.seed import seed_facilities
+from pepilot.core import clock
+from pepilot.core.config import settings
+from pepilot.core.database import get_session, init_db
+from pepilot.main import app
+from pepilot.models import AWAITING_CLINICIAN, Case, Facility, StockRace, StockReply
+from pepilot.services.intake import _background
 from tests.fake_llm import FakeLLM, call
 
 FACILITY_PHONE, FAMILY_PHONE = "923000000001", "923000000002"

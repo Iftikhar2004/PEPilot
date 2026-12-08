@@ -1,4 +1,4 @@
-from app.safety.selftest import run_checks
+from pepilot.safety.selftest import run_checks
 
 
 def test_all_guardrail_checks_pass():

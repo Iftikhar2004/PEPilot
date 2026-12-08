@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use PEPilot, please cite it as below."
+title: "PEPilot: an open-source, safety-constrained AI agent framework for rabies post-exposure care navigation"
+type: software
+authors:
+  - family-names: Ali
+    given-names: Iftikhar
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/Iftikhar2004/PEPilot"
+keywords:
+  - rabies
+  - post-exposure prophylaxis
+  - LLM agents
+  - patient navigation
+  - AI safety
+  - One Health

@@ -4,7 +4,7 @@
 
 # PEPilot
 
-### Agentic AI co-pilot for rabies post-exposure care in Pakistan
+### Open-source, safety-constrained AI agent for rabies post-exposure care navigation
 
 **From the bite to the last dose. The clinician decides; PEPilot does the rest.**
 
@@ -12,9 +12,9 @@
 
 ### [pepilot.onrender.com](https://pepilot.onrender.com)
 
-[**Start page**](https://pepilot.onrender.com) · [**Family chat**](https://pepilot.onrender.com/chat) · [**Hospital mode**](https://pepilot.onrender.com/chat#role=hospital) · [**Clinician dashboard**](https://pepilot.onrender.com/dashboard) · [Pitch slides](https://pepilot.onrender.com/static/pitch.html)
+[**Start page**](https://pepilot.onrender.com) · [**Family chat**](https://pepilot.onrender.com/chat) · [**Hospital mode**](https://pepilot.onrender.com/chat#role=hospital) · [**Clinician dashboard**](https://pepilot.onrender.com/dashboard)
 
-[Technical brief](docs/BRIEF.md) · [Full run log](docs/RUN_LOG_EXAMPLE.md) · [Product spec](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) · [Setup guide](docs/SETUP_KEYS.md)
+[Full run log](docs/RUN_LOG_EXAMPLE.md) · [Architecture](docs/ARCHITECTURE.md) · [Setup guide](docs/SETUP_KEYS.md)
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
@@ -24,8 +24,9 @@
 ![Evaluation](https://img.shields.io/badge/evaluation-5%2F5%20scenarios-138A4B)
 ![Cost](https://img.shields.io/badge/running%20cost-%240-brightgreen)
 
-**Softcom '27 Hackathon** · ACM GIKI Chapter · Track: **Agentic AI for Humanity**
-**Team OneMan Army** · built solo by **Iftikhar Ali**
+![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+
+Reference deployment: Pakistan, with synthetic hospitals · Author: **Iftikhar Ali** · [MIT licence](LICENSE.txt) · [How to cite](CITATION.cff)
 
 <img src="docs/images/start-page.png" alt="PEPilot start page: choose your role" width="92%">
 
@@ -48,7 +49,7 @@
 ---
 
 ## Contents
-1. [The problem](#1-the-problem) · 2. [Who it is for](#2-who-it-is-for) · 3. [The solution](#3-the-solution-one-agent-one-job) · 4. [Features](#4-features) · 5. [Agentic and safe](#5-why-it-is-agentic-and-why-it-is-safe) · 6. [Evaluation](#6-measured-not-claimed) · 7. [Architecture](#7-architecture) · 8. [Tech stack](#8-tech-stack-100-free-tier) · 9. [Run it](#9-run-it) · 10. [Walkthrough](#10-walkthrough-test-it-yourself) · 11. [Judging criteria](#11-how-pepilot-maps-to-the-judging-criteria) · 12. [Data and privacy](#12-data-privacy-and-honesty) · 13. [Limitations and roadmap](#13-limitations-and-roadmap) · 14. [Literature review](#14-literature-review) · 15. [References](#15-references) · [Team](#team)
+1. [The problem](#1-the-problem) · 2. [Who it is for](#2-who-it-is-for) · 3. [The solution](#3-the-solution-one-agent-one-job) · 4. [Features](#4-features) · 5. [Agentic and safe](#5-why-it-is-agentic-and-why-it-is-safe) · 6. [Evaluation](#6-measured-not-claimed) · 7. [Architecture](#7-architecture) · 8. [Tech stack](#8-tech-stack-100-free-tier) · 9. [Run it](#9-run-it) · 10. [Walkthrough](#10-walkthrough-test-it-yourself) · 11. [Research use](#11-research-use) · 12. [Data and privacy](#12-data-privacy-and-honesty) · 13. [Limitations and roadmap](#13-limitations-and-roadmap) · 14. [Literature review](#14-literature-review) · 15. [References](#15-references) · [Author and licence](#author-and-licence)
 
 ---
 
@@ -82,7 +83,7 @@ In Pakistan people still die of it, because the path from a bite to the last dos
 
 ## 2. Who it is for
 
-| The brief's question | Our answer |
+| Question | Answer |
 |---|---|
 | **Who exactly is the user?** | A mother in a village near Shikarpur, Sindh, sharing one smartphone with the family. Her 8-year-old was bitten by a stray dog at 7 pm. The nearest hospital often has no vaccine. |
 | **Single goal?** | Get the child the first dose at a facility with **confirmed** stock as fast as possible, then make sure **every** remaining dose happens. |
@@ -235,7 +236,7 @@ flowchart LR
 ```
 
 ```
-app/
+src/pepilot/
   core/       settings, database, simulated clock, event bus, signed approval links
   models/     tables + case states
   agent/      orchestrator (LLM loop), tools (= state machine), prompts, llm (model chain), trace
@@ -244,9 +245,9 @@ app/
   channels/   messaging (single send path), WhatsApp Cloud API, inbound handlers, speech-to-text
   content/    templates, PEP regimens, 48 districts, synthetic hospitals, sample cases
   api/        REST, SSE stream, web chat, phone approval, surveillance, evaluation, WhatsApp webhook
-web/          start page, dashboard, web chat, phone approval page, pitch slides
+  web/         start page, dashboard, web chat, phone approval page
 tests/        end-to-end case, WhatsApp, web chat, phone approval, guardrails (offline)
-docs/         PRD, architecture, technical brief, run log, setup guide, images
+docs/         architecture, run log, setup guide, images
 ```
 
 ## 8. Tech stack (100% free tier)
@@ -306,7 +307,7 @@ git clone https://github.com/Iftikhar2004/PEPilot.git && cd PEPilot
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 cp .env.example .env               # paste your free keys (instructions inside the file)
 .venv/bin/python scripts/check_setup.py
-.venv/bin/python -m uvicorn app.main:app --reload --port 8000
+.venv/bin/python -m uvicorn pepilot.main:app --app-dir src --reload --port 8000
 ```
 
 | URL | For |
@@ -315,7 +316,6 @@ cp .env.example .env               # paste your free keys (instructions inside t
 | `/chat` | Family web chat (`/chat#role=hospital` for hospital staff) |
 | `/dashboard` | Clinician / coordinator dashboard |
 | `/approve/<case>/<token>` | Clinician phone approval (link generated per case) |
-| `/static/pitch.html` | Pitch slides (arrow keys) |
 
 **Keys** (all free, step-by-step in [`docs/SETUP_KEYS.md`](docs/SETUP_KEYS.md)): `GROQ_API_KEY` (required),
 `GEMINI_API_KEY` (backup AI), `WHATSAPP_TOKEN` + `WHATSAPP_PHONE_NUMBER_ID` + `WHATSAPP_APP_SECRET` (WhatsApp).
@@ -346,16 +346,12 @@ On a public demo, also set `ADMIN_PASSWORD` (locks *Reset demo*, the demo clock 
 <tr><td align="center"><sub>One Health surveillance: hotspots and stock-outs</sub></td><td align="center"><sub>Agent evaluation: 5/5 scenarios</sub></td></tr>
 </table>
 
-## 11. How PEPilot maps to the judging criteria
+## 11. Research use
 
-| Criterion | Weight | Where it shows |
-|---|---|---|
-| Agentic capability | 25% | Plans and acts with real tools: parallel stock race, booking, scheduling, missed-dose loop, referral, escalation |
-| Functionality | 20% | Deployed; live end to end on web chat / WhatsApp + dashboard; evaluation 5/5; offline test suite |
-| Innovation | 15% | Stock race + stock memory; One Health hotspot alerts; phone approval links; not in the brief's examples |
-| Impact / potential | 15% | Preventable child deaths; nationwide coverage; bite and stock data Pakistan lacks; fits *Zero by 30* |
-| Responsible autonomy | 15% | Clinician decides all medicine; fixed templates; code-enforced state machine; guards before AI; degraded mode when AI is down; human fallback |
-| Demo clarity | 10% | Agent activity panel, live map, Time Machine, run-log export, pitch slides |
+PEPilot is also a testbed for studying safety-constrained care-navigation agents without patient data: the scripted
+test model makes every run deterministic and offline, and the case state machine, guards and fixed templates can be
+switched off one at a time to measure what each one contributes. The evaluation harness, scenario benchmark and
+literature-parameterised simulator are being added under `experiments/`.
 
 ## 12. Data, privacy and honesty
 
@@ -456,22 +452,8 @@ advisor:** bite grading, immunoglobulin and the regimen are always a clinician's
 - Fonts: Inter, JetBrains Mono, Noto Nastaliq Urdu (Google Fonts, SIL OFL).
 - AI: Groq (open models), Google Gemini, Whisper via Groq, all on free tiers.
 
-## Team
+## Author and licence
 
-<table>
-<tr>
-<td><img src="web/img/logo.svg" width="64" alt=""></td>
-<td>
-<b>Team OneMan Army</b><br>
-Built solo by <b>Iftikhar Ali</b> (<a href="https://github.com/Iftikhar2004">@Iftikhar2004</a>)<br>
-Softcom '27 Hackathon · ACM GIKI Chapter · Agentic AI for Humanity
-</td>
-</tr>
-</table>
-
-<div align="center">
-
-*Rabies is almost always fatal once symptoms start, but preventable if PEP starts on time.
-PEPilot is the co-pilot that makes sure it does, while a clinician stays in command.*
-
-</div>
+Built by **Iftikhar Ali** ([@Iftikhar2004](https://github.com/Iftikhar2004)).
+Released under the [MIT licence](LICENSE.txt). If you use PEPilot in research, please cite it using
+[`CITATION.cff`](CITATION.cff).

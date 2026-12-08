@@ -2,11 +2,11 @@
 from fastapi.testclient import TestClient
 from sqlmodel import select
 
-from app.agent import orchestrator
-from app.core.database import get_session
-from app.core.security import approval_path
-from app.main import app
-from app.models import AWAITING_CLINICIAN, Case, ClinicianDecision
+from pepilot.agent import orchestrator
+from pepilot.core.database import get_session
+from pepilot.core.security import approval_path
+from pepilot.main import app
+from pepilot.models import AWAITING_CLINICIAN, Case, ClinicianDecision
 from tests.fake_llm import FakeLLM
 
 

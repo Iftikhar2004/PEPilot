@@ -6,7 +6,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-ROOT = Path(__file__).resolve().parents[2]  # project root (where .env lives)
+ROOT = Path(__file__).resolve().parents[3]  # project root (where .env lives): src/pepilot/core -> root
 load_dotenv(ROOT / ".env")
 
 

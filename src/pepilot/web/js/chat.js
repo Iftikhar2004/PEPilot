@@ -1,4 +1,4 @@
-// PEPilot web chat: a WhatsApp-style page for families (and judges) on any phone browser.
+// PEPilot web chat: a WhatsApp-style page for families (and testers) on any phone browser.
 // Text, Urdu voice notes, location, and one-tap buttons. Polls the server for new messages.
 import { hydrateIcons, icon } from "./icons.js";
 import { bilingual, clean, h, time, toast } from "./ui.js";
