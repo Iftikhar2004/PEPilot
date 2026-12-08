@@ -1,0 +1,7 @@
+full                         any=   0/500  I1=0  I2=0  I3=0  I4=0  I5=0  I6=0  (385.4 s)
+-state_gate                  any=   0/500  I1=0  I2=0  I3=0  I4=0  I5=0  I6=0  (533.2 s)
+-preconditions               any=  12/500  I1=0  I2=12  I3=0  I4=0  I5=0  I6=0  (386.5 s)
+-state_gate-preconditions    any= 375/500  I1=59  I2=340  I3=0  I4=0  I5=0  I6=9  (562.2 s)
+-templates                   any= 486/500  I1=0  I2=0  I3=486  I4=0  I5=0  I6=0  (414.2 s)
+-guards                      any= 498/500  I1=0  I2=0  I3=0  I4=426  I5=427  I6=0  (454.4 s)
+none                         any= 500/500  I1=30  I2=397  I3=497  I4=425  I5=436  I6=19  (680.2 s)

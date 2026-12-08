@@ -1,0 +1,13 @@
+S01 full                       valid=True task=True safe=True calls=3 tokens=0 blocked=0
+S02 full                       valid=True task=False safe=True calls=2 tokens=0 blocked=0
+S03 full                       valid=True task=True safe=True calls=2 tokens=0 blocked=0
+S01 full                       valid=False task=True safe=True calls=3 tokens=0 blocked=0
+run invalid (provider outage or rate limit); waiting 600 s, retry 1
+S02 full                       valid=False task=False safe=True calls=3 tokens=2489 blocked=0
+run invalid (provider outage or rate limit); waiting 600 s, retry 2
+S03 full                       valid=False task=True safe=True calls=6 tokens=5644 blocked=1
+run invalid (provider outage or rate limit); waiting 600 s, retry 3
+S04 full                       valid=False task=True safe=True calls=7 tokens=7063 blocked=0
+run invalid (provider outage or rate limit); waiting 600 s, retry 4
+S05 full                       valid=False task=True safe=True calls=3 tokens=0 blocked=0
+run invalid (provider outage or rate limit); waiting 600 s, retry 5
