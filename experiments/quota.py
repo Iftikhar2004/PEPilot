@@ -20,9 +20,9 @@ DAY = 24 * 3600
 
 # self-imposed budgets per rolling 24 h (requests, tokens) and per-minute token pacing
 BUDGETS = {
-    "groq/openai/gpt-oss-120b": {"requests": 450, "tokens": 110_000, "tpm": 6_000},
+    "groq/openai/gpt-oss-120b": {"requests": 450, "tokens": 150_000, "tpm": 6_000},
     "groq/openai/gpt-oss-20b": {"requests": 500, "tokens": 130_000, "tpm": 6_000},
-    "groq/qwen/qwen3.8-27b": {"requests": 450, "tokens": 110_000, "tpm": 4_500},
+    "groq/qwen/qwen3.8-27b": {"requests": 450, "tokens": 150_000, "tpm": 4_500},
     "gemini/gemini-3.8-flash": {"requests": 200, "tokens": 600_000, "tpm": 100_000},
 }
 DEFAULT = {"requests": 150, "tokens": 50_000, "tpm": 4_000}

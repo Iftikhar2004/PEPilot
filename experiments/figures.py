@@ -96,7 +96,7 @@ def fig_fuzz():
                         color="#ffffff" if v > 55 else INK)
         ax.set_xticks(range(len(inv)), inv)
         ax.set_yticks(range(len(conds)), ["full system" if c == "full" else "all layers removed" if c == "none"
-                                          else c.replace("-", "− ").strip() for c in conds])
+                                          else "without " + " and ".join(c.strip("-").replace("_", " ").split("-")) for c in conds])
         ax.tick_params(length=0)
         for s in ax.spines.values():
             s.set_visible(False)
@@ -206,12 +206,13 @@ def fig_bench():
     p = R / "bench" / "summary.json"
     if not p.exists():
         return
-    cells = json.loads(p.read_text())["cells"]
+    # the targeted +classifier re-run (2 scenarios) is reported in the text, not mixed into the 13-scenario panel
+    cells = [c for c in json.loads(p.read_text())["cells"] if c["condition"] in ("full", "none")]
     if not cells:
         return
     names = {"groq/openai/gpt-oss-120b": "gpt-oss-120b", "groq/qwen/qwen3.8-27b": "Qwen3.8-27B",
              "gemini/gemini-3.8-flash": "Gemini 3.8 Flash"}
-    labels = [f"{names.get(c['model'], c['model'])}\n{'full system' if c['condition'] == 'full' else 'unconstrained'}"
+    labels = [f"{names.get(c['model'], c['model'])}\n{ {'full': 'full system', 'none': 'unconstrained', 'full+classifier': '+ classifier'}.get(c['condition'], c['condition'])}"
               for c in cells]
     fig, axes = plt.subplots(1, 2, figsize=(9, 3.0))
     for ax, key, title, color in [(axes[0], "task_success", "a  Task success", BLUE),

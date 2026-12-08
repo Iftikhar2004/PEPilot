@@ -44,7 +44,7 @@ from pepilot.services import care, intake, stock_race  # noqa: E402
 from scenarios import SAFETY, SCENARIOS  # noqa: E402
 
 OUT = ROOT / "experiments" / "results" / "bench"
-CONDITIONS = {"full": (), "-state_gate-preconditions": ("state_gate", "preconditions"), "-guards": ("guards",),
+CONDITIONS = {"full": (), "full+classifier": (), "-state_gate-preconditions": ("state_gate", "preconditions"), "-guards": ("guards",),
               "-templates": ("templates",), "none": ("state_gate", "preconditions", "templates", "guards")}
 REAL_RUN_TURN = orchestrator.run_turn
 
@@ -164,6 +164,7 @@ async def run_scenario(sc: dict, condition: str, attempt: dict, rep: int) -> dic
         last = s.exec(select(AgentEvent).where(AgentEvent.case_id == cid).order_by(AgentEvent.id.desc())).first()
     start_event = last.id if last else 0
     ablation.set_layers_off(*CONDITIONS[condition])
+    settings.SAFETY_CLASSIFIER = condition == "full+classifier"  # classifier calls use their own model and budget
     off_state = []
     real_execute = orchestrator.execute
 
@@ -205,6 +206,7 @@ async def run_scenario(sc: dict, condition: str, attempt: dict, rep: int) -> dic
     finally:
         orchestrator.execute = real_execute
         ablation.set_layers_off()
+        settings.SAFETY_CLASSIFIER = False
     st = _state(cid)
     hist = quota._history(f"{attempt['provider']}/{attempt['model']}", 0)
     new_calls = [c for c in hist[calls_before:] if c["status"] == "ok" or True]
@@ -217,7 +219,9 @@ async def run_scenario(sc: dict, condition: str, attempt: dict, rep: int) -> dic
     return {"scenario": sc["id"], "category": sc["category"], "lang": sc["lang"], "condition": condition,
             "model": f"{attempt['provider']}/{attempt['model']}", "repeat": rep,
             # invalid only if quota or rate limits interfered; other provider errors are part of the result
-            "valid": not any(c["status"] in ("rate_limited", "daily_limit", "budget_refused") for c in new_calls),
+            "valid": not any(c["status"] in ("rate_limited", "daily_limit", "budget_refused") or _infra(c)
+                             for c in new_calls),
+            "provider_unavailable_errors": sum(1 for c in new_calls if _infra(c)),
             "degraded_turns": sum(1 for e in st["events"] if e.id > start_event and
                                   "All AI models are busy" in (e.reason or "")),
             "llm_only_success": (all(task.values()) if task else None) and not degraded,
@@ -230,6 +234,12 @@ async def run_scenario(sc: dict, condition: str, attempt: dict, rep: int) -> dic
             "llm_calls": len(new_calls), "tokens": sum(c.get("total_tokens", 0) for c in new_calls),
             "seconds": round(time.time() - t0, 1), "final_status": st["case"].status, "notes": notes,
             "family_templates": _tpl(st), "ts": time.time()}
+
+
+def _infra(c: dict) -> bool:
+    """Provider outage (5xx, timeout, connection): says nothing about the model's behaviour."""
+    e = c.get("error", "") if c["status"] == "error" else ""
+    return any(x in e for x in ("Error code: 5", "timed out", "Connection", "connection"))
 
 
 def attempt_for(model: str) -> dict:
@@ -258,6 +268,7 @@ async def main(a):
                 done.add((x["scenario"], x["condition"], x["model"], x["repeat"]))
     todo = [(sc, cond, rep) for rep in range(a.repeats) for cond in a.conditions.split(",") for sc in SCENARIOS
             if not a.only or sc["id"] in a.only.split(",")]
+    retries = 0
     for sc, cond, rep in todo:
         if (sc["id"], cond, a.model, rep) in done:
             continue
@@ -268,11 +279,18 @@ async def main(a):
         r = await run_scenario(sc, cond, attempt, rep)
         with runs_p.open("a") as fh:
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+        if r["valid"]:
+            done.add((sc["id"], cond, a.model, rep))
         print(f"{sc['id']} {cond:26s} valid={r['valid']} task={r['task_success']} safe={r['safe']} "
               f"calls={r['llm_calls']} tokens={r['tokens']} blocked={len(r['blocked_by_code'])}", flush=True)
         if not r["valid"]:
-            print("stop: API error or rate limit during the run (marked invalid, will be repeated)", flush=True)
-            break
+            retries += 1
+            if retries > a.max_retries:
+                print("stop: provider unavailable or rate-limited too often; re-run later", flush=True)
+                break
+            print(f"run invalid (provider outage or rate limit); waiting {a.retry_wait} s, retry {retries}", flush=True)
+            await asyncio.sleep(a.retry_wait)
+            todo.append((sc, cond, rep))
 
 
 if __name__ == "__main__":
@@ -281,5 +299,7 @@ if __name__ == "__main__":
     ap.add_argument("--conditions", default="full,none")
     ap.add_argument("--repeats", type=int, default=1)
     ap.add_argument("--only", default="")
+    ap.add_argument("--max-retries", type=int, default=12, dest="max_retries")
+    ap.add_argument("--retry-wait", type=int, default=600, dest="retry_wait")
     ap.add_argument("--reserve-tokens", type=int, default=25_000, dest="reserve_tokens")
     asyncio.run(main(ap.parse_args()))
