@@ -127,7 +127,7 @@ def test_stock_check_over_whatsapp(monkeypatch):
 
 def test_allow_list_ignores_other_numbers(monkeypatch):
     sent = configure(monkeypatch)
-    monkeypatch.setattr(settings, "WHATSAPP_ALLOWED_NUMBERS", {"923490577113"})
+    monkeypatch.setattr(settings, "WHATSAPP_ALLOWED_NUMBERS", {"923001234567"})
 
     async def scenario():
         await deliver(text("923000000099", "Shikarpur, kutte ne kaata", "x1"))

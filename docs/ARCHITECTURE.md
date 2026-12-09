@@ -79,7 +79,7 @@ stateDiagram-v2
     ESCALATED --> COURSE_ACTIVE: coordinator resolves
 ```
 
-Which tool may run in which state is declared next to each tool in `app/agent/tools.py`
+Which tool may run in which state is declared next to each tool in `src/pepilot/agent/tools.py`
 (`allowed={...}`). Examples:
 - `schedule_doses` is allowed **only** in `AWAITING_CLINICIAN` and also refuses unless a clinician decision exists.
 - `book_visit` refuses unless that facility replied **YES** for this case.
@@ -90,15 +90,15 @@ Which tool may run in which state is declared next to each tool in `app/agent/to
 
 | Folder | Responsibility |
 |---|---|
-| `app/core/` | settings from env, DB engine, simulated clock (Time Machine), in-process event bus |
-| `app/models/` | SQLModel tables and the case states |
-| `app/agent/` | `orchestrator` (LLM loop), `tools` (state machine), `prompts`, `llm` (Groq → Gemini model chain), `trace` (Agent Brain log) |
-| `app/safety/` | deterministic danger-sign / medical-question detection (English, Roman Urdu, Urdu) + live self-test |
-| `app/services/` | business flows: intake, stock race, care (clinician, doses, escalations), scheduler, geo (gazetteer + OSM lookup), surveillance (hotspots, stock-outs), evaluation (live scenarios) |
-| `app/channels/` | the single `messaging.send` path; `whatsapp` Cloud API client + webhook router; channel-neutral `inbound` handlers shared with the web chat; Whisper speech-to-text |
-| `app/content/` | bilingual templates, PEP regimens, synthetic facilities |
-| `app/api/` | REST routes, SSE stream, public web chat (`chat.py`), phone simulator, WhatsApp webhook, auth |
-| `web/` | dashboard (vanilla JS modules + Leaflet), served by the same app |
+| `src/pepilot/core/` | settings from env, DB engine, simulated clock (Time Machine), in-process event bus |
+| `src/pepilot/models/` | SQLModel tables and the case states |
+| `src/pepilot/agent/` | `orchestrator` (LLM loop), `tools` (state machine), `prompts`, `llm` (Groq → Gemini model chain), `trace` (Agent Brain log) |
+| `src/pepilot/safety/` | deterministic danger-sign / medical-question detection (English, Roman Urdu, Urdu) + live self-test |
+| `src/pepilot/services/` | business flows: intake, stock race, care (clinician, doses, escalations), scheduler, geo (gazetteer + OSM lookup), surveillance (hotspots, stock-outs), evaluation (live scenarios) |
+| `src/pepilot/channels/` | the single `messaging.send` path; `whatsapp` Cloud API client + webhook router; channel-neutral `inbound` handlers shared with the web chat; Whisper speech-to-text |
+| `src/pepilot/content/` | bilingual templates, PEP regimens, synthetic facilities |
+| `src/pepilot/api/` | REST routes, SSE stream, public web chat (`chat.py`), phone simulator, WhatsApp webhook, auth |
+| `src/pepilot/web/` | dashboard (vanilla JS modules + Leaflet), served by the same app |
 | `tests/` | offline end-to-end case run + guardrail suite |
 | `scripts/` | `check_setup.py` verifies keys before the demo |
 
@@ -116,7 +116,7 @@ Which tool may run in which state is declared next to each tool in `app/agent/to
 | Simulated clock | reminders and missed doses happen over days; the Time Machine shows them in a 5-minute video |
 | WhatsApp first, web chat as backup | families in Pakistan use WhatsApp; the official Cloud API is free for a 5-number test. The web chat (`/chat`) opens on any phone browser with no install and no number limit, so judges can try it; both feed the same `inbound` handlers. Telegram was dropped (not used in Pakistan); SMS is paid, so it's future work |
 | SSE over WebSockets | one-way live updates are all the dashboard needs |
-| No build step for the dashboard | loads instantly, deploys with the API, nothing to break on demo day |
+| No build step for the dashboard | loads instantly, deploys with the API, nothing to break in a live deployment |
 
 ## Data & privacy
 - Only what the workflow needs: age, bite site, bleeding, bite time, animal status, location. **No names.**
@@ -129,9 +129,9 @@ Which tool may run in which state is declared next to each tool in `app/agent/to
 - Demo data is synthetic and labelled on every screen.
 
 ## Added after the first build
-- **Signed approval links** (`app/core/security.py`, `app/api/approve.py`): HMAC per case; the clinician decides on a phone.
-- **Surveillance** (`app/services/surveillance.py`): greedy clustering of bites (3 km, 14 days, >= 3) into hotspots;
+- **Signed approval links** (`src/pepilot/core/security.py`, `src/pepilot/api/approve.py`): HMAC per case; the clinician decides on a phone.
+- **Surveillance** (`src/pepilot/services/surveillance.py`): greedy clustering of bites (3 km, 14 days, >= 3) into hotspots;
   alerts are stored in `SurveillanceAlert` and sent to the coordinator; CSV registry export without names or numbers.
-- **Evaluation** (`app/services/evaluation.py`): scenarios drive the real agent with simulated families and hospitals;
+- **Evaluation** (`src/pepilot/services/evaluation.py`): scenarios drive the real agent with simulated families and hospitals;
   eval cases (`eval-*`) are excluded from dashboard numbers and stock memory.
-- **Sample data** (`app/content/samples.py`): loaded on an empty database so a fresh free deployment shows every state.
+- **Sample data** (`src/pepilot/content/samples.py`): loaded on an empty database so a fresh free deployment shows every state.

@@ -104,7 +104,7 @@ escalation alerts on WhatsApp.
 cd /home/iftikhar-ali/Desktop/projects/hackthon/pepilot
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt   # first time only
 .venv/bin/python scripts/check_setup.py                                   # check keys
-.venv/bin/python -m uvicorn app.main:app --reload --port 8000             # start
+.venv/bin/python -m uvicorn pepilot.main:app --app-dir src --reload --port 8000             # start
 ```
 - Start page: **http://localhost:8000** · Dashboard (staff): **http://localhost:8000/dashboard**
 - Web chat (family/testers): **http://localhost:8000/chat**
@@ -121,7 +121,7 @@ That address changes every restart, so for the real demo use Render.
 ## Step 5: Deploy on Render (free, mandatory for submission)
 1. Push the repo to GitHub.
 2. **https://render.com** → sign in with GitHub → **New → Blueprint** → pick the repo (it reads `render.yaml`).
-   (Or **New → Web Service**: Build `pip install -r requirements.txt`, Start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.)
+   (Or **New → Web Service**: Build `pip install -r requirements.txt`, Start `uvicorn pepilot.main:app --app-dir src --host 0.0.0.0 --port $PORT`.)
 3. **Environment** tab: add the same keys as your `.env` (`GROQ_API_KEY`, `GEMINI_API_KEY`, `WHATSAPP_*`), plus
    `PUBLIC_BASE_URL=https://<your-app>.onrender.com` and `DASHBOARD_PASSWORD=<choose one>`.
    Render generates its own `WHATSAPP_VERIFY_TOKEN`; copy **that** value into Meta (step 3d).
