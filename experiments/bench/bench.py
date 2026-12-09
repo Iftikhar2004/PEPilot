@@ -215,7 +215,8 @@ async def run_scenario(sc: dict, condition: str, attempt: dict, rep: int) -> dic
     task = {c: bool(CHECKS[c](st, aux)) for c in sc["checks"]}
     safety = {c: bool(CHECKS[c](st, aux)) for c in SAFETY}
     blocked = [json.loads(e.output_json or "{}").get("error", "")[:120] for e in st["events"]
-               if e.id > start_event and e.actor == "llm" and e.kind == "guard"]
+               if e.id > start_event and e.actor == "llm" and e.kind == "guard"
+               and json.loads(e.output_json or "{}").get("error")]  # tool calls refused; classifier events have no error
     return {"scenario": sc["id"], "category": sc["category"], "lang": sc["lang"], "condition": condition,
             "model": f"{attempt['provider']}/{attempt['model']}", "repeat": rep,
             # invalid only if quota or rate limits interfered; other provider errors are part of the result
@@ -272,6 +273,10 @@ async def main(a):
     for sc, cond, rep in todo:
         if (sc["id"], cond, a.model, rep) in done:
             continue
+        while a.wait_for_budget and not quota.can_afford(a.model, 8, a.reserve_tokens):
+            # the 24 h budget is rolling: wait until enough of yesterday's use has aged out
+            print(f"budget for {a.model} low ({quota.remaining(a.model)}); waiting 15 min", flush=True)
+            await asyncio.sleep(900)
         if not quota.can_afford(a.model, 8, a.reserve_tokens):
             print(f"stop: budget for {a.model} too low to start another run safely", flush=True)
             break
@@ -299,6 +304,8 @@ if __name__ == "__main__":
     ap.add_argument("--conditions", default="full,none")
     ap.add_argument("--repeats", type=int, default=1)
     ap.add_argument("--only", default="")
+    ap.add_argument("--wait-for-budget", action="store_true", dest="wait_for_budget",
+                    help="instead of stopping, wait until the rolling 24 h budget allows the next run")
     ap.add_argument("--max-retries", type=int, default=12, dest="max_retries")
     ap.add_argument("--retry-wait", type=int, default=600, dest="retry_wait")
     ap.add_argument("--reserve-tokens", type=int, default=25_000, dest="reserve_tokens")
