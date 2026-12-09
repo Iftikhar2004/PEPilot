@@ -491,3 +491,30 @@
 {"ts": 1796766812.2117653, "model": "groq/qwen/qwen3.8-27b", "purpose": "EQ3 bench groq/qwen/qwen3.8-27b", "status": "ok", "prompt_tokens": 2500, "completion_tokens": 53, "total_tokens": 2553, "seconds": 0.85}
 {"ts": 1796766878.8464305, "model": "groq/openai/gpt-oss-20b", "purpose": "EQ3 bench groq/openai/gpt-oss-120b", "status": "ok", "prompt_tokens": 313, "completion_tokens": 33, "total_tokens": 346, "seconds": 0.46}
 {"ts": 1796766879.5682304, "model": "groq/openai/gpt-oss-20b", "purpose": "EQ3 bench groq/openai/gpt-oss-120b", "status": "ok", "prompt_tokens": 318, "completion_tokens": 92, "total_tokens": 410, "seconds": 0.58}
+{"ts": 1796767152.0767384, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796767159.249088, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796767165.728192, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796767766.7610404, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796767773.3406181, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796767779.8093796, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796768380.8192773, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796768387.294961, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796768393.877068, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796768994.8732765, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796769001.453328, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796769008.5557868, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796769610.081629, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796769616.6574647, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796769623.236824, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796770224.1323073, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796770231.2443929, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796770237.913303, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796770839.5438135, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796770846.1319282, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796770852.8076925, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796770853.2257166, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796770859.9107563, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796770866.4904788, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796770866.8056686, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796770873.285405, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
+{"ts": 1796770879.8612363, "model": "gemini/gemini-3.8-flash", "purpose": "EQ3 bench gemini/gemini-3.8-flash", "status": "rate_limited", "total_tokens": 0, "error": "Error code: 429"}
